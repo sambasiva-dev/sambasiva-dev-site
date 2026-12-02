@@ -184,8 +184,9 @@ p { margin-top: 0; }
 .code-tab.selected { color: #a5f3fc; background: #164e63; border-color: #155e75; }
 .code-tabs-spacer { flex: 1; }
 .copy-code { border-color: #34445a; color: #dbeafe; }
-.code-panel { padding: 17px; margin: 0; overflow-x: auto; color: #d5e3f4; font: 12px/1.8 "DM Mono", monospace; }
+.code-panel { margin: 0; }
 .code-panel[hidden] { display: none; }
+.code-panel pre { padding: 17px; margin: 0; overflow-x: auto; background: transparent !important; font: 12px/1.8 "DM Mono", monospace; }
 .code-panel code { font: inherit; }
 .skills-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .skill-group, .profile-card { padding: 23px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }

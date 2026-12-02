@@ -3,7 +3,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import { getCollection } from 'astro:content';
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a,b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const categories = ['All', ...new Set(posts.map(post => post.data.category))];
+const categories = ['All', ...new Set(posts.flatMap(post => post.data.category))];
 ---
 <SiteLayout title="Engineering Blog — sambasiva.dev" description="Technical articles on architecture, AI engineering, cloud, frontend, and developer tooling." currentPath="/blog/">
   <section class="page-hero container">
@@ -17,7 +17,7 @@ const categories = ['All', ...new Set(posts.map(post => post.data.category))];
       {categories.map((category, index) => <button class:list={['filter-button', index === 0 ? 'active' : '']} type="button" data-category={category}>{category}</button>)}
     </div>
     <div class="article-grid" id="article-grid">
-      {posts.map(post => <div class="filterable-post" data-category={post.data.category} data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')} ${post.data.category}`.toLowerCase()}><ArticleCard post={post} /></div>)}
+      {posts.map(post => <div class="filterable-post" data-categories={post.data.category.join('|')} data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')} ${post.data.category.join(' ')}`.toLowerCase()}><ArticleCard post={post} /></div>)}
     </div>
     <p class="no-results" id="no-results" hidden>No articles match your search. Try another keyword or category.</p>
   </section>
@@ -32,7 +32,7 @@ const categories = ['All', ...new Set(posts.map(post => post.data.category))];
     const query = search?.value.trim().toLowerCase() ?? '';
     let visible = 0;
     cards.forEach(card => {
-      const matchCategory = category === 'All' || card.dataset.category === category;
+      const matchCategory = category === 'All' || (card.dataset.categories ?? '').split('|').includes(category);
       const matchSearch = (card.dataset.search ?? '').includes(query);
       card.hidden = !(matchCategory && matchSearch);
       if (!card.hidden) visible++;

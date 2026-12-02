@@ -32,6 +32,7 @@ const blogPostingJsonLd = {
   author,
   publisher: author,
   articleSection: post.data.category,
+  // articleSection accepts an array in schema.org; one entry per category
   keywords: post.data.tags.join(', '),
 };
 ---
@@ -55,7 +56,7 @@ const blogPostingJsonLd = {
     </aside>
     <article class="prose article-main">
       <header class="article-header">
-        <p class="eyebrow">{post.data.category.toUpperCase()}</p>
+        <p class="eyebrow">{post.data.category.map(category => category.toUpperCase()).join(' · ')}</p>
         <h1>{post.data.title}</h1>
         <p class="article-deck">{post.data.description}</p>
         <div class="article-byline"><span>{date}</span><span>·</span><span>{post.data.readingTime ?? 'Engineering notes'}</span></div>

@@ -3,7 +3,7 @@ title: "Spring Kafka Integration with Kerberos Authentication"
 description: "How Kerberos ticket-based authentication works, how to create a krb5 configuration and keytab, and how to connect a Spring Boot Kafka producer to a Kerberos-secured cluster."
 pubDate: 2018-11-05
 tags: ["Spring Boot", "Spring Kafka", "Kafka", "Kerberos", "Security"]
-category: "Spring"
+category: ["Spring", "Kafka"]
 draft: false
 featured: false
 readingTime: "10 min read"

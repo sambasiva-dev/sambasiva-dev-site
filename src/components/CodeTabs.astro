@@ -1,4 +1,6 @@
 ---
+import { Code } from 'astro:components';
+
 interface Example {
   label: string;
   language: string;
@@ -16,7 +18,7 @@ const id = `code-tabs-${Math.random().toString(36).slice(2, 9)}`;
     <button class="copy-code" type="button" aria-label="Copy code" title="Copy code">Copy</button>
   </div>
   {examples.map((example, index) => (
-    <pre class="code-panel" data-panel={index} hidden={index !== 0}><code class={`language-${example.language}`}>{example.code}</code></pre>
+    <div class="code-panel" data-panel={index} hidden={index !== 0}><Code code={example.code} lang={example.language} theme="github-dark" /></div>
   ))}
 </div>
 <script>
