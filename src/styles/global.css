@@ -67,7 +67,7 @@ button { color: inherit; }
 .hero-copy .button-row, .hero-copy .hero-facts { justify-content: center; }
 .hero-copy .hero-description { margin-inline: auto; }
 .hero-visual { width: 100%; max-width: 560px; }
-.eyebrow { color: var(--accent); font: 500 11px/1.6 "DM Mono", monospace; letter-spacing: .12em; margin: 0 0 14px; }
+.eyebrow { color: var(--accent); font: 500 11px/1.6 "DM Mono", monospace; letter-spacing: .12em; }
 .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, .6); margin-right: 8px; }
 h1, h2, h3 { color: var(--heading); letter-spacing: -.045em; line-height: 1.2; margin-top: 0; }
 h1 { font-size: clamp(38px, 4.5vw, 58px); font-weight: 760; line-height: 1.08; margin-bottom: 22px; }
