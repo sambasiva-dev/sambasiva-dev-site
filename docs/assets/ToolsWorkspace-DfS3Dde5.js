@@ -1,6 +1,6 @@
 import { d as createAstro, c as createComponent, r as renderComponent, a as renderTemplate, m as maybeRenderHead, b as addAttribute, e as renderScript } from './astro/server-Cw8o-LKw.js';
 import 'piccolore';
-import { $ as $$SiteLayout } from './SiteLayout-j1bx1wOL.js';
+import { $ as $$SiteLayout } from './SiteLayout-Dpv68b-L.js';
 
 const $$Astro = createAstro("https://www.sambasiva.dev");
 const $$ToolsWorkspace = createComponent(async ($$result, $$props, $$slots) => {

@@ -114,7 +114,7 @@ p { margin-top: 0; }
 .expertise-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-size: 22px; margin-bottom: 20px; }
 .expertise-card h3 { font-size: 16px; }.expertise-card p { color: var(--muted); font-size: 12px; margin: 0; }
 .subtle-arrow { position: absolute; right: 19px; top: 18px; color: var(--muted); }
-.article-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.article-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-left: 8px; margin-right: 8px}
 .article-card { padding: 22px; border: 1px solid var(--border); background: var(--bg); border-radius: var(--radius); min-width: 0; transition: transform .2s, border-color .2s; }
 .card-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 11px; margin-bottom: 17px; }
 .category { color: var(--accent); font: 500 10px "DM Mono", monospace; letter-spacing: .04em; text-transform: uppercase; }

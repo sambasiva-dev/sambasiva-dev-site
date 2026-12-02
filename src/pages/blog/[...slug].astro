@@ -4,7 +4,9 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import Mermaid from '../../components/Mermaid.astro';
 import CodeTabs from '../../components/CodeTabs.astro';
+import Giscus from '../../components/Giscus.astro';
 import { site } from '../../data/site';
+import { goatcounter } from '../../data/integrations';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -64,7 +66,9 @@ const blogPostingJsonLd = {
         <h2>Good ideas get better when shared.</h2>
         <a class="button button-secondary" href="/blog/">More engineering notes →</a>
       </footer>
+      <Giscus />
     </article>
+    {goatcounter.code && <script is:inline data-goatcounter={`https://${goatcounter.code}.goatcounter.com/count`} async src="//gc.zgo.at/count.js"></script>}
     <aside class="toc-sidebar"><TableOfContents headings={headings} /></aside>
   </div>
 </SiteLayout>

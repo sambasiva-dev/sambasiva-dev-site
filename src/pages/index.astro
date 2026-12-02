@@ -13,9 +13,9 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
     <div class="hero-copy">
       <div class="profile-intro">
         <div class="profile-photo-wrap"><img class="profile-photo" src="/images/profile.jpg" alt="Portrait photo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" /><div class="profile-photo-fallback" aria-hidden="true">YN</div></div>
-        <div><p class="profile-label">HELLO, I'M</p><p class="profile-name">Sambasiva Reddy</p><p class="profile-role">Technology Leader · Software Architect</p></div>
+        <div><p class="profile-label">HELLO, I'M</p><p class="profile-name">Sambasiva Reddy</p><p> </p></div>
       </div>
-      <!--<p class="eyebrow"><span class="status-dot"></span> SOFTWARE ARCHITECTURE · ENGINEERING · AI</p>-->
+      <p class="eyebrow"><span class="status-dot"></span> TECHNOLOGY LEADER · ARCHITECTURE · ENGINEER · AI</p>
       <div class="tagline">
         <span class="animated-words">
           <span>I <b>design</b> for change</span>
@@ -54,26 +54,9 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
         <div><strong>AI + Cloud</strong><span>Modern systems</span></div>
       </div>
     </div>
-    <!--<div class="hero-visual" aria-label="Engineering principles">
-      <div class="terminal-window">
-        <div class="terminal-top"><div class="window-dots"><i></i><i></i><i></i></div><span>engineering-notes.ts</span><span class="terminal-status">● ready</span></div>
-        <pre class="hero-code"><code><span class="code-purple">const</span> <span class="code-blue">principles</span> = &#123;
-  <span class="code-green">design</span>: <span class="code-orange">'for change'</span>,
-  <span class="code-green">build</span>: <span class="code-orange">'for scale'</span>,
-  <span class="code-green">learn</span>: <span class="code-orange">'continuously'</span>,
-  <span class="code-green">share</span>: <span class="code-orange">'what works'</span>
-&#125;;
-
-<span class="code-purple">export default</span> principles;</code></pre>
-        <div class="terminal-bottom"><span>⌘&nbsp; practical engineering</span><span>UTF-8</span></div>
-      </div>
-      <div class="floating-chip chip-top"><span class="chip-icon">⌁</span> System design</div>
-      <div class="floating-chip chip-bottom"><span class="chip-icon">✳</span> AI engineering</div>
-    </div>-->
   </section>
 
   <section class="hero section container">
-
     <SectionTitle eyebrow="AREAS OF EXPLORATION" title="Engineering across the stack" description="Practical knowledge from designing, building, shipping, and operating software." />
     <div class="expertise-grid">
       {site.expertise.map((item, index) => (
