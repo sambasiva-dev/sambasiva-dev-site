@@ -6,10 +6,12 @@ interface Example {
   language: string;
   code: string;
 }
-const { examples = [] } = Astro.props as { examples: Example[] };
+// syncKey (optional): tab blocks that share a key switch together, and the
+// choice is remembered across page loads. Blocks without a key work alone.
+const { examples = [], syncKey = '' } = Astro.props as { examples: Example[]; syncKey?: string };
 const id = `code-tabs-${Math.random().toString(36).slice(2, 9)}`;
 ---
-<div class="code-tabs" data-code-tabs id={id}>
+<div class="code-tabs" data-code-tabs data-sync={syncKey || undefined} id={id}>
   <div class="code-tabs-bar" role="tablist" aria-label="Code language">
     {examples.map((example, index) => (
       <button class:list={['code-tab', index === 0 ? 'selected' : '']} role="tab" aria-selected={index === 0 ? 'true' : 'false'} type="button" data-tab={index}>{example.label}</button>
@@ -22,12 +24,30 @@ const id = `code-tabs-${Math.random().toString(36).slice(2, 9)}`;
   ))}
 </div>
 <script>
+  // Select the tab whose label matches. Returns false if this block has no such tab.
+  const activateLabel = (root: HTMLElement, label: string): boolean => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const index = tabs.findIndex(tab => tab.textContent?.trim() === label);
+    if (index < 0) return false;
+    tabs.forEach((item, i) => {
+      item.classList.toggle('selected', i === index);
+      item.setAttribute('aria-selected', String(i === index));
+    });
+    root.querySelectorAll<HTMLElement>('[data-panel]').forEach(panel => {
+      panel.hidden = Number(panel.dataset.panel) !== index;
+    });
+    return true;
+  };
+
   document.querySelectorAll<HTMLElement>('[data-code-tabs]').forEach((root) => {
     if (root.dataset.initialized) return;
     root.dataset.initialized = 'true';
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
     const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
     const copy = root.querySelector<HTMLButtonElement>('.copy-code');
+    const syncKey = root.dataset.sync;
+    const storageKey = syncKey ? `code-tabs:${syncKey}` : '';
+
     tabs.forEach((tab) => tab.addEventListener('click', () => {
       const selected = tab.dataset.tab;
       tabs.forEach((item) => {
@@ -36,7 +56,20 @@ const id = `code-tabs-${Math.random().toString(36).slice(2, 9)}`;
         item.setAttribute('aria-selected', String(active));
       });
       panels.forEach(panel => panel.hidden = panel.dataset.panel !== selected);
+
+      if (syncKey) {
+        const label = tab.textContent?.trim() ?? '';
+        localStorage.setItem(storageKey, label);
+        document.querySelectorAll<HTMLElement>(`[data-code-tabs][data-sync="${syncKey}"]`).forEach((other) => {
+          if (other !== root) activateLabel(other, label);
+        });
+      }
     }));
+
+    if (syncKey) {
+      const remembered = localStorage.getItem(storageKey);
+      if (remembered) activateLabel(root, remembered);
+    }
     copy?.addEventListener('click', async () => {
       const active = panels.find(panel => !panel.hidden);
       const text = active?.innerText ?? '';

@@ -1,5 +1,5 @@
 async function getMod() {
-						return import('./agentic-rag-workflow-CW_9HDFj.js');
+						return import('./graphql-explained-simply-Buy3TrmO.js');
 					}
 					const collectedLinks = [];
 					const collectedStyles = [];

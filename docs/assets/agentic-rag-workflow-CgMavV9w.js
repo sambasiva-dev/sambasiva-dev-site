@@ -1,5 +1,5 @@
 import { l as createVNode, J as Fragment, _ as __astro_tag_component__ } from './astro/server-Cw8o-LKw.js';
-import { $ as $$CodeTabs } from './CodeTabs-w4zG-XqD.js';
+import { $ as $$CodeTabs } from './CodeTabs-_rTqkU4l.js';
 import 'clsx';
 
 const frontmatter = {

@@ -1,5 +1,5 @@
 import { l as createVNode, J as Fragment, _ as __astro_tag_component__ } from './astro/server-Cw8o-LKw.js';
-import { $ as $$CodeTabs } from './CodeTabs-w4zG-XqD.js';
+import { $ as $$CodeTabs } from './CodeTabs-_rTqkU4l.js';
 import 'clsx';
 
 const frontmatter = {
@@ -7,7 +7,7 @@ const frontmatter = {
   "description": "Long if-else chains that branch on a type make every new case a change to shared code. The Strategy pattern gives each case its own class and selects it through a registry, so new cases can be added without touching the existing ones.",
   "pubDate": "2022-02-10T00:00:00.000Z",
   "tags": ["Design Patterns", "Strategy Pattern", "Java", "Spring Boot", "C#", "JavaScript", "Python", "Go"],
-  "category": ["Design Patterns", "Java", "Spring"],
+  "category": ["Design Patterns", "Java", "Spring", "JavaScript", ".NET"],
   "draft": false,
   "featured": false,
   "readingTime": "8 min read"
