@@ -6,12 +6,20 @@ tags: ["REST", "API Design", "HTTP", "Web Services", "Architecture"]
 category: ["Architecture", "API"]
 draft: false
 featured: false
-readingTime: "15 min read"
+readingTime: "18 min read"
 ---
 
 ## Overview
 
 An **API** (Application Programming Interface) is how one program talks to another. When your mobile app loads a list of orders, it usually sends an HTTP request to a server and gets back data, often in JSON. A **REST API** is an API designed around the principles of REST, which stands for Representational State Transfer.
+
+```mermaid
+flowchart LR
+  C["Client<br/>(browser or mobile app)"] -->|"HTTP request"| A["REST API"]
+  A -->|"query"| D[("Database")]
+  D -->|"rows"| A
+  A -->|"HTTP response<br/>status code + JSON"| C
+```
 
 REST is an architectural style, not a strict standard. Nothing enforces it, so every team makes its own choices. That's why two APIs that look similar can feel completely different to use. Some endpoints are predictable and some are confusing. Some failures are clear and others are a mystery.
 
@@ -30,23 +38,17 @@ This article covers the principles that make an API easy to use, safe to retry, 
 
 REST is built around resources. Your endpoints should name the things, and HTTP methods should describe what you do to them.
 
-Compare these two designs:
+Compare the two styles:
 
-```http
-# Action-oriented (often called RPC style)
-POST /createOrder
-POST /cancelOrder?id=42
-GET  /getOrderDetails?id=42
+| What you want | Action style (avoid) | Resource style (prefer) |
+|---------------|----------------------|-------------------------|
+| Create an order | `POST /createOrder` | `POST /orders` |
+| Read order 42 | `GET /getOrderDetails?id=42` | `GET /orders/42` |
+| Cancel order 42 | `POST /cancelOrder?id=42` | `POST /orders/42/cancellation` |
 
-# Resource-oriented (REST style)
-POST /orders                  # create an order
-GET  /orders/42               # read order 42
-POST /orders/42/cancellation  # cancel order 42
-```
+The resource style is easier to learn. Once a client knows `/orders/42` exists, it can reasonably guess that `/orders/42/items` exists too.
 
-The second version is easier to learn. Once a client knows `/orders/42` exists, it can reasonably guess that `/orders/42/items` exists too.
-
-**Rule of thumb:** put nouns in the URL and verbs in the HTTP method.
+> **Rule of thumb:** put nouns in the URL and verbs in the HTTP method.
 
 Some actions don't fit neatly into create, read, update, or delete. Cancelling an order is one example. Model it as a sub-resource, such as `/orders/42/cancellation`, instead of inventing a verb-based endpoint.
 
@@ -69,7 +71,7 @@ Two terms come up often, and they matter for the next section:
 - **Safe:** the request doesn't change server state. `GET` is safe.
 - **Idempotent:** sending the same request several times has the same effect as sending it once. `GET`, `PUT`, and `DELETE` are idempotent. `POST` is not.
 
-Never use `GET` to change data. Browsers, caches, and crawlers assume `GET` is harmless. If a `GET` deletes something, a crawler can wipe your data.
+> **Warning:** never use `GET` to change data. Browsers, caches, and crawlers assume `GET` is harmless. If a `GET` deletes something, a crawler can wipe your data.
 
 ## 3. Idempotency: making retries safe
 
@@ -81,11 +83,23 @@ Networks fail. A client sends a request, and the server processes it, but the re
 
 Imagine a payment:
 
-1. The app sends `POST /payments` to charge a customer 500.
-2. The server charges the card and creates payment `pay_1`.
-3. The response is lost on the way back.
-4. The app times out and sends the same request again.
-5. Without protection, the customer is charged twice.
+```mermaid
+sequenceDiagram
+  participant App as Mobile App
+  participant API as Payments API
+  participant Bank as Card Network
+  App->>API: POST /payments (amount 500)
+  API->>Bank: Charge card 500
+  Bank-->>API: Approved
+  Note over App,API: Response lost in the network
+  Note over App: Timeout, no answer received
+  App->>API: POST /payments (same request again)
+  API->>Bank: Charge card 500
+  Bank-->>API: Approved
+  Note over API,Bank: Customer is charged twice
+```
+
+> **Warning:** this is what happens without idempotency. The second charge is a real financial error, and it is hard to undo.
 
 Idempotency prevents this. A retried request should produce the same result as the first one, not a second charge.
 
@@ -113,7 +127,9 @@ Content-Type: application/json
 }
 ```
 
-Run this once or five times, and order 42 ends up shipped at the same address. Make sure the body describes the final state, not an instruction like "add 1 to the count".
+Run this once or five times, and order 42 ends up shipped at the same address.
+
+> **Tip:** make sure the body describes the final state, not an instruction like "add 1 to the count". A final state can be repeated safely. An instruction to change something relative to the current value cannot.
 
 ### How to use `Idempotency-Key` for `POST`
 
@@ -143,26 +159,45 @@ Content-Type: application/json
 { "id": "pay_1", "amount": 500, "currency": "USD", "status": "SUCCEEDED" }
 ```
 
-If the response is lost, the client sends the same request with the same key:
+If the response is lost, the client sends the same request with the same key. Here's the full flow:
 
-```http
-POST /payments
-Idempotency-Key: 8f3c2a1e-6b7d-4c9a-9e21-5d4f0b7a1c3e
+```mermaid
+sequenceDiagram
+  participant App as Mobile App
+  participant API as Payments API
+  participant Store as Idempotency Store
+  App->>API: POST /payments with key 8f3c
+  API->>Store: Has key 8f3c been seen?
+  Store-->>API: No
+  API->>API: Charge card and create pay_1
+  API->>Store: Save key 8f3c with result pay_1
+  Note over App,API: Response lost
+  App->>API: POST /payments with key 8f3c (retry)
+  API->>Store: Has key 8f3c been seen?
+  Store-->>API: Yes, result is pay_1
+  API-->>App: 201 Created, pay_1
+  Note over API: Card is not charged again
 ```
 
 The server recognizes the key and returns the stored result from the first call. It does not charge the card again.
 
 ### How the server implements it
 
-You don't need to build this for every endpoint, but it helps to know how it works. A common approach:
+You don't need to build this for every endpoint, but it helps to know how it works. The server's decision for each incoming request looks like this:
 
-1. When a request arrives with a key, check whether the key already exists.
-2. If it's new, store the key with a status of "in progress", then process the request.
-3. When processing finishes, store the response along with the key.
-4. If the same key arrives again, return the stored response. Don't process it again.
-5. If the same key arrives with a different request body, reject it with an error. The client is reusing a key by mistake.
-6. If a duplicate arrives while the first request is still running, return `409 Conflict` so the client knows to wait and retry.
-7. Delete keys after a fixed time, such as 24 hours.
+```mermaid
+flowchart TD
+  A["Request with Idempotency-Key"] --> B{"Is this key already stored?"}
+  B -->|"No"| C["Store key as in progress<br/>then process the request"]
+  C --> D["Save the response with the key"]
+  B -->|"Yes"| E{"Is the request body the same?"}
+  E -->|"No"| F["Reject with an error<br/>the key was reused by mistake"]
+  E -->|"Yes"| G{"Is the first request still running?"}
+  G -->|"Yes"| H["409 Conflict<br/>try again later"]
+  G -->|"No"| I["Return the saved response<br/>no second effect"]
+```
+
+Keys should also expire. Deleting them after a fixed time, such as 24 hours, keeps the store from growing forever.
 
 ### Rules for clients
 
@@ -171,7 +206,7 @@ You don't need to build this for every endpoint, but it helps to know how it wor
 - Retry only on network errors, timeouts, and `5xx` responses. Don't retry a `400` or `422` without changing the request.
 - Use exponential backoff between retries, such as 1 second, then 2, then 4.
 
-Idempotency handles retries of the same request. It doesn't stop two different users from overwriting each other's changes. For that, see section 4.
+> **Note:** idempotency handles retries of the same request. It doesn't stop two different users from overwriting each other's changes. For that, see section 4.
 
 ## 4. Handle concurrent updates with `ETag` and `If-Match`
 
@@ -189,26 +224,32 @@ Content-Type: application/json
 { "id": "42", "status": "PENDING" }
 ```
 
-The client sends that value back in `If-Match` when it updates the resource:
+The client sends that value back in `If-Match` when it updates the resource. Here's what happens when two users act on the same version:
 
-```http
-PUT /orders/42
-If-Match: "v7"
-Content-Type: application/json
-
-{ "id": "42", "status": "SHIPPED" }
+```mermaid
+sequenceDiagram
+  participant A as User A
+  participant B as User B
+  participant API as Orders API
+  A->>API: GET /orders/42
+  API-->>A: 200 OK, ETag "v7"
+  B->>API: GET /orders/42
+  API-->>B: 200 OK, ETag "v7"
+  A->>API: PUT /orders/42, If-Match "v7"
+  API-->>A: 200 OK, new ETag "v8"
+  B->>API: PUT /orders/42, If-Match "v7"
+  API-->>B: 412 Precondition Failed
+  B->>API: GET /orders/42
+  API-->>B: 200 OK, ETag "v8"
+  Note over B: B reviews the change and tries again
 ```
 
 - If the current version is still `"v7"`, the server applies the change and returns a new ETag, such as `"v8"`.
-- If someone else already changed the order, the current version is no longer `"v7"`. The server refuses the change:
-
-```http
-HTTP/1.1 412 Precondition Failed
-```
+- If someone else already changed the order, the current version is no longer `"v7"`. The server refuses the change with `412 Precondition Failed`.
 
 **Why this matters:** without it, two people can edit the same order at the same time, and the second save silently overwrites the first. This is called a **lost update**. With `If-Match`, the second save fails and the client can reload the latest version before trying again.
 
-This is mainly a concurrency control, not a retry tool, but it helps with retries too. If the first `PUT` succeeded and the response was lost, the retry sends the old ETag. The version has changed, so the server returns `412` instead of applying the same change again. The client then needs to re-read the resource and check what happened.
+> **Note:** this is mainly concurrency control, not a retry tool, but it helps with retries too. If the first `PUT` succeeded and the response was lost, the retry sends the old ETag. The version has changed, so the server returns `412` instead of applying the same change again. The client then needs to re-read the resource and check what happened.
 
 Use the same header to protect against accidental deletes:
 
@@ -238,13 +279,35 @@ If a customer with ID 7 already exists, the server returns `412 Precondition Fai
 
 **How the server uses it:** store a version number on each row and generate the ETag from it. On each write, compare the `If-Match` value with the stored version. Do the comparison and the update in one atomic database statement, such as `UPDATE orders SET ... WHERE id = 42 AND version = 7`. Otherwise two requests can pass the check at the same time.
 
-If you want the server to insist on this header, it can return `428 Precondition Required` when a write arrives without `If-Match`.
+> **Tip:** if you want the server to insist on this header, it can return `428 Precondition Required` when a write arrives without `If-Match`.
 
 ## 5. Use status codes honestly
 
 The status code is part of the API contract. A client should be able to decide its next step from the status alone.
 
-The most useful codes:
+Status codes are grouped into families by their first digit:
+
+| Family | Meaning | Common codes |
+|--------|---------|--------------|
+| `2xx` | The request worked | `200 OK`, `201 Created`, `204 No Content` |
+| `4xx` | The client needs to change something | `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| `5xx` | The server failed | `500 Internal Server Error` |
+
+Use this flow to choose the right code:
+
+```mermaid
+flowchart TD
+  A{"Did the request succeed?"} -->|"Yes"| B{"Was a new resource created?"}
+  B -->|"Yes"| C["201 Created<br/>plus a Location header"]
+  B -->|"No"| D{"Is there a response body?"}
+  D -->|"Yes"| E["200 OK"]
+  D -->|"No"| F["204 No Content"]
+  A -->|"No"| G{"Whose fault is it?"}
+  G -->|"The client's"| H["4xx<br/>fix the auth, URL, or data"]
+  G -->|"The server's"| I["5xx<br/>the client can retry later"]
+```
+
+The most useful codes in detail:
 
 - **`200 OK`:** the request succeeded and the response has a body.
 - **`201 Created`:** a new resource was created. Include a `Location` header that points to it.
@@ -258,26 +321,41 @@ The most useful codes:
 - **`429 Too Many Requests`:** the client hit a rate limit. Send a `Retry-After` header.
 - **`500 Internal Server Error`:** something broke on the server. The client can usually retry later.
 
-**Common mistake:** returning `200 OK` with `{"success": false}` in the body. Monitoring tools, caches, retry logic, and client libraries check the status code first. If the status says success, they treat the request as successful.
+> **Warning:** returning `200 OK` with `{"success": false}` in the body is a common mistake. Monitoring tools, caches, retry logic, and client libraries check the status code first. If the status says success, they treat the request as successful.
 
 ## 6. Keep requests stateless
 
 Each request should include everything the server needs to handle it: the authentication token, the parameters, and any other context. The server shouldn't rely on memory of earlier requests.
 
-Stateless design lets you run several copies of your service behind a load balancer. Any copy can handle any request, so you can add or remove copies as traffic changes.
+This is what lets you scale. Any copy of the service can handle any request, so a load balancer can spread traffic across as many servers as you need:
 
-Stateless doesn't mean your system has no data. Data still lives in a database. It means the conversation between the client and server doesn't depend on session memory stored on one particular server. Tokens such as OAuth 2.0 access tokens or JWTs carry the identity on every request.
+```mermaid
+flowchart LR
+  C["Client<br/>sends token with every request"] --> LB["Load balancer"]
+  LB --> S1["API server 1"]
+  LB --> S2["API server 2"]
+  LB --> S3["API server 3"]
+  S1 --> DB[("Shared database")]
+  S2 --> DB
+  S3 --> DB
+```
+
+Stateless doesn't mean your system has no data. Data still lives in the database. It means the conversation between the client and server doesn't depend on session memory stored on one particular server. Tokens such as OAuth 2.0 access tokens or JWTs carry the identity on every request.
 
 ## 7. Keep naming and JSON consistent
 
 Consistency matters more than any single rule. Once a client learns one endpoint, it should be able to predict the others.
 
-- **Use plural nouns for collections:** `/orders`, `/customers`. Not `/order`.
-- **Use one casing style.** A common choice is lowercase with hyphens in URLs (`/order-items`) and `camelCase` in JSON fields. Pick one and stick with it.
-- **Use the same field name for the same meaning.** If orders have `createdAt`, customers should have `createdAt`, not `created_on`.
-- **Use ISO 8601 timestamps in UTC,** such as `2026-12-04T09:30:00Z`.
-- **Include units or currency.** Return `"amount": 129.50, "currency": "USD"`, not just `129.50`.
-- **Use a fixed set of values for status fields.** `"status": "SHIPPED"` should always be one of a documented list.
+| Element | Avoid | Prefer |
+|---------|-------|--------|
+| Collection name | `/order` | `/orders` |
+| URL casing | `/OrderItems` | `/order-items` |
+| Field name | `created_on` in one place, `createdAt` in another | `createdAt` everywhere |
+| Timestamp | `12/04/2026` | `2026-12-04T09:30:00Z` (ISO 8601, UTC) |
+| Money | `129.5` | `{ "value": 129.50, "currency": "USD" }` |
+| Status values | `"Shipped"`, `"shipped"`, `"SENT"` | One documented list, such as `"SHIPPED"` |
+
+Here's what a consistent resource looks like:
 
 ```json
 {
@@ -289,7 +367,7 @@ Consistency matters more than any single rule. Once a client learns one endpoint
 }
 ```
 
-Use the same envelope for every list response. If one list returns `{ "items": [...] }`, every list should do the same.
+> **Tip:** use the same envelope for every list response. If one list returns `{ "items": [...] }`, every list should do the same.
 
 ## 8. Return errors in a standard format
 
@@ -314,23 +392,26 @@ Content-Type: application/problem+json
 }
 ```
 
-- `type` identifies the kind of problem.
-- `title` is a short summary.
-- `status` repeats the HTTP status code.
-- `detail` explains this specific failure.
-- `instance` identifies the request, or the resource involved.
+| Field | What it tells the client |
+|-------|--------------------------|
+| `type` | The kind of problem, as a stable identifier |
+| `title` | A short summary, the same for every occurrence |
+| `status` | The HTTP status code, repeated for convenience |
+| `detail` | An explanation of this specific failure |
+| `instance` | The request or resource involved |
 
-Don't leak internals. Stack traces, SQL queries, and server hostnames belong in your logs, not in the response. Include a request or trace ID in the response so support can find the matching log entry.
+> **Warning:** don't leak internals. Stack traces, SQL queries, and server hostnames belong in your logs, not in the response. Include a request or trace ID in the response so support can find the matching log entry.
 
 ## 9. Design collections for growth
 
 A list endpoint that returns everything works in development and fails in production. A table with 100 rows loads instantly. A table with 10 million rows can crash your server or time out the client.
 
-Every collection endpoint should support three things from the start:
+Every collection endpoint should support three things from the start: **pagination**, **filtering**, and **sorting**. Think of them as steps the server applies in order:
 
-1. **Pagination:** return a page at a time.
-2. **Filtering:** return only the items the client asks for.
-3. **Sorting:** return items in a predictable order.
+```mermaid
+flowchart LR
+  A["All orders"] --> B["Filter<br/>status=SHIPPED"] --> C["Sort<br/>sort=-createdAt"] --> D["Page<br/>limit=20"] --> E["Response"]
+```
 
 Here's a full request that uses all three:
 
@@ -344,7 +425,7 @@ This asks for shipped orders, newest first, with 20 items per page. We'll go thr
 
 Pagination splits a long list into pages. The client asks for one page, then asks for the next.
 
-Two common approaches:
+There are two common approaches:
 
 **Offset pagination** uses a page number or an offset:
 
@@ -353,16 +434,22 @@ GET /orders?page=3&size=20
 GET /orders?offset=40&limit=20
 ```
 
-It's simple to understand and works well for admin screens with page numbers. Its weaknesses:
+**Cursor pagination** uses a pointer to the last item the client received. Here's how a client walks through a list:
 
-- Large offsets are slow, because the database must count past all the skipped rows.
-- If someone inserts a new order while the client is paging, the client may see the same order twice or miss one.
-
-**Cursor pagination** uses a pointer to the last item the client received:
-
-```http
-GET /orders?limit=20
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant API as Orders API
+  C->>API: GET /orders?limit=20
+  API-->>C: 20 items, nextCursor "abc"
+  C->>API: GET /orders?limit=20&cursor=abc
+  API-->>C: 20 items, nextCursor "xyz"
+  C->>API: GET /orders?limit=20&cursor=xyz
+  API-->>C: 3 items, nextCursor null
+  Note over C,API: nextCursor null means there are no more pages
 ```
+
+The response for each page looks like this:
 
 ```json
 {
@@ -382,7 +469,17 @@ GET /orders?limit=20&cursor=eyJpZCI6NDEsImNyZWF0ZWRBdCI6IjIwMjYtMTItMDFUMDk6NTA6
 
 The cursor is usually an encoded form of the last item's sort key. Clients should treat it as an opaque string and not try to parse it.
 
-Cursor pagination is faster on large tables and handles new inserts better. It's usually the better default for APIs that serve feeds, logs, or large datasets. Its downside is that clients can't jump straight to page 50.
+Compare the two approaches:
+
+| | Offset pagination | Cursor pagination |
+|---|---|---|
+| Request | `?page=3&size=20` | `?limit=20&cursor=...` |
+| Jump straight to page 50 | Yes | No |
+| Speed on very large tables | Slows down as the offset grows | Stays fast |
+| New rows inserted while paging | Can show duplicates or skip items | Stable |
+| Best for | Admin tables with page numbers | Feeds, logs, and large datasets |
+
+> **Tip:** cursor pagination is usually the better default for APIs that serve large or fast-growing data. Offset pagination is fine for small admin screens where users expect page numbers.
 
 **Rules for pagination:**
 
@@ -416,9 +513,9 @@ Some APIs allow multiple values for one filter, such as `status=SHIPPED,DELIVERE
 Sorting controls the order of the results. A common convention is the `sort` parameter, where a leading `-` means descending order:
 
 ```http
-GET /orders?sort=createdAt        # oldest first
-GET /orders?sort=-createdAt       # newest first
-GET /orders?sort=status,-createdAt  # status first, then newest within each status
+GET /orders?sort=createdAt          # oldest first
+GET /orders?sort=-createdAt         # newest first
+GET /orders?sort=status,-createdAt  # by status, then newest within each status
 ```
 
 Guidelines:
@@ -426,6 +523,8 @@ Guidelines:
 - **Set a default sort order** so results are predictable, such as `-createdAt`.
 - **Allow only indexed or approved fields.** Sorting on an unindexed column in a large table can be slow. Maintain a list of sortable fields and reject others.
 - **Add a unique tiebreaker.** If many orders share the same `createdAt`, the order of those rows can change between requests. Adding `id` as a final sort key makes the order stable. This matters for cursor pagination too.
+
+> **Warning:** without a tiebreaker, cursor pagination can skip or repeat rows that share the same sort value. Always end your sort with a unique field such as `id`.
 
 ### 9.4 Putting pagination, filtering, and sorting together
 
@@ -451,11 +550,19 @@ The client then requests the next page with the same filters and sort, plus the 
 GET /orders?status=SHIPPED&customerId=7&sort=-createdAt&limit=2&cursor=eyJpZCI6MzgsImNyZWF0ZWRBdCI6IjIwMjYtMTEtMjhUMTY6MDI6MDBaIn0
 ```
 
-Keep the filters and sort the same between pages. Changing them mid-way gives confusing results. Many APIs include the filter and sort inside the cursor so the server enforces this.
+> **Note:** keep the filters and sort the same between pages. Changing them mid-way gives confusing results. Many APIs include the filter and sort inside the cursor so the server enforces this.
 
 ## 10. Version the API and evolve it safely
 
-Your API will change. The goal is to change it without breaking the clients that depend on it.
+Your API will change. The goal is to change it without breaking the clients that depend on it. Before each change, ask one question: does this break existing clients?
+
+```mermaid
+flowchart TD
+  A["Planned change"] --> B{"Does it break existing clients?"}
+  B -->|"No, for example a new optional field"| C["Ship it in the current version"]
+  B -->|"Yes, for example renaming or removing a field"| D["Create a new version, such as /v2"]
+  D --> E["Deprecate the old version<br/>with a Sunset date"]
+```
 
 **Prefer additive changes.** Adding an optional field or a new endpoint usually doesn't break existing clients. Renaming a field, removing one, or changing its type usually does.
 
@@ -486,6 +593,23 @@ Hypermedia means responses include links to related actions and resources, so cl
 
 Full hypermedia clients are uncommon, but links are a cheap way to make an API easier to explore.
 
+## Try it yourself
+
+You can see the `ETag` behavior with two `curl` commands. Replace `api.example.com` with an API you have access to. The `-i` flag prints the response headers, which is where the `ETag` lives.
+
+```bash
+# 1. Read the order and note the ETag in the response headers
+curl -i https://api.example.com/orders/42
+
+# 2. Update the order, sending the ETag you received
+curl -i -X PUT https://api.example.com/orders/42 \
+  -H 'If-Match: "v7"' \
+  -H 'Content-Type: application/json' \
+  -d '{"status": "SHIPPED"}'
+```
+
+If someone changed the order after your read, the second command returns `412 Precondition Failed`. That's the protection working as intended. Run the first command again to get the latest version, then retry.
+
 ## Common mistakes to avoid
 
 - Verbs in URLs, such as `/getOrders` or `/deleteCustomer`.
@@ -497,19 +621,41 @@ Full hypermedia clients are uncommon, but links are a cheap way to make an API e
 - Updating a resource without checking its version, which lets one save silently overwrite another (use `ETag` and `If-Match`).
 - Renaming a field in a live API without a new version.
 
+## The big picture
+
+Each principle solves a specific problem. Here's how they fit together:
+
+| Problem | Principle | Tools |
+|---------|-----------|-------|
+| Retries create duplicate effects | Idempotency | `PUT`, `Idempotency-Key` header |
+| Two users overwrite each other's changes | Optimistic concurrency | `ETag`, `If-Match`, `412` |
+| Clients can't tell what happened | Honest status codes and standard errors | `2xx`, `4xx`, `5xx`, RFC 9457 |
+| Servers can't scale past one machine | Statelessness | Tokens on every request, load balancing |
+| Large lists slow everything down | Pagination, filtering, sorting | `limit`, `cursor`, `status=`, `sort=` |
+| Changes break existing clients | Additive changes and versioning | New optional fields, `/v2`, deprecation headers |
+
 ## A checklist for your next API
 
 Before you release an endpoint, check these questions:
 
-1. Does the URL name a resource, and does the HTTP method describe the action?
-2. Is it clear which methods are idempotent, and is `POST` protected with an idempotency key where duplicates would cause harm?
-3. Do the status codes match what happened?
-4. Does the request include everything needed, with no hidden server session?
-5. Do field names, casing, and timestamps match the rest of the API?
-6. Do errors use one consistent format?
-7. Does every list support pagination, a maximum page size, filtering, and a stable sort order?
-8. Can you change this later without breaking clients?
+<label><input type="checkbox" /> Does the URL name a resource, and does the HTTP method describe the action?</label>
 
-You don't need to get everything perfect on the first release. Start with the rules that prevent the most pain: resource-based URLs, correct methods, honest status codes, idempotent retries, and paginated lists. Then write your conventions down, review them in code reviews, and use an OpenAPI specification with a linter such as Spectral to catch mistakes before they ship.
+<label><input type="checkbox" /> Is it clear which methods are idempotent, and is `POST` protected with an idempotency key where duplicates would cause harm?</label>
 
-Security deserves its own article. Authentication, authorization, input validation, and rate limiting matter just as much as the design choices here.
+<label><input type="checkbox" /> Can two users edit this resource safely, with `ETag` and `If-Match` where needed?</label>
+
+<label><input type="checkbox" /> Do the status codes match what happened?</label>
+
+<label><input type="checkbox" /> Does the request include everything needed, with no hidden server session?</label>
+
+<label><input type="checkbox" /> Do field names, casing, and timestamps match the rest of the API?</label>
+
+<label><input type="checkbox" /> Do errors use one consistent format?</label>
+
+<label><input type="checkbox" /> Does every list support pagination, a maximum page size, filtering, and a stable sort order?</label>
+
+<label><input type="checkbox" /> Can you change this later without breaking clients?</label>
+
+You don't need to get everything perfect on the first release. Start with the rules that prevent the most pain: resource-based URLs, correct methods, idempotent retries, safe concurrent updates, honest status codes, and paginated lists. Then write your conventions down, review them in code reviews, and use an OpenAPI specification with a linter such as Spectral to catch mistakes before they ship.
+
+> **Note:** security deserves its own article. Authentication, authorization, input validation, and rate limiting matter just as much as the design choices here.
