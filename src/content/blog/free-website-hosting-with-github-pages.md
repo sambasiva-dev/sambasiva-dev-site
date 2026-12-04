@@ -3,7 +3,7 @@ title: "Free Website Hosting with GitHub Pages"
 description: "How to host a static website on GitHub Pages for free and map your own domain to it, with the GitHub and DNS steps and how to verify the setup."
 pubDate: 2017-06-15
 tags: ["GitHub Pages", "Static Hosting", "DNS", "Web Hosting"]
-category: "DevOps"
+category: ["DevOps"]
 draft: false
 featured: false
 readingTime: "6 min read"

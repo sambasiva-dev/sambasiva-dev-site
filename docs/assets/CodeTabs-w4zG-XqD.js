@@ -54,7 +54,7 @@ const $$Code = createComponent(async ($$result, $$props, $$slots) => {
     attributes: rest
   });
   return renderTemplate`${renderComponent($$result, "Fragment", Fragment, {}, { "default": async ($$result2) => renderTemplate`${unescapeHTML(html)}` })}`;
-}, "/Users/sambasiva.reddy/Downloads/yourname-astro-portfolio/node_modules/astro/components/Code.astro", void 0);
+}, "/Users/sambasiva.reddy/personal/sammbasiva-dev-site/node_modules/astro/components/Code.astro", void 0);
 
 const $$Astro$1 = createAstro("https://www.sambasiva.dev");
 const $$Debug = createComponent(($$result, $$props, $$slots) => {
@@ -106,7 +106,7 @@ const $$Debug = createComponent(($$result, $$props, $$slots) => {
 		font-size: 14px;
 	}
 </style>`;
-}, "/Users/sambasiva.reddy/Downloads/yourname-astro-portfolio/node_modules/astro/components/Debug.astro", void 0);
+}, "/Users/sambasiva.reddy/personal/sammbasiva-dev-site/node_modules/astro/components/Debug.astro", void 0);
 
 const $$Astro = createAstro("https://www.sambasiva.dev");
 const $$CodeTabs = createComponent(async ($$result, $$props, $$slots) => {
@@ -114,7 +114,7 @@ const $$CodeTabs = createComponent(async ($$result, $$props, $$slots) => {
   Astro2.self = $$CodeTabs;
   const { examples = [] } = Astro2.props;
   const id = `code-tabs-${Math.random().toString(36).slice(2, 9)}`;
-  return renderTemplate`${maybeRenderHead()}<div class="code-tabs" data-code-tabs${addAttribute(id, "id")}> <div class="code-tabs-bar" role="tablist" aria-label="Code language"> ${examples.map((example, index) => renderTemplate`<button${addAttribute(["code-tab", index === 0 ? "selected" : ""], "class:list")} role="tab"${addAttribute(index === 0 ? "true" : "false", "aria-selected")} type="button"${addAttribute(index, "data-tab")}>${example.label}</button>`)} <span class="code-tabs-spacer"></span> <button class="copy-code" type="button" aria-label="Copy code" title="Copy code">Copy</button> </div> ${examples.map((example, index) => renderTemplate`<div class="code-panel"${addAttribute(index, "data-panel")}${addAttribute(index !== 0, "hidden")}>${renderComponent($$result, "Code", $$Code, { "code": example.code, "lang": example.language, "theme": "github-dark" })}</div>`)} </div> ${renderScript($$result, "/Users/sambasiva.reddy/Downloads/yourname-astro-portfolio/src/components/CodeTabs.astro?astro&type=script&index=0&lang.ts")}`;
-}, "/Users/sambasiva.reddy/Downloads/yourname-astro-portfolio/src/components/CodeTabs.astro", void 0);
+  return renderTemplate`${maybeRenderHead()}<div class="code-tabs" data-code-tabs${addAttribute(id, "id")}> <div class="code-tabs-bar" role="tablist" aria-label="Code language"> ${examples.map((example, index) => renderTemplate`<button${addAttribute(["code-tab", index === 0 ? "selected" : ""], "class:list")} role="tab"${addAttribute(index === 0 ? "true" : "false", "aria-selected")} type="button"${addAttribute(index, "data-tab")}>${example.label}</button>`)} <span class="code-tabs-spacer"></span> <button class="copy-code" type="button" aria-label="Copy code" title="Copy code">Copy</button> </div> ${examples.map((example, index) => renderTemplate`<div class="code-panel"${addAttribute(index, "data-panel")}${addAttribute(index !== 0, "hidden")}>${renderComponent($$result, "Code", $$Code, { "code": example.code, "lang": example.language, "theme": "github-dark" })}</div>`)} </div> ${renderScript($$result, "/Users/sambasiva.reddy/personal/sammbasiva-dev-site/src/components/CodeTabs.astro?astro&type=script&index=0&lang.ts")}`;
+}, "/Users/sambasiva.reddy/personal/sammbasiva-dev-site/src/components/CodeTabs.astro", void 0);
 
 export { $$CodeTabs as $ };

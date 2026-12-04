@@ -1,5 +1,5 @@
 import { l as createVNode, J as Fragment, _ as __astro_tag_component__ } from './astro/server-Cw8o-LKw.js';
-import { $ as $$CodeTabs } from './CodeTabs-BaM0Nn_P.js';
+import { $ as $$CodeTabs } from './CodeTabs-w4zG-XqD.js';
 import 'clsx';
 
 const frontmatter = {
@@ -310,14 +310,14 @@ function MDXContent(props = {}) {
 }
 
 const url = "src/content/blog/agentic-rag-workflow.mdx";
-const file = "/Users/sambasiva.reddy/Downloads/yourname-astro-portfolio/src/content/blog/agentic-rag-workflow.mdx";
+const file = "/Users/sambasiva.reddy/personal/sammbasiva-dev-site/src/content/blog/agentic-rag-workflow.mdx";
 const Content = (props = {}) => MDXContent({
   ...props,
   components: { Fragment: Fragment, ...props.components, },
 });
 Content[Symbol.for('mdx-component')] = true;
 Content[Symbol.for('astro.needsHeadRendering')] = !Boolean(frontmatter.layout);
-Content.moduleId = "/Users/sambasiva.reddy/Downloads/yourname-astro-portfolio/src/content/blog/agentic-rag-workflow.mdx";
+Content.moduleId = "/Users/sambasiva.reddy/personal/sammbasiva-dev-site/src/content/blog/agentic-rag-workflow.mdx";
 __astro_tag_component__(Content, 'astro:jsx');
 
 export { Content, Content as default, file, frontmatter, getHeadings, url };

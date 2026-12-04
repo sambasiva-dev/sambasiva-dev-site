@@ -1,5 +1,5 @@
 async function getMod() {
-						return import('./agentic-rag-workflow-CFmX2D2m.js');
+						return import('./strategy-pattern-replace-if-else-CC3hCTvc.js');
 					}
 					const collectedLinks = [];
 					const collectedStyles = [];

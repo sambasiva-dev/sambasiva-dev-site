@@ -3,7 +3,7 @@ title: "Load Balancers Explained: Scaling Web Applications Beyond One Server"
 description: "Why a single application server stops being enough, what a load balancer does, the common balancing algorithms, and how to choose between Apache, IIS and Nginx."
 pubDate: 2015-05-08
 tags: ["Load Balancing", "Nginx", "Scalability", "Web Servers", "Architecture"]
-category: "Architecture"
+category: ["Architecture", "API"]
 draft: false
 featured: false
 readingTime: "10 min read"

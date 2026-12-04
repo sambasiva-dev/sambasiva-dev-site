@@ -3,7 +3,7 @@ title: "Configuring Nginx as a Load Balancer"
 description: "A hands-on guide to running two application instances behind Nginx: upstream clusters, round robin, weighted and least-connections algorithms, backup and failover servers, and session stickiness."
 pubDate: 2015-05-15
 tags: ["Nginx", "Load Balancing", "Reverse Proxy", "Configuration", "Architecture"]
-category: "Architecture"
+category: ["Architecture", "API"]
 draft: false
 featured: false
 readingTime: "10 min read"
