@@ -1,8 +1,9 @@
 ---
-title: "Spec-Driven Delivery with OpenSpec and Claude Code: How the sdlc-workflow Starter Works"
-description: "A walkthrough of the openspec-sdlc-starter package: the eleven-artifact schema, persona subagents, approval gates, post-apply batch, final review and cost tracking."
+title: "Spec-Driven Delivery with OpenSpec, Claude Code and opencode: How the sdlc-workflow Starter Works"
+description: "A walkthrough of the openspec-sdlc-starter package, which now supports Claude Code and opencode: the eleven-artifact schema, persona subagents, approval gates, post-apply batch, final review and cost tracking."
 pubDate: 2026-11-11
-tags: ["OpenSpec", "Claude Code", "SDLC", "AI Agents", "Spec-Driven Development"]
+updatedDate: 2026-12-07
+tags: ["OpenSpec", "Claude Code", "opencode", "SDLC", "AI Agents", "Spec-Driven Development"]
 category: "AI Engineering"
 draft: false
 featured: false
@@ -11,7 +12,7 @@ readingTime: "14 min read"
 
 AI coding agents are fast, and that is the problem. An agent will happily start writing code before anyone has agreed on what the change is for. It skips the edge cases nobody mentioned, writes tests that assert nothing useful, and leaves the architecture notes a month out of date. By the time a human notices, the diff is large and the reasoning is gone.
 
-`openspec-sdlc-starter` is my attempt to put a delivery process around that speed. It installs an OpenSpec schema called `sdlc-workflow`, a set of Claude Code subagent bindings, and two bootstrap prompts into a repository. The result is a fixed path for every change: an interview, a proposal, specs, a design, a test plan, a task list, implementation, end-to-end and performance tests, ledger updates, an adversarial review, and a cost report. Each step writes a file, and each file is a gate.
+`openspec-sdlc-starter` is my attempt to put a delivery process around that speed. It installs an OpenSpec schema called `sdlc-workflow`, subagent bindings for either Claude Code or opencode, and two bootstrap prompts into a repository. Pick the agent you already use. Both run the same workflow. The result is a fixed path for every change: an interview, a proposal, specs, a design, a test plan, a task list, implementation, end-to-end and performance tests, ledger updates, an adversarial review, and a cost report. Each step writes a file, and each file is a gate.
 
 This article explains how the whole thing works, from install to archive, and why it is built the way it is. The source is at [github.com/sambasiva-dev/openspec-sdlc-starter](https://github.com/sambasiva-dev/openspec-sdlc-starter).
 
@@ -20,26 +21,56 @@ This article explains how the whole thing works, from install to archive, and wh
 - The package copies files into your repo. It does not run a service or a daemon.
 - A **bootstrap prompt** interviews you once and writes the project-specific files: `openspec/config.yaml`, `openspec/standards.md`, and the living ledgers.
 - Every change then moves through **eleven artifacts** and an **apply** phase. Each artifact is written by a dedicated **persona subagent** with its own role prompt.
+- The agent is a choice at install time: `--agent claude` (the default) or `--agent opencode`. The workflow is the same, and only the command spelling and the reviewer model setup differ.
 - Some artifacts are **write-through**: they write a per-change file and also merge into a repo-level ledger.
 - A **final review** runs in an isolated context before archive. It grades findings and gives a verdict.
 - A **script**, not a model, writes the cost report from the session logs.
 
 ## What gets installed
 
-Running the installer with `--agent claude --bootstrap greenfield` writes these files into your repository:
+Running the installer with `--agent claude --bootstrap greenfield` writes these files into your repository. The shared files are the same for both agents:
 
 | Path | Purpose |
 | :-- | :-- |
 | `openspec/schemas/sdlc-workflow/` | The schema, its templates, the cost tool and a pricing table |
 | `openspec/roles/` | Tool-independent role definitions for each persona |
 | `openspec/ORCHESTRATION.md` | Rules for the main session: dispatch, review depth, the post-apply batch |
-| `.claude/agents/` | Claude Code bindings that point each persona at its role file and pin its model |
-| `.claude/commands/opsx/` and `.claude/skills/openspec-*` | The slash commands and skills that drive the workflow |
 | `openspec/export-reference/config.reference.yaml` | A template with `<FILL: ...>` placeholders for the bootstrap to complete |
-| `openspec/bootstrap/` | The bootstrap prompt you paste into Claude Code |
+| `openspec/bootstrap/` | The bootstrap prompt you paste into your agent |
 | `docs/specification.md`, `docs/design.md`, `docs/history/` | Empty living ledgers, created only if missing |
 
+The agent-specific files depend on the `--agent` flag:
+
+| `--agent claude` | `--agent opencode` | Purpose |
+| :-- | :-- | :-- |
+| `.claude/agents/` | `.opencode/agents/` | Bindings that point each persona at its role file |
+| `.claude/commands/opsx/` | `.opencode/commands/opsx-*.md` | The slash commands that drive the workflow |
+| `.claude/skills/openspec-*` | `.opencode/skills/openspec-*` | The skills behind those commands |
+
 The split between these files is deliberate. The schema and roles are **portable**: they contain no language, framework or domain specifics, so the same directory can be dropped into any repo. Everything project-specific goes into `openspec/config.yaml` and `openspec/standards.md`.
+
+## Choosing your coding agent
+
+Pick the agent when you install. The table shows what changes between them:
+
+| | Claude Code | opencode |
+| :-- | :-- | :-- |
+| Install flag | `--agent claude` (default) | `--agent opencode` |
+| Command spelling | `/opsx:apply` | `/opsx-apply` |
+| Reviewer models | Pinned in `.claude/agents/` (Sonnet 5.5 standard, Opus 5.5 escalated) | Chosen at install time with `--review-model` and `--escalated-review-model`, as `provider/model` |
+| Restart after bootstrap | Yes, so bindings load | Yes, so agents, commands and skills load |
+
+With opencode, the installer asks which model each reviewer should use. Enter a `provider/model` value such as `anthropic/claude-sonnet-5-5` or `openai/gpt-5`, or press Enter to use the session's model. The escalated reviewer defaults to the standard reviewer's choice. To skip the prompt, pass the models as options:
+
+```sh
+npx openspec-sdlc-starter@latest --agent opencode --bootstrap greenfield \
+  --review-model openai/gpt-5 \
+  --escalated-review-model anthropic/claude-opus-5-5
+```
+
+This is a practical benefit beyond the command spelling. The Claude reviewer models are fixed by the Claude bindings, but on opencode you can choose a reviewer from a different provider than the one writing the code. An independent reviewer is a useful property in a review gate.
+
+The opencode files are generated from the same Claude sources by `build.mjs`, so the two agents follow one workflow. The Claude files remain the source of truth, and you should not edit the opencode copies by hand.
 
 ## How the pieces fit together
 
@@ -89,7 +120,7 @@ The four write-through artifacts (6, 7, 8 and 9) deserve a note. OpenSpec only a
 
 ## Step zero: the bootstrap interview
 
-Install is one command. The real setup happens in Claude Code, where you paste the bootstrap prompt. The package ships two:
+Install is one command. The real setup happens in your coding agent, where you paste the bootstrap prompt. The package ships two:
 
 - `greenfield.md` for a new repository with no code yet.
 - `brownfield.md` for an existing codebase.
@@ -139,22 +170,22 @@ The scenarios are also a contract with tests. The spec instruction says each sce
 
 The package splits each persona into two files, and the split matters.
 
-The **role** file, in `openspec/roles/<role>.md`, holds the definition: the quality bars, the honesty rules and the working contract. It is tool-independent. The **binding**, in `.claude/agents/<role>.md`, holds only the Claude Code specifics: the tool grant, the model, and a line that says "read the role file first." The binding's own description is explicitly marked as a catalogue entry, not instructions. That guards against a subagent acting on a one-line summary and silently skipping the rules.
+The **role** file, in `openspec/roles/<role>.md`, holds the definition: the quality bars, the honesty rules and the working contract. It is tool-independent. The **binding** holds only the agent's specifics and a line that says "read the role file first." For Claude Code it lives in `.claude/agents/<role>.md`, and it sets the tool grant and the model. For opencode it lives in `.opencode/agents/<role>.md`, and it sets an ordered permission list in place of the Claude tool grant. The binding's own description is explicitly marked as a catalogue entry, not instructions. That guards against a subagent acting on a one-line summary and silently skipping the rules.
 
-The routing is:
+The routing is the same for both agents:
 
-| Artifact | Subagent | Model |
-| :-- | :-- | :-- |
-| proposal, specs, business-specification | product-engineer | inherits the session model |
-| design, system-architecture | principal-architect | inherits |
-| test-plan | sdet-agent | inherits |
-| tasks | tech-lead | inherits |
-| e2e-test | automation-qa | inherits |
-| performance-test | performance-engineer | inherits |
-| final-code-review, Review Depth `focused` or `standard` | senior-staff-reviewer | Sonnet 5.5 |
-| final-code-review, Review Depth `escalated` | senior-staff-reviewer-escalated | Opus 5.5, medium effort |
+| Artifact | Subagent | Model (Claude Code) | Model (opencode) |
+| :-- | :-- | :-- | :-- |
+| proposal, specs, business-specification | product-engineer | inherits the session model | inherits the session model |
+| design, system-architecture | principal-architect | inherits | inherits |
+| test-plan | sdet-agent | inherits | inherits |
+| tasks | tech-lead | inherits | inherits |
+| e2e-test | automation-qa | inherits | inherits |
+| performance-test | performance-engineer | inherits | inherits |
+| final-code-review, Review Depth `focused` or `standard` | senior-staff-reviewer | Sonnet 5.5 | your `--review-model` choice |
+| final-code-review, Review Depth `escalated` | senior-staff-reviewer-escalated | Opus 5.5, medium effort | your `--escalated-review-model` choice |
 
-Six authoring roles inherit the session's model. The reviewer is pinned on purpose: the strength of the final review should not depend on whichever model the session happened to start with. The escalated reviewer is a separate binding over the same role file, so both reviewers apply identical standards and differ only in model.
+Six authoring roles inherit the session's model on both agents. On Claude Code the reviewers are pinned in the bindings. On opencode you set them at install time. Either way, the strength of the final review does not depend on whichever model the session happened to start with. The escalated reviewer is a separate binding over the same role file, so both reviewers apply identical standards and differ only in model.
 
 The main session follows a standing rule for every artifact:
 
@@ -162,13 +193,13 @@ The main session follows a standing rule for every artifact:
 2. Dispatch the mapped subagent and pass it all of that. The `context` is explicitly not optional, because the schema is project-agnostic and the stack reaches the subagent only through it.
 3. Check that the artifact exists at the expected path, plus any write-through file.
 
-There is also a **hard stop** rule. If the mapped subagent type is not available, the main session stops and tells you. It must not write the artifact itself as a fallback. The orchestration document explains why this is the dominant failure mode: bindings register at session start, so a new or renamed agent does not exist until you restart Claude Code. A silent self-author looks exactly like a successful delegation, so the rule turns it into an error instead.
+There is also a **hard stop** rule. If the mapped subagent type is not available, the main session stops and tells you. It must not write the artifact itself as a fallback. The orchestration document explains why this is the dominant failure mode: bindings register at session start, so a new or renamed agent does not exist until you restart your agent. A silent self-author looks exactly like a successful delegation, so the rule turns it into an error instead.
 
 Isolation is the core idea. The reviewer, in particular, has to be unable to rationalise the implementation it did not watch being written. That only works if its context contains the diff, the artifacts and the standards, and nothing about how the decisions were argued in the conversation.
 
 ## Apply: one task at a time, honestly
 
-`/opsx:apply` runs in the main session. Before its first edit, it reads `openspec/standards.md`. The process rules are short and non-negotiable:
+`/opsx:apply` (`/opsx-apply` on opencode) runs in the main session. Before its first edit, it reads `openspec/standards.md`. The process rules are short and non-negotiable:
 
 - Write each task's code and the tests the test plan names for it, together.
 - Run the full suite after each task. Never mark a task complete on a red or skipped suite.
@@ -244,11 +275,13 @@ The orchestration rules say to run it with `--stdout` at every approval gate, so
 
 ## Fresh sessions at phase boundaries
 
-The orchestration document has a rule I did not expect to need. Every response re-sends the whole conversation, so cost is dominated by cache reads, and a turn late in a long session costs many times one early in it. Everything a later phase needs is already on disk. So at each boundary, once a phase is approved, the main session ends its turn with the running cost and tells you to run `/clear` and then a resume command:
+The orchestration document has a rule I did not expect to need. Every response re-sends the whole conversation, so cost is dominated by cache reads, and a turn late in a long session costs many times one early in it. Everything a later phase needs is already on disk. So at each boundary, once a phase is approved, the main session ends its turn with the running cost and tells you to start a fresh session (`/clear` in Claude Code, or a new session in opencode) and then run a resume command:
 
 - After the proposal: `/opsx:continue <name>`, or `/opsx:ff <name>` for the rest of the planning set.
 - After `tasks.md`: `/opsx:apply <name>`.
 - After the review and cost report: `/opsx:apply <name>` for fixes, or `/opsx:archive <name>`.
+
+On opencode, use the hyphen form of each command, such as `/opsx-continue <name>`.
 
 The agent cannot clear the session itself, so it must not start the next phase in the same turn. Before suggesting the clear, it checks that every decision since the last boundary is written into an artifact or the config. Anything left in the conversation is lost.
 
@@ -258,11 +291,13 @@ I want to be direct about what does not work well yet.
 
 **The CLI cannot represent an exclusion.** `openspec status` marks an artifact `ready` from its dependencies and whether its file exists. An artifact excluded in the Artifact Plan therefore reads `ready` forever, and the CLI keeps suggesting it. The only machine-readable skip is `skip_specs`, and that applies only to spec artifacts. So the guards are prompt-level: a conditional opener in each selectable artifact's instruction, plus archive guidance in the config that stops the archive step from nagging about deliberate exclusions. This works, but it depends on the agent following text.
 
-**Install is not bootstrap.** The installer copies files and skips anything that exists unless you pass `--overwrite`. The bootstrap prompt is what makes the repo yours, and it has to be run in Claude Code. Restart Claude Code afterwards, because agent bindings register only at session start.
+**Install is not bootstrap.** The installer copies files and skips anything that exists unless you pass `--overwrite`. The bootstrap prompt is what makes the repo yours, and it has to be run in your coding agent. Restart the agent afterwards, because agent bindings register only at session start.
+
+**Shared documents still use the Claude spelling.** The opencode skills are rewritten to the hyphen command form, but the shared `openspec/ORCHESTRATION.md` still says `/opsx:apply` and similar. On opencode, read `/opsx:<command>` as `/opsx-<command>`. The fix is small, but I have not made it yet, so check it when you first run the workflow.
+
+**The opencode path is less exercised.** The package's tests check the opencode install: the files written, the permission lists, the reviewer model options and the command format. They do not run a full change end to end under opencode. How opencode runs subagents and applies permissions may differ from Claude Code in ways a test cannot catch, so treat your first opencode change as a real test of the workflow.
 
 **The OpenSpec CLI must be on your PATH.** The schema, the bootstrap and the slash commands all call `openspec`. If it is missing, the failure looks like a broken workflow rather than a missing tool.
-
-**Only Claude Code is supported.** The `--agent` flag exists, but `claude` is the only accepted value. The role and binding split is designed so another agent could be added, but that work has not been done.
 
 **The workflow is heavy for small changes.** A typo fix does not need an interview, a design, a performance suite and an Opus review. The Artifact Plan is the lever for this: a small change should declare most artifacts excluded, with reasons. Still, the minimum path is longer than many teams will want, and that is a real trade-off.
 
@@ -270,17 +305,17 @@ I want to be direct about what does not work well yet.
 
 The starter is also a small engineering project, and its build is worth a look.
 
-The repository root holds the source of truth: the schema, roles, bindings, commands, bootstrap prompts and ledger skeletons. The package lives in `sdlc-installer/`, and its `payload/` and `manifest.json` are generated, not hand-edited. `build.mjs` copies only the files listed in a `MAP` table, tags each one with its agent or bootstrap, stores dot-prefixed paths under safe names because static hosting drops them, and records a SHA-256 for every file.
+The repository root holds the source of truth: the schema, roles, bindings, commands, bootstrap prompts and ledger skeletons. The package lives in `sdlc-installer/`, and its `payload/` and `manifest.json` are generated, not hand-edited. The opencode bindings are derived from the Claude sources in the same build. The build converts each agent's tool grant into an opencode permission list, turns `/opsx:<id>` into `/opsx-<id>`, and attaches the reviewer models chosen at install time. `build.mjs` copies only the files listed in a `MAP` table, tags each one with its agent or bootstrap, stores dot-prefixed paths under safe names because static hosting drops them, and records a SHA-256 for every file.
 
 The build also acts as a guard. It refuses to produce a package if any text file contains an absolute home path or an email address. Because the payload is generated from the source tree, a personal path or address in a source file would otherwise ship to npm unnoticed, so the check runs on every build.
 
 On install, the shared core verifies each payload file against its recorded hash before writing, so a corrupt payload fails loudly. Files have one of two policies. `overwrite` applies to portable framework files and is replaced only with `--overwrite`. `create` applies to project ledgers and history and is written only when missing, never replaced. That split is what lets you upgrade the framework without losing your project's history.
 
-The tests use the Node built-in test runner and cover the greenfield install, the brownfield install, the `--dry-run` behaviour (writes nothing), the rejection of an unsupported agent, and the rule that a re-run skips existing files. The publish workflow runs on version tags, runs the tests, and publishes to npm with provenance, using a repository secret.
+The tests use the Node built-in test runner. They cover the greenfield install, the `--dry-run` behaviour (writes nothing), the rejection of an unsupported agent, the rule that a re-run skips existing files, and the opencode install. The opencode tests check that Claude files are not written, that opencode bindings are, and that the reviewer model options behave as documented. The publish workflow runs on version tags, runs the tests, and publishes to npm with provenance, using a repository secret.
 
 ## Who this is for
 
-I would use this if you already work with Claude Code, you want your agents to produce an audit trail rather than just code, and you have changes big enough that a proposal and a review are worth the time. It is less useful for exploratory work, prototypes or very small fixes.
+I would use this if you already work with Claude Code or opencode, you want your agents to produce an audit trail rather than just code, and you have changes big enough that a proposal and a review are worth the time. It is less useful for exploratory work, prototypes or very small fixes.
 
 The most valuable parts, in my view, are not the artifact list. They are the rules that make the artifacts honest: an interview that does not draft on guesses, scenarios that cannot say "works correctly," a reviewer that works in isolation, a cost figure that a script measures rather than a model estimates, and a ledger that records what is planned separately from what is built.
 
