@@ -1,0 +1,35 @@
+---
+// Frame for an animated pattern scene: the SVG goes in the slot, and the step caption and controls sit below it.
+import type { SceneStep } from './stepper';
+import '../../styles/pattern-scenes.css';
+
+interface Props {
+  steps: SceneStep[];
+  label: string;
+}
+const { steps, label } = Astro.props;
+---
+<div class="pattern-scene" data-pattern-scene data-steps={JSON.stringify(steps)} data-interval="4500" role="group" aria-label={label}>
+  <div class="scene-stage"><slot /></div>
+
+  <div class="scene-caption" aria-live="polite">
+    <p class="scene-step-title" data-step-title>{steps[0].title}</p>
+    <p class="scene-step-text" data-step-text>{steps[0].text}</p>
+  </div>
+
+  <div class="scene-controls">
+    <button type="button" class="scene-button" data-step-prev aria-label="Previous step">← Prev</button>
+    <button type="button" class="scene-button scene-button-primary" data-step-toggle aria-pressed="true">Pause</button>
+    <button type="button" class="scene-button" data-step-next aria-label="Next step">Next →</button>
+    <ol class="scene-dots" aria-label="Steps">
+      {steps.map((step, index) => (
+        <li><button type="button" class="scene-dot" data-step-dot={index} aria-label={`Step ${index + 1}: ${step.title}`}></button></li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<script>
+  import { initPatternScenes } from './stepper';
+  initPatternScenes();
+</script>

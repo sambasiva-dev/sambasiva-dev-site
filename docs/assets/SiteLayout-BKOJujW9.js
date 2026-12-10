@@ -17,6 +17,7 @@ const $$Header = createComponent(($$result, $$props, $$slots) => {
     { href: "/", label: "Home" },
     { href: "/blog/", label: "Blog" },
     { href: "/projects/", label: "Projects" },
+    { href: "/patterns/", label: "Patterns" },
     { href: "/expertise/", label: "Expertise" },
     { href: "/about/", label: "About" }
   ];

@@ -1,0 +1,117 @@
+---
+// Circuit breaker: closed -> failures -> open -> fail fast -> half-open -> closed.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { state: 'closed', service: 'up', mode: 'pass' },
+    labels: { state: 'CLOSED', hint: 'calls flow through', service: 'healthy' },
+    title: 'Normal traffic',
+    text: 'The breaker forwards each call to the payment service and records every result.'
+  },
+  {
+    attrs: { service: 'down', mode: 'fail-service' },
+    labels: { service: 'timing out' },
+    title: 'Failures begin',
+    text: 'The payment service starts timing out. The breaker counts each failure in its sliding window.'
+  },
+  {
+    attrs: { state: 'open', mode: 'trip' },
+    labels: { state: 'OPEN', hint: 'calls fail fast' },
+    title: 'Breaker opens',
+    text: 'The failure rate passes the 50% threshold. The breaker opens and stops sending calls to the service.'
+  },
+  {
+    attrs: { mode: 'fast-fail' },
+    title: 'Fail fast',
+    text: 'Callers get the fallback immediately instead of waiting on timeouts. The struggling service gets room to recover.'
+  },
+  {
+    attrs: { state: 'half-open', service: 'up', mode: 'trial' },
+    labels: { state: 'HALF-OPEN', hint: 'trial calls only', service: 'healthy' },
+    title: 'Trial calls',
+    text: 'After the wait period, a few trial calls reach the service. The service has recovered, so they succeed.'
+  },
+  {
+    attrs: { state: 'closed', mode: 'pass' },
+    labels: { state: 'CLOSED', hint: 'calls flow through' },
+    title: 'Traffic resumes',
+    text: 'Trial calls succeeded, so the breaker closes and normal traffic flows again.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated circuit breaker walkthrough">
+  <svg viewBox="0 0 800 260" role="img" aria-labelledby="cb-title">
+    <title id="cb-title">Circuit breaker between a checkout service and a payment service</title>
+    <line class="wire" x1="190" y1="130" x2="290" y2="130" />
+    <line class="wire cb-link-out" x1="510" y1="130" x2="610" y2="130" />
+
+    <rect x="40" y="90" width="150" height="80" rx="14" />
+    <text class="lbl" x="115" y="122">Checkout</text>
+    <text class="sub" x="115" y="146">caller</text>
+
+    <rect class="cb-breaker" x="290" y="60" width="220" height="140" rx="18" />
+    <text class="lbl" x="400" y="98">Circuit breaker</text>
+    <text class="cb-state" x="400" y="128" data-label="state">CLOSED</text>
+    <text class="sub" x="400" y="158" data-label="hint">calls flow through</text>
+
+    <rect class="cb-service" x="610" y="90" width="150" height="80" rx="14" />
+    <text class="lbl" x="685" y="122">Payment</text>
+    <text class="sub" x="685" y="146" data-label="service">healthy</text>
+
+    <circle class="pk cb-packet" cx="190" cy="130" r="8" />
+    <text class="sub cb-fallback" x="400" y="236">fallback: "pending" response</text>
+  </svg>
+</PatternScene>
+
+<style>
+  .cb-state { fill: var(--accent); font-size: 15px; font-weight: 800; letter-spacing: .12em; text-anchor: middle; transition: fill .4s ease; }
+  .cb-fallback { opacity: 0; transition: opacity .4s ease; }
+
+  :global(.pattern-scene)[data-state="closed"] .cb-breaker { stroke: #22c55e; }
+  :global(.pattern-scene)[data-state="closed"] .cb-state { fill: #22c55e; }
+  :global(.pattern-scene)[data-state="open"] .cb-breaker { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-state="open"] .cb-state { fill: #f43f5e; }
+  :global(.pattern-scene)[data-state="half-open"] .cb-breaker { stroke: #f59e0b; }
+  :global(.pattern-scene)[data-state="half-open"] .cb-state { fill: #f59e0b; }
+
+  :global(.pattern-scene)[data-service="up"] .cb-service { stroke: #22c55e; }
+  :global(.pattern-scene)[data-service="down"] .cb-service { stroke: #f43f5e; }
+
+  :global(.pattern-scene)[data-state="open"] .cb-link-out { stroke-dasharray: 6 9; opacity: .35; }
+  :global(.pattern-scene)[data-state="open"] .cb-fallback { opacity: 1; }
+
+  :global(.pattern-scene).is-playing[data-mode="pass"] .cb-packet { animation: cb-pass 2.6s ease-in-out infinite; }
+  :global(.pattern-scene).is-playing[data-mode="trial"] .cb-packet { animation: cb-pass 2.6s ease-in-out infinite; fill: #f59e0b; }
+  :global(.pattern-scene).is-playing[data-mode="fail-service"] .cb-packet { animation: cb-fail 2.6s ease-in infinite; fill: #f43f5e; }
+  :global(.pattern-scene).is-playing[data-mode="trip"] .cb-packet { animation: cb-trip 2.6s ease-in infinite; fill: #f43f5e; }
+  :global(.pattern-scene).is-playing[data-mode="fast-fail"] .cb-packet { animation: cb-bounce 2.2s ease-in-out infinite; fill: #f59e0b; }
+
+  @keyframes cb-pass {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateX(420px); opacity: 0; }
+  }
+  @keyframes cb-fail {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    80% { transform: translateX(420px); opacity: 1; }
+    100% { transform: translateX(420px); opacity: 0; }
+  }
+  @keyframes cb-trip {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    45% { transform: translateX(105px); opacity: 1; }
+    60% { transform: translateX(105px); opacity: 0; }
+    100% { transform: translateX(105px); opacity: 0; }
+  }
+  @keyframes cb-bounce {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    40% { transform: translateX(60px); opacity: 1; }
+    70% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+  }
+</style>

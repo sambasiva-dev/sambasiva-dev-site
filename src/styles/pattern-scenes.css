@@ -1,0 +1,62 @@
+/* Shared frame, text styles and step controls for animated pattern scenes.
+   Shapes, colours per state and motion live in each scene file. */
+
+.pattern-scene {
+  margin: 2rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.scene-stage svg { display: block; width: 100%; height: auto; overflow: visible; }
+.scene-stage text { fill: var(--text); }
+.scene-stage rect { fill: var(--bg); stroke: var(--border); stroke-width: 2; transition: stroke .4s ease, fill .4s ease, opacity .4s ease; }
+.scene-stage .lbl { fill: var(--heading); font-size: 16px; font-weight: 700; text-anchor: middle; }
+.scene-stage .sub { fill: var(--muted); font-size: 13px; text-anchor: middle; }
+.scene-stage .mono { fill: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; text-anchor: middle; }
+.scene-stage .wire { stroke: var(--border); stroke-width: 3; stroke-linecap: round; transition: stroke .4s ease, opacity .4s ease; }
+.scene-stage .pk { fill: var(--accent); opacity: 0; }
+
+.scene-caption { min-height: 6.5rem; margin-top: .9rem; }
+.scene-step-title { margin: 0 0 .35rem; color: var(--heading); font-weight: 800; font-size: 1.05rem; }
+.scene-step-text { margin: 0; color: var(--text); font-size: .98rem; line-height: 1.6; }
+
+.scene-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .75rem; }
+.scene-button {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+  padding: .45rem .95rem;
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scene-button:hover { border-color: var(--accent); color: var(--heading); }
+.scene-button-primary { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
+.scene-dots { display: flex; gap: .4rem; list-style: none; margin: 0 0 0 auto; padding: 0; }
+.scene-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.scene-dot[aria-current="step"] { background: var(--accent); }
+
+@media (max-width: 640px) {
+  .scene-dots { width: 100%; margin-left: 0; justify-content: center; }
+  .scene-stage .lbl { font-size: 14px; }
+  .scene-stage .sub { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pattern-scene *,
+  .pattern-scene *::before,
+  .pattern-scene *::after { animation: none !important; transition: none !important; }
+}

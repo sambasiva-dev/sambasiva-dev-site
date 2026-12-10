@@ -1,0 +1,111 @@
+---
+// Bulkhead: one shared pool that a slow workload fills, versus separate pools per workload.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { mode: 'shared', load: 'normal' },
+    labels: {
+      pool: 'one shared pool · 8 threads',
+      checkout: 'checkout waits for a free thread',
+      reports: 'slow report queries hold every thread'
+    },
+    title: 'One shared pool',
+    text: 'Every endpoint borrows threads from the same pool. Slow report queries take all eight threads and never give them back quickly.'
+  },
+  {
+    labels: { checkout: 'checkout requests time out' },
+    title: 'Unrelated traffic fails too',
+    text: 'Checkout only needs the payment API, which is healthy. But it cannot get a thread, so its requests time out anyway.'
+  },
+  {
+    attrs: { mode: 'isolated' },
+    labels: {
+      pool: 'two pools · 4 threads each',
+      checkout: 'checkout: 4 of 4 threads free',
+      reports: 'reports: 4 of 4 threads busy'
+    },
+    title: 'Give each workload its own pool',
+    text: 'Checkout and reporting get separate pools. The reports pool can fill up without touching checkout’s threads.'
+  },
+  {
+    attrs: { load: 'heavy' },
+    labels: {
+      reports: 'reports pool full → fail fast',
+      checkout: 'checkout: unaffected'
+    },
+    title: 'The full pool rejects new work at once',
+    text: 'When the reports pool is full, extra report requests get an immediate 503 or a "queued" response. Checkout keeps its own capacity.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated bulkhead walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="bh-title">
+    <title id="bh-title">Shared thread pool compared with separate pools per workload</title>
+
+    <rect x="40" y="90" width="150" height="60" rx="14" />
+    <text class="lbl" x="115" y="118">Checkout</text>
+    <text class="sub" x="115" y="140">fast endpoint</text>
+
+    <rect x="40" y="165" width="150" height="50" rx="14" />
+    <text class="lbl" x="115" y="195">Reports</text>
+
+    <line class="wire" x1="190" y1="120" x2="262" y2="120" />
+    <line class="wire" x1="190" y1="190" x2="262" y2="190" />
+
+    <rect class="bh-frame" x="260" y="30" width="280" height="240" rx="18" />
+    <text class="lbl" x="400" y="56" data-label="pool">one shared pool · 8 threads</text>
+    <text class="sub" x="400" y="88" data-label="checkout">checkout waits for a free thread</text>
+    <rect class="bh-slot bh-c" x="290" y="100" width="52" height="40" rx="8" />
+    <rect class="bh-slot bh-c" x="352" y="100" width="52" height="40" rx="8" />
+    <rect class="bh-slot bh-c" x="414" y="100" width="52" height="40" rx="8" />
+    <rect class="bh-slot bh-c" x="476" y="100" width="52" height="40" rx="8" />
+    <rect class="bh-slot bh-r" x="290" y="170" width="52" height="40" rx="8" />
+    <rect class="bh-slot bh-r" x="352" y="170" width="52" height="40" rx="8" />
+    <rect class="bh-slot bh-r" x="414" y="170" width="52" height="40" rx="8" />
+    <rect class="bh-slot bh-r" x="476" y="170" width="52" height="40" rx="8" />
+    <text class="sub" x="400" y="232" data-label="reports">slow report queries hold every thread</text>
+
+    <rect x="600" y="90" width="150" height="60" rx="14" />
+    <text class="lbl" x="675" y="118">Payment API</text>
+    <text class="sub" x="675" y="140">usually fast</text>
+    <rect x="600" y="165" width="150" height="50" rx="14" />
+    <text class="lbl" x="675" y="195">Reports DB</text>
+    <line class="wire" x1="540" y1="120" x2="600" y2="120" />
+    <line class="wire" x1="540" y1="190" x2="600" y2="190" />
+
+    <circle class="pk bh-pk-c" cx="190" cy="120" r="8" />
+    <circle class="pk bh-pk-r" cx="190" cy="190" r="8" />
+  </svg>
+</PatternScene>
+
+<style>
+  .bh-frame { fill: var(--bg); stroke: var(--border); stroke-dasharray: 6 6; }
+  .bh-slot { fill: var(--bg); stroke: var(--border); }
+
+  :global(.pattern-scene)[data-mode="shared"] .bh-slot { fill: #f59e0b; stroke: #f59e0b; }
+  :global(.pattern-scene)[data-mode="isolated"] .bh-c { fill: #22c55e; stroke: #22c55e; }
+  :global(.pattern-scene)[data-mode="isolated"] .bh-r { fill: #f59e0b; stroke: #f59e0b; }
+  :global(.pattern-scene)[data-mode="isolated"][data-load="heavy"] .bh-r { fill: #f43f5e; stroke: #f43f5e; }
+
+  :global(.pattern-scene).is-playing .bh-pk-c { animation: bh-in 1.8s ease-in-out infinite; fill: #22c55e; }
+  :global(.pattern-scene).is-playing[data-mode="shared"] .bh-pk-c { animation: bh-bounce 1.8s ease-in-out infinite; fill: #f43f5e; }
+  :global(.pattern-scene).is-playing .bh-pk-r { animation: bh-in 1.8s ease-in-out infinite; fill: #f59e0b; }
+  :global(.pattern-scene).is-playing[data-load="heavy"] .bh-pk-r { animation: bh-bounce 1.8s ease-in-out infinite; fill: #f43f5e; }
+
+  @keyframes bh-in {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    75% { transform: translateX(95px); opacity: 1; }
+    100% { transform: translateX(95px); opacity: 0; }
+  }
+  @keyframes bh-bounce {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    40% { transform: translateX(55px); opacity: 1; }
+    65% { transform: translateX(0); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+  }
+</style>

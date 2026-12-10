@@ -1,0 +1,159 @@
+---
+// Retry with exponential backoff, then the same retries without and with jitter.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { a1: 'send', a2: 'idle', a3: 'idle', w1: 'idle', w2: 'idle', mode: 'single' },
+    labels: { result: 'Attempt 1 sent', wait1: 'wait ≈ 1s', wait2: 'wait ≈ 2s' },
+    title: 'A call hits a transient failure',
+    text: 'The inventory service returns 503 during a brief deploy. The caller retries only errors that might succeed later, such as 503, 429 and timeouts.'
+  },
+  {
+    attrs: { a1: 'fail', w1: 'on' },
+    labels: { result: '503 Service Unavailable · waiting' },
+    title: 'Wait before the next attempt',
+    text: 'A 400 for bad input would fail every time, so it is not retried. A 503 is worth another try after a short wait.'
+  },
+  {
+    attrs: { w1: 'idle', a2: 'send' },
+    labels: { result: 'Attempt 2 sent' },
+    title: 'Attempt 2 after 1 second',
+    text: 'The second attempt goes out. The service is still recovering.'
+  },
+  {
+    attrs: { a2: 'fail', w2: 'on' },
+    labels: { result: '503 again · the wait doubles' },
+    title: 'The wait doubles: 1s, then 2s',
+    text: 'Each wait is longer than the last, so the caller gives the service more room to recover instead of adding pressure.'
+  },
+  {
+    attrs: { w2: 'idle', a3: 'send' },
+    labels: { result: 'Attempt 3 sent' },
+    title: 'Attempt 3 succeeds',
+    text: 'The service has recovered. The third attempt returns 200, and the caller stops retrying.'
+  },
+  {
+    attrs: { a3: 'ok' },
+    labels: { result: '200 OK · retries stop' },
+    title: 'Done after three attempts',
+    text: 'Backoff and a fixed attempt cap keep the retries bounded. Their total time is what the user waits for.'
+  },
+  {
+    attrs: { a1: 'idle', a2: 'idle', a3: 'idle', mode: 'herd' },
+    labels: { result: 'every client retries at the same moment' },
+    title: 'Without jitter, clients retry together',
+    text: 'If 200 clients fail at once and all use the same 1s, 2s, 4s schedule, they hit the service in the same instant again. That is a thundering herd.'
+  },
+  {
+    attrs: { mode: 'jitter' },
+    labels: { result: 'retries spread across a window' },
+    title: 'Jitter spreads the retries out',
+    text: 'A random factor, such as ±50%, moves each client’s wait. The retries land across a window instead of one spike.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated retry with exponential backoff and jitter">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="rt-title">
+    <title id="rt-title">Retries with growing waits, then jitter spreading clients apart</title>
+    <text class="lbl" x="400" y="24" data-label="result">Attempt 1 sent</text>
+
+    <rect x="40" y="40" width="140" height="70" rx="14" />
+    <text class="lbl" x="110" y="82">Checkout</text>
+    <rect x="620" y="40" width="140" height="70" rx="14" />
+    <text class="lbl" x="690" y="82">Inventory</text>
+
+    <line class="wire" x1="180" y1="75" x2="620" y2="75" />
+    <circle class="pk rt-pk" cx="180" cy="75" r="7" />
+    <text class="rt-x" x="596" y="88">✕</text>
+    <text class="rt-ok" x="690" y="134">✓ 200 OK</text>
+
+    <g class="rt-attempt rt-a1">
+      <rect x="40" y="180" width="130" height="50" rx="10" />
+      <text class="lbl" x="105" y="211">Attempt 1</text>
+    </g>
+    <rect class="rt-track" x="180" y="200" width="120" height="10" rx="5" />
+    <rect class="rt-bar rt-w1" x="180" y="200" width="120" height="10" rx="5" />
+    <text class="sub" x="240" y="192" data-label="wait1">wait ≈ 1s</text>
+
+    <g class="rt-attempt rt-a2">
+      <rect x="320" y="180" width="130" height="50" rx="10" />
+      <text class="lbl" x="385" y="211">Attempt 2</text>
+    </g>
+    <rect class="rt-track" x="460" y="200" width="130" height="10" rx="5" />
+    <rect class="rt-bar rt-w2" x="460" y="200" width="130" height="10" rx="5" />
+    <text class="sub" x="525" y="192" data-label="wait2">wait ≈ 2s</text>
+
+    <g class="rt-attempt rt-a3">
+      <rect x="620" y="180" width="140" height="50" rx="10" />
+      <text class="lbl" x="690" y="211">Attempt 3</text>
+    </g>
+
+    <g class="rt-clients">
+      <text class="sub" x="400" y="252">six clients retrying the same failed call</text>
+      <circle class="rt-dot" style="--j: 0" cx="400" cy="276" r="8" />
+      <circle class="rt-dot" style="--j: 1" cx="400" cy="276" r="8" />
+      <circle class="rt-dot" style="--j: 2" cx="400" cy="276" r="8" />
+      <circle class="rt-dot" style="--j: 3" cx="400" cy="276" r="8" />
+      <circle class="rt-dot" style="--j: 4" cx="400" cy="276" r="8" />
+      <circle class="rt-dot" style="--j: 5" cx="400" cy="276" r="8" />
+      <text class="sub" x="750" y="296">time →</text>
+    </g>
+
+  </svg>
+</PatternScene>
+
+<style>
+  .rt-x { fill: #f43f5e; font-size: 34px; font-weight: 800; text-anchor: middle; opacity: 0; transition: opacity .3s ease; }
+  .rt-ok { fill: #22c55e; font-size: 15px; font-weight: 800; text-anchor: middle; opacity: 0; transition: opacity .3s ease; }
+  :global(.pattern-scene)[data-a1="fail"] .rt-x,
+  :global(.pattern-scene)[data-a2="fail"] .rt-x { opacity: 1; }
+  :global(.pattern-scene)[data-a3="ok"] .rt-ok { opacity: 1; }
+
+  .rt-attempt rect { fill: var(--bg); stroke: var(--border); }
+  :global(.pattern-scene)[data-a1="send"] .rt-a1 rect,
+  :global(.pattern-scene)[data-a2="send"] .rt-a2 rect,
+  :global(.pattern-scene)[data-a3="send"] .rt-a3 rect { stroke: var(--accent); }
+  :global(.pattern-scene)[data-a1="fail"] .rt-a1 rect,
+  :global(.pattern-scene)[data-a2="fail"] .rt-a2 rect,
+  :global(.pattern-scene)[data-a3="fail"] .rt-a3 rect { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-a1="ok"] .rt-a1 rect,
+  :global(.pattern-scene)[data-a2="ok"] .rt-a2 rect,
+  :global(.pattern-scene)[data-a3="ok"] .rt-a3 rect { stroke: #22c55e; }
+
+  .rt-track { fill: var(--border); stroke: none; }
+  .rt-bar { fill: var(--accent); stroke: none; transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+  :global(.pattern-scene).is-playing[data-w1="on"] .rt-w1 { animation: rt-grow 1s linear forwards; }
+  :global(.pattern-scene).is-playing[data-w2="on"] .rt-w2 { animation: rt-grow 1s linear forwards; }
+
+  :global(.pattern-scene).is-playing[data-a1="send"] .rt-pk,
+  :global(.pattern-scene).is-playing[data-a2="send"] .rt-pk,
+  :global(.pattern-scene).is-playing[data-a3="send"] .rt-pk { animation: rt-go 1.3s ease-in-out forwards; }
+
+  .rt-clients { opacity: 0; transition: opacity .4s ease; }
+  :global(.pattern-scene)[data-mode="herd"] .rt-clients,
+  :global(.pattern-scene)[data-mode="jitter"] .rt-clients { opacity: 1; }
+  .rt-dot { fill: var(--accent); transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+  :global(.pattern-scene)[data-mode="jitter"] .rt-dot { transform: translateX(calc((var(--j) - 2.5) * 52px)); }
+  :global(.pattern-scene).is-playing[data-mode="herd"] .rt-dot {
+    animation: rt-pulse .8s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @keyframes rt-go {
+    0% { transform: translateX(0); opacity: 0; }
+    8% { opacity: 1; }
+    92% { transform: translateX(440px); opacity: 1; }
+    100% { transform: translateX(440px); opacity: 0; }
+  }
+  @keyframes rt-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes rt-pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.35); }
+  }
+</style>

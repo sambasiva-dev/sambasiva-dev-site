@@ -1,0 +1,103 @@
+---
+// Saga: forward steps across three services, then compensations in reverse when shipping fails.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { s1: 'idle', s2: 'idle', s3: 'idle', dir: 'none' },
+    labels: { st1: 'waiting', st2: 'waiting', st3: 'waiting', outcome: 'order saga started' },
+    title: 'A saga is a chain of local steps',
+    text: 'Each service commits its own change. There is no transaction across services, so the saga needs a way to undo finished steps.'
+  },
+  {
+    attrs: { s1: 'done', dir: 'fwd' },
+    labels: { st1: 'stock reserved', outcome: 'step 1 committed' },
+    title: 'Step 1: reserve stock',
+    text: 'Inventory holds the items in its own database and commits.'
+  },
+  {
+    attrs: { s2: 'done' },
+    labels: { st2: 'payment captured', outcome: 'step 2 committed' },
+    title: 'Step 2: charge payment',
+    text: 'The card is charged and the payment service commits. Money has moved, so this step now needs an undo.'
+  },
+  {
+    attrs: { s3: 'failed', dir: 'none' },
+    labels: { st3: 'address invalid', outcome: 'step 3 failed → start compensations' },
+    title: 'Step 3 fails',
+    text: 'Shipping rejects the address. The order cannot complete, so the saga runs the compensations for the completed steps.'
+  },
+  {
+    attrs: { s2: 'undone', dir: 'back' },
+    labels: { st2: 'refund issued', outcome: 'compensate in reverse: refund first' },
+    title: 'Compensate: refund the payment',
+    text: 'The payment service refunds the charge. The refund is a new business action, not a database rollback.'
+  },
+  {
+    attrs: { s1: 'undone' },
+    labels: { st1: 'stock released', outcome: 'consistent: no stock held, no money taken' },
+    title: 'Compensate: release the stock',
+    text: 'Inventory releases the reservation. The system ends in a consistent state, and the order is marked as failed.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated saga walkthrough with compensations">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="sg-title">
+    <title id="sg-title">Saga with inventory, payment and shipping steps, and compensations run in reverse</title>
+
+    <rect class="sg-orch" x="40" y="24" width="720" height="40" rx="12" />
+    <text class="lbl" x="400" y="50">Saga orchestrator · OrderSaga</text>
+
+    <rect class="sg-box sg-1" x="40" y="110" width="190" height="110" rx="14" />
+    <text class="lbl" x="135" y="152">Inventory</text>
+    <text class="sub" x="135" y="176">reserve / release</text>
+    <text class="sub sg-status" x="135" y="250" data-label="st1">waiting</text>
+
+    <rect class="sg-box sg-2" x="305" y="110" width="190" height="110" rx="14" />
+    <text class="lbl" x="400" y="152">Payment</text>
+    <text class="sub" x="400" y="176">charge / refund</text>
+    <text class="sub sg-status" x="400" y="250" data-label="st2">waiting</text>
+
+    <rect class="sg-box sg-3" x="570" y="110" width="190" height="110" rx="14" />
+    <text class="lbl" x="665" y="152">Shipping</text>
+    <text class="sub" x="665" y="176">schedule / cancel</text>
+    <text class="sub sg-status" x="665" y="250" data-label="st3">waiting</text>
+
+    <line class="sg-link sg-link-1" x1="230" y1="165" x2="305" y2="165" />
+    <line class="sg-link sg-link-2" x1="495" y1="165" x2="570" y2="165" />
+
+    <text class="lbl sg-outcome" x="400" y="290" data-label="outcome">order saga started</text>
+  </svg>
+</PatternScene>
+
+<style>
+  .sg-orch { fill: var(--accent-soft); stroke: var(--accent); }
+  .sg-status { font-weight: 600; }
+  .sg-outcome { font-size: 15px; }
+
+  :global(.pattern-scene)[data-s1="done"] .sg-1 { stroke: #22c55e; }
+  :global(.pattern-scene)[data-s1="failed"] .sg-1 { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-s1="undone"] .sg-1 { stroke: #f59e0b; stroke-dasharray: 8 6; }
+  :global(.pattern-scene)[data-s2="done"] .sg-2 { stroke: #22c55e; }
+  :global(.pattern-scene)[data-s2="failed"] .sg-2 { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-s2="undone"] .sg-2 { stroke: #f59e0b; stroke-dasharray: 8 6; }
+  :global(.pattern-scene)[data-s3="done"] .sg-3 { stroke: #22c55e; }
+  :global(.pattern-scene)[data-s3="failed"] .sg-3 { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-s3="undone"] .sg-3 { stroke: #f59e0b; stroke-dasharray: 8 6; }
+
+  .sg-link { stroke: var(--border); stroke-width: 3; transition: stroke .4s ease; }
+  :global(.pattern-scene)[data-s3="failed"] .sg-link-2 { stroke: #f43f5e; }
+  :global(.pattern-scene).is-playing[data-dir="fwd"] .sg-link {
+    stroke: var(--accent);
+    stroke-dasharray: 10 8;
+    animation: sg-fwd .8s linear infinite;
+  }
+  :global(.pattern-scene).is-playing[data-dir="back"] .sg-link {
+    stroke: #f59e0b;
+    stroke-dasharray: 10 8;
+    animation: sg-back .8s linear infinite;
+  }
+  @keyframes sg-fwd { to { stroke-dashoffset: -18px; } }
+  @keyframes sg-back { to { stroke-dashoffset: 18px; } }
+</style>

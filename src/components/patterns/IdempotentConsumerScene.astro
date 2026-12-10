@@ -1,0 +1,125 @@
+---
+// Idempotent consumer: a redelivered message is recognised by its ID and skipped, so the balance changes once.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'deliver' },
+    labels: {
+      balance: '$100',
+      decision: 'broker delivers PAY M-42',
+      rule: 'processed IDs: M-41',
+      ledgernote: 'balance before the charge'
+    },
+    title: 'At-least-once delivery',
+    text: 'Brokers usually guarantee that a message arrives at least once. It can arrive more than once, for example when an ack is lost on the network.'
+  },
+  {
+    attrs: { stage: 'apply' },
+    labels: {
+      balance: '$150',
+      decision: 'apply $50 and record M-42',
+      rule: 'one transaction for both writes',
+      ledgernote: 'M-42 posted once'
+    },
+    title: 'Apply the change and record the ID',
+    text: 'The ledger update and the processed-ID insert commit together. If the commit fails, nothing is half-applied and the message is redelivered.'
+  },
+  {
+    attrs: { stage: 'dup' },
+    labels: {
+      decision: 'ack lost → broker redelivers M-42',
+      rule: 'same message ID arrives again',
+      ledgernote: 'balance unchanged so far'
+    },
+    title: 'The duplicate arrives',
+    text: 'The consumer’s ack never reached the broker, so the broker sends M-42 again. The consumer cannot tell this apart from a new message without checking.'
+  },
+  {
+    attrs: { stage: 'skip' },
+    labels: {
+      decision: 'M-42 already processed → skip',
+      rule: 'no second debit',
+      ledgernote: 'customer charged once'
+    },
+    title: 'Recognise the ID and skip',
+    text: 'The consumer finds M-42 in the processed table and returns without touching the balance. The customer is charged exactly once.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated idempotent consumer walkthrough">
+  <svg viewBox="0 0 800 280" role="img" aria-labelledby="id-title">
+    <title id="id-title">Broker redelivers a payment message, and the consumer skips the duplicate using its processed ID</title>
+
+    <rect x="30" y="50" width="220" height="200" rx="16" />
+    <text class="lbl" x="140" y="82">Broker queue</text>
+    <text class="sub" x="140" y="102">at-least-once</text>
+    <rect class="id-msg id-m41" x="56" y="120" width="168" height="34" rx="8" />
+    <text class="mono" x="140" y="142">PAY M-41 · $20</text>
+    <rect class="id-msg id-m42" x="56" y="165" width="168" height="34" rx="8" />
+    <text class="mono" x="140" y="187">PAY M-42 · $50</text>
+    <rect class="id-msg id-m42dup" x="56" y="210" width="168" height="34" rx="8" />
+    <text class="mono" x="140" y="232">PAY M-42 · redelivered</text>
+
+    <line class="wire" x1="250" y1="182" x2="290" y2="182" />
+    <rect x="290" y="50" width="230" height="200" rx="16" />
+    <text class="lbl" x="405" y="82">Consumer</text>
+    <text class="sub" x="405" y="102">processed IDs</text>
+    <g class="id-chip id-chip-41">
+      <rect x="310" y="118" width="90" height="30" rx="8" />
+      <text class="mono" x="355" y="138">M-41</text>
+    </g>
+    <g class="id-chip id-chip-42">
+      <rect x="410" y="118" width="90" height="30" rx="8" />
+      <text class="mono" x="455" y="138">M-42</text>
+    </g>
+    <text class="mono" x="405" y="190" data-label="decision">broker delivers PAY M-42</text>
+    <text class="sub" x="405" y="214" data-label="rule">processed IDs: M-41</text>
+
+    <line class="wire id-post" x1="520" y1="182" x2="580" y2="182" />
+    <rect x="580" y="50" width="190" height="200" rx="16" />
+    <text class="lbl" x="675" y="82">Ledger</text>
+    <text class="sub" x="675" y="102">account balance</text>
+    <text class="id-balance" x="675" y="160" data-label="balance">$100</text>
+    <text class="sub" x="675" y="204" data-label="ledgernote">balance before the charge</text>
+
+    <circle class="pk id-pk" cx="224" cy="182" r="8" />
+    <circle class="pk id-pk2" cx="224" cy="227" r="8" />
+  </svg>
+</PatternScene>
+
+<style>
+  .id-msg { fill: var(--bg); stroke: var(--border); }
+  .id-m42dup { opacity: 0; transition: opacity .4s ease; }
+  .id-chip { opacity: 0; transition: opacity .4s ease; }
+  .id-chip rect { fill: var(--accent-soft); stroke: var(--accent); }
+  .id-post { opacity: .35; transition: opacity .4s ease, stroke .4s ease; }
+  .id-pk2 { fill: #f59e0b; }
+  .scene-stage .id-balance { font-size: 34px; font-weight: 800; fill: var(--heading); text-anchor: middle; }
+
+  :global(.pattern-scene)[data-stage="deliver"] .id-m42,
+  :global(.pattern-scene)[data-stage="apply"] .id-m42 { stroke: var(--accent); }
+  :global(.pattern-scene)[data-stage="apply"] .id-chip-42,
+  :global(.pattern-scene)[data-stage="dup"] .id-chip-42,
+  :global(.pattern-scene)[data-stage="skip"] .id-chip-42,
+  :global(.pattern-scene)[data-stage="apply"] .id-chip-41,
+  :global(.pattern-scene)[data-stage="dup"] .id-chip-41,
+  :global(.pattern-scene)[data-stage="skip"] .id-chip-41 { opacity: 1; }
+  :global(.pattern-scene)[data-stage="dup"] .id-m42dup,
+  :global(.pattern-scene)[data-stage="skip"] .id-m42dup { opacity: 1; stroke: #f59e0b; }
+  :global(.pattern-scene)[data-stage="apply"] .id-post { opacity: 1; stroke: #22c55e; }
+  :global(.pattern-scene)[data-stage="skip"] .id-chip-42 rect { stroke: #22c55e; }
+
+  :global(.pattern-scene).is-playing[data-stage="deliver"] .id-pk,
+  :global(.pattern-scene).is-playing[data-stage="apply"] .id-pk { animation: id-go 1.6s ease-in-out forwards; }
+  :global(.pattern-scene).is-playing[data-stage="dup"] .id-pk2,
+  :global(.pattern-scene).is-playing[data-stage="skip"] .id-pk2 { animation: id-go 1.6s ease-in-out forwards; }
+
+  @keyframes id-go {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    80% { transform: translateX(106px); opacity: 1; }
+    100% { transform: translateX(106px); opacity: 0; }
+  }
+</style>

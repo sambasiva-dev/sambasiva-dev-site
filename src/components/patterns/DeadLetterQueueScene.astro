@@ -1,0 +1,155 @@
+---
+// Dead-letter queue: bounded retries for a poison message, parking it, the queue moving on, and a later replay.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'flow', parked: 'no' },
+    vars: { '--attempts': '0' },
+    labels: { status: 'processing · ok' },
+    title: 'Healthy messages keep moving',
+    text: 'The consumer processes messages in order. Most messages succeed on the first attempt.'
+  },
+  {
+    attrs: { stage: 'poison' },
+    vars: { '--attempts': '1' },
+    labels: { status: 'attempt 1 · parse error' },
+    title: 'A poison message arrives',
+    text: 'Message P-7 has a payload the consumer cannot parse. It will fail every time, no matter how often it is retried.'
+  },
+  {
+    attrs: { stage: 'retry' },
+    vars: { '--attempts': '2' },
+    labels: { status: 'attempt 2 · same error' },
+    title: 'A few retries with a fixed backoff',
+    text: 'Short retries catch transient faults. This error is not transient, so the retries fail too.'
+  },
+  {
+    vars: { '--attempts': '3' },
+    labels: { status: 'attempt 3 · giving up' },
+    title: 'Retries are exhausted',
+    text: 'After the configured attempts, the consumer stops retrying this message. Without a limit, the partition would be blocked forever.'
+  },
+  {
+    attrs: { stage: 'dead', parked: 'yes' },
+    labels: { status: 'moved to the dead-letter topic' },
+    title: 'Park it in the dead-letter queue',
+    text: 'P-7 goes to orders.events-dlt with its payload, headers and error. The consumer moves on to the next message.'
+  },
+  {
+    attrs: { stage: 'flow' },
+    vars: { '--attempts': '0' },
+    labels: { status: 'processing · ok' },
+    title: 'The queue moves on',
+    text: 'The rest of the queue is no longer blocked. Engineers can inspect P-7 at their own pace.'
+  },
+  {
+    attrs: { stage: 'replay' },
+    labels: { status: 'fixed · replaying P-7' },
+    title: 'Fix the cause, then replay',
+    text: 'Once the bug is fixed, the message is moved back to the main topic. Replays need idempotent consumers, because part of the work may already have run.'
+  },
+  {
+    attrs: { stage: 'flow', parked: 'no' },
+    labels: { status: 'P-7 processed' },
+    title: 'Replayed and processed',
+    text: 'P-7 is processed successfully and leaves the dead-letter queue for good.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated dead-letter queue walkthrough">
+  <svg viewBox="0 0 800 290" role="img" aria-labelledby="dl-title">
+    <title id="dl-title">Consumer retrying a poison message, parking it in a dead-letter topic, and replaying it after a fix</title>
+
+    <rect x="30" y="60" width="230" height="190" rx="16" />
+    <text class="lbl" x="145" y="88">orders.events</text>
+    <text class="sub" x="145" y="106">main topic</text>
+
+    <g class="dl-poison">
+      <rect class="dl-poison-box" x="56" y="118" width="178" height="34" rx="8" />
+      <text class="mono" x="145" y="140">P-7 · malformed JSON</text>
+    </g>
+    <rect class="dl-row" x="56" y="164" width="178" height="34" rx="8" />
+    <text class="mono" x="145" y="186">O-104 · ok</text>
+    <rect class="dl-row" x="56" y="208" width="178" height="34" rx="8" />
+    <text class="mono" x="145" y="230">O-105 · ok</text>
+
+    <line class="wire" x1="260" y1="181" x2="320" y2="181" />
+    <rect class="dl-consumer" x="320" y="60" width="180" height="190" rx="16" />
+    <text class="lbl" x="410" y="88">Consumer</text>
+    <text class="sub" x="410" y="130" data-label="status">processing · ok</text>
+    <circle class="dl-att" style="--k: 1" cx="370" cy="180" r="14" />
+    <circle class="dl-att" style="--k: 2" cx="410" cy="180" r="14" />
+    <circle class="dl-att" style="--k: 3" cx="450" cy="180" r="14" />
+    <text class="sub" x="410" y="222">retry attempts</text>
+
+    <line class="wire dl-dead-line" x1="500" y1="162" x2="570" y2="162" />
+    <rect x="570" y="60" width="200" height="190" rx="16" />
+    <text class="lbl" x="670" y="88">Dead-letter topic</text>
+    <text class="sub" x="670" y="106">orders.events-dlt</text>
+    <g class="dl-dlq">
+      <rect class="dl-dlq-box" x="590" y="140" width="160" height="44" rx="8" />
+      <text class="mono" x="670" y="167">P-7 + error headers</text>
+    </g>
+
+    <circle class="pk dl-ok" cx="236" cy="181" r="7" />
+    <circle class="pk dl-bad" cx="236" cy="135" r="7" />
+    <circle class="pk dl-back" cx="590" cy="162" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .dl-row { fill: var(--bg); stroke: var(--border); }
+  .dl-poison { opacity: 0; transition: opacity .4s ease; }
+  .dl-poison-box { fill: var(--bg); stroke: #f43f5e; }
+  .dl-consumer { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .dl-att { fill: #f59e0b; stroke: #f59e0b; fill-opacity: clamp(0, calc(var(--attempts) - var(--k) + 1), 1); transition: fill-opacity .4s ease; }
+  .dl-dlq { opacity: 0; transition: opacity .4s ease; }
+  .dl-dlq-box { fill: rgba(244, 63, 94, .1); stroke: #f43f5e; }
+  .dl-dead-line { opacity: .5; }
+  .dl-ok { fill: #22c55e; }
+  .dl-bad { fill: #f43f5e; }
+  .dl-back { fill: #22c55e; }
+
+  :global(.pattern-scene)[data-stage="poison"] .dl-poison,
+  :global(.pattern-scene)[data-stage="retry"] .dl-poison,
+  :global(.pattern-scene)[data-stage="replay"] .dl-poison { opacity: 1; }
+  :global(.pattern-scene)[data-stage="poison"] .dl-consumer,
+  :global(.pattern-scene)[data-stage="retry"] .dl-consumer { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-stage="dead"] .dl-consumer { stroke: #f59e0b; }
+  :global(.pattern-scene)[data-parked="yes"] .dl-dlq { opacity: 1; }
+
+  :global(.pattern-scene).is-playing[data-stage="flow"] .dl-ok { animation: dl-in 1.8s ease-in-out infinite; }
+  :global(.pattern-scene).is-playing[data-stage="poison"] .dl-bad,
+  :global(.pattern-scene).is-playing[data-stage="retry"] .dl-bad { animation: dl-bounce 1.6s ease-in-out infinite; }
+  :global(.pattern-scene).is-playing[data-stage="dead"] .dl-bad { animation: dl-to-dlq 1.8s ease-in-out forwards; }
+  :global(.pattern-scene).is-playing[data-stage="replay"] .dl-back { animation: dl-back 1.8s ease-in-out forwards; }
+
+  @keyframes dl-in {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(84px); opacity: 1; }
+    100% { transform: translateX(84px); opacity: 0; }
+  }
+  @keyframes dl-bounce {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    45% { transform: translateX(60px); opacity: 1; }
+    70% { transform: translateX(0); opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+  }
+  @keyframes dl-to-dlq {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { transform: translateX(330px); opacity: 1; }
+    100% { transform: translateX(330px); opacity: 0; }
+  }
+  @keyframes dl-back {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { transform: translateX(-330px); opacity: 1; }
+    100% { transform: translateX(-330px); opacity: 0; }
+  }
+</style>

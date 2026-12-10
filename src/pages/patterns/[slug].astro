@@ -1,0 +1,98 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import { getPatternBySlug, systemPatterns } from '../../data/system-design-patterns';
+import { patternScenes } from '../../components/patterns/scenes';
+
+export function getStaticPaths() {
+  return systemPatterns.map(pattern => ({ params: { slug: pattern.slug } }));
+}
+
+const { slug } = Astro.params;
+const pattern = getPatternBySlug(slug!)!;
+const Scene = patternScenes[pattern.slug];
+
+// Pattern copy is authored in this repo. Escape it, then allow **bold** only.
+const formatText = (text: string) => text
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+---
+<SiteLayout title={`${pattern.title} — System Design Patterns`} description={pattern.summary} currentPath="/patterns/">
+  <section class="page-hero container">
+    <a class="back-link" href="/patterns/">← All patterns</a>
+    <p class="eyebrow">{pattern.category.toUpperCase()}</p>
+    <h1>{pattern.title}</h1>
+    <p>{pattern.summary}</p>
+  </section>
+
+  <section class="section container pattern-body">
+    <div class="pattern-block">
+      <p class="eyebrow">THE PROBLEM</p>
+      <h2>{pattern.problem.title}</h2>
+      <p>{pattern.problem.scenario}</p>
+      <ul>
+        {pattern.problem.points.map(point => <li set:html={formatText(point)} />)}
+      </ul>
+    </div>
+
+    <div class="pattern-block">
+      <p class="eyebrow">SEE IT IN MOTION</p>
+      {Scene ? <Scene /> : <p class="muted-small">An animated walkthrough for this pattern is coming soon.</p>}
+    </div>
+
+    <div class="pattern-block">
+      <p class="eyebrow">THE SOLUTION</p>
+      <h2>How the pattern contains the problem</h2>
+      <p set:html={formatText(pattern.solution.intro)} />
+      <ul>
+        {pattern.solution.points.map(point => <li set:html={formatText(point)} />)}
+      </ul>
+    </div>
+
+    {pattern.code && (
+      <div class="pattern-block">
+        <p class="eyebrow">IMPLEMENTATION</p>
+        <CodeTabs examples={pattern.code} />
+      </div>
+    )}
+
+    <div class="pattern-block pattern-two-col">
+      <div>
+        <p class="eyebrow">TRADE-OFFS</p>
+        <ul>
+          {pattern.tradeoffs.map(item => <li set:html={formatText(item)} />)}
+        </ul>
+      </div>
+      <div>
+        <p class="eyebrow">AVOID WHEN</p>
+        <ul>
+          {pattern.avoidWhen.map(item => <li set:html={formatText(item)} />)}
+        </ul>
+      </div>
+    </div>
+
+    {pattern.related && pattern.related.length > 0 && (
+      <div class="pattern-block">
+        <p class="eyebrow">RELATED ARTICLES</p>
+        <ul class="related-list">
+          {pattern.related.map(link => <li><a class="text-link" href={link.href}>{link.label} <span aria-hidden="true">↗</span></a></li>)}
+        </ul>
+      </div>
+    )}
+  </section>
+</SiteLayout>
+
+<style>
+  .pattern-body { max-width: 860px; }
+  .pattern-block { margin-bottom: 2.5rem; }
+  .pattern-block h2 { margin: .25rem 0 .75rem; }
+  .pattern-block ul { padding-left: 1.2rem; line-height: 1.7; }
+  .pattern-block li { margin-bottom: .5rem; }
+  .pattern-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .related-list { list-style: none; padding: 0; }
+  @media (max-width: 720px) {
+    .pattern-two-col { grid-template-columns: 1fr; }
+  }
+</style>

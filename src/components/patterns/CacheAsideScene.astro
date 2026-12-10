@@ -1,0 +1,105 @@
+---
+// Cache-aside: miss -> load and fill, hit, write then invalidate, and the next read refills.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'miss' },
+    labels: { cmd: 'GET product:42 → MISS, read the database', cache: 'empty', dbrow: 'product 42 · $19' },
+    title: 'Cache miss',
+    text: 'The app checks the cache first. The key is not there, so it reads the database instead.'
+  },
+  {
+    attrs: { stage: 'fill' },
+    labels: { cmd: 'SET product:42 EX 600', cache: 'cached · TTL 10 min' },
+    title: 'Fill the cache on the way back',
+    text: 'The app stores the result with a time to live, so later reads can be served from memory.'
+  },
+  {
+    attrs: { stage: 'hit' },
+    labels: { cmd: 'GET product:42 → HIT', cache: 'served from memory' },
+    title: 'Cache hit: the database is untouched',
+    text: 'Repeat reads never reach the database, so load drops sharply for hot keys.'
+  },
+  {
+    attrs: { stage: 'write' },
+    labels: { cmd: 'UPDATE product 42, then DEL product:42', cache: 'key deleted', dbrow: 'product 42 · $24' },
+    title: 'Write the database, then invalidate',
+    text: 'On update, the database changes first and then the cache key is deleted. The next read cannot return the old price.'
+  },
+  {
+    attrs: { stage: 'refill' },
+    labels: { cmd: 'GET product:42 → MISS, reload', cache: 'cached · new price' },
+    title: 'The next read refills the cache',
+    text: 'The miss loads the fresh row and caches it again. If an invalidation is ever missed, the TTL bounds how stale the value can get.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated cache-aside walkthrough">
+  <svg viewBox="0 0 800 290" role="img" aria-labelledby="ca-title">
+    <title id="ca-title">App reading through a cache and writing to the database, with invalidation on update</title>
+
+    <rect x="40" y="70" width="150" height="140" rx="14" />
+    <text class="lbl" x="115" y="125">Checkout app</text>
+    <text class="sub" x="115" y="148">cache-aside</text>
+
+    <line class="wire ca-wire-c" x1="190" y1="105" x2="320" y2="105" />
+    <line class="wire ca-wire-d" x1="190" y1="178" x2="616" y2="178" />
+
+    <rect x="320" y="40" width="200" height="110" rx="14" />
+    <text class="lbl" x="420" y="74">Redis cache</text>
+    <g class="ca-chip-g">
+      <rect x="345" y="86" width="150" height="26" rx="8" />
+      <text class="mono" x="420" y="104">product:42</text>
+    </g>
+    <text class="sub" x="420" y="140" data-label="cache">empty</text>
+
+    <g class="ca-db">
+      <rect x="600" y="40" width="160" height="170" rx="14" />
+      <text class="lbl" x="680" y="74">Database</text>
+      <rect class="ca-row" x="616" y="160" width="128" height="36" rx="8" />
+      <text class="mono" x="680" y="183" data-label="dbrow">product 42 · $19</text>
+    </g>
+
+    <text class="mono" x="400" y="270" data-label="cmd">GET product:42 → MISS, read the database</text>
+
+    <circle class="pk ca-pk-c" cx="190" cy="105" r="8" />
+    <circle class="pk ca-pk-d" cx="190" cy="178" r="8" />
+  </svg>
+</PatternScene>
+
+<style>
+  .ca-chip-g { opacity: 0; transition: opacity .4s ease; }
+  .ca-chip-g rect { fill: var(--accent-soft); stroke: var(--accent); }
+  .ca-db { transition: opacity .4s ease; }
+  .ca-row { fill: var(--surface); }
+
+  :global(.pattern-scene)[data-stage="fill"] .ca-chip-g,
+  :global(.pattern-scene)[data-stage="hit"] .ca-chip-g,
+  :global(.pattern-scene)[data-stage="refill"] .ca-chip-g { opacity: 1; }
+  :global(.pattern-scene)[data-stage="hit"] .ca-chip-g rect { stroke: #22c55e; }
+  :global(.pattern-scene)[data-stage="hit"] .ca-db { opacity: .35; }
+  :global(.pattern-scene)[data-stage="write"] .ca-row { stroke: #f59e0b; }
+
+  :global(.pattern-scene).is-playing[data-stage="miss"] .ca-pk-c { animation: ca-in 1s ease-in-out forwards; fill: #f59e0b; }
+  :global(.pattern-scene).is-playing[data-stage="miss"] .ca-pk-d { animation: ca-long 1.8s ease-in-out .9s forwards; fill: #f59e0b; }
+  :global(.pattern-scene).is-playing[data-stage="fill"] .ca-pk-c { animation: ca-in 1s ease-in-out forwards; }
+  :global(.pattern-scene).is-playing[data-stage="hit"] .ca-pk-c { animation: ca-in 1s ease-in-out forwards; fill: #22c55e; }
+  :global(.pattern-scene).is-playing[data-stage="write"] .ca-pk-d { animation: ca-long 1.8s ease-in-out forwards; }
+  :global(.pattern-scene).is-playing[data-stage="refill"] .ca-pk-d { animation: ca-long 1.8s ease-in-out forwards; fill: #f59e0b; }
+  :global(.pattern-scene).is-playing[data-stage="refill"] .ca-pk-c { animation: ca-in 1s ease-in-out 1.9s forwards; }
+
+  @keyframes ca-in {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { transform: translateX(130px); opacity: 1; }
+    100% { transform: translateX(130px); opacity: 0; }
+  }
+  @keyframes ca-long {
+    0% { transform: translateX(0); opacity: 0; }
+    8% { opacity: 1; }
+    90% { transform: translateX(410px); opacity: 1; }
+    100% { transform: translateX(410px); opacity: 0; }
+  }
+</style>
