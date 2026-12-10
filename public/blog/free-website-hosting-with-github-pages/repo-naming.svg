@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="rn-title rn-desc">
+  <title id="rn-title">Repository name and the default page</title>
+  <desc id="rn-desc">A repository named techsams serves README.md as the default page. A repository named techsams.github.io, with the github.io suffix, serves index.html as the default page.</desc>
+  <defs>
+    <marker id="rn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">The repository name sets the default page</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The .github.io suffix tells GitHub to serve index.html.</text>
+
+  <!-- Left: without suffix -->
+  <rect x="48" y="130" width="396" height="260" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="72" y="168" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#94a3b8">WITHOUT THE SUFFIX</text>
+  <text x="72" y="200" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">Repository name</text>
+  <rect x="72" y="214" width="348" height="52" rx="12" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="92" y="248" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="24" fill="#f8fafc">techsams</text>
+  <line x1="246" y1="268" x2="246" y2="306" stroke="#64748b" stroke-width="2" marker-end="url(#rn-arrow)"/>
+  <rect x="72" y="312" width="348" height="58" rx="12" fill="#111c2e" stroke="#64748b" stroke-width="1.5"/>
+  <text x="92" y="347" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#cbd5e1">default page: README.md</text>
+
+  <!-- Right: with suffix -->
+  <rect x="516" y="130" width="396" height="260" rx="18" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="540" y="168" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#6ee7b7">WITH THE SUFFIX</text>
+  <text x="540" y="200" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">Repository name</text>
+  <rect x="540" y="214" width="348" height="52" rx="12" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="560" y="248" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="24" fill="#f8fafc">techsams.github.io</text>
+  <line x1="714" y1="268" x2="714" y2="306" stroke="#64748b" stroke-width="2" marker-end="url(#rn-arrow)"/>
+  <rect x="540" y="312" width="348" height="58" rx="12" fill="#0c2f2a" stroke="#34d399" stroke-width="1.5"/>
+  <text x="560" y="347" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#a7f3d0">default page: index.html</text>
+
+  <text x="48" y="436" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The site works either way. Only the suffix makes GitHub pick index.html.</text>
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="cover-title cover-desc">
+  <title id="cover-title">Load balancers explained</title>
+  <desc id="cover-desc">Requests arrive at a load balancer, which spreads them across application servers in a cluster. A failover server stands by as a backup.</desc>
+  <defs>
+    <radialGradient id="lb-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="lb-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+    <marker id="lb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+    <marker id="lb-arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#lb-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#lb-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">ARCHITECTURE · API</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="56" font-weight="750" letter-spacing="-1" fill="#f8fafc">Load balancers explained</text>
+  <text x="80" y="258" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" fill="#94a3b8">Why one server is not enough, and how a load balancer spreads requests.</text>
+
+  <!-- Requests -->
+  <rect x="80" y="360" width="220" height="120" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="190" y="418" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#e2e8f0">Requests</text>
+  <text x="190" y="446" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#94a3b8">from users</text>
+  <line x1="306" y1="420" x2="394" y2="420" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#lb-arrow)"/>
+
+  <!-- Load balancer -->
+  <rect x="400" y="320" width="260" height="200" rx="18" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="424" y="372" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="650" fill="#f8fafc">Load balancer</text>
+  <text x="424" y="406" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">reverse proxy</text>
+  <text x="424" y="432" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">health checks</text>
+  <text x="424" y="458" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">failover</text>
+
+  <!-- App servers -->
+  <line x1="660" y1="330" x2="756" y2="330" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#lb-arrow)"/>
+  <rect x="760" y="300" width="360" height="60" rx="14" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="784" y="336" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#e2e8f0">App Server 1</text>
+
+  <line x1="660" y1="420" x2="756" y2="420" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#lb-arrow)"/>
+  <rect x="760" y="390" width="360" height="60" rx="14" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="784" y="426" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#e2e8f0">App Server 2</text>
+
+  <line x1="660" y1="510" x2="756" y2="510" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#lb-arrow-muted)"/>
+  <rect x="760" y="480" width="360" height="60" rx="14" fill="#111c2e" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="784" y="516" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#94a3b8">Failover server</text>
+</svg>

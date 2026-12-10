@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="cover-title cover-desc">
+  <title id="cover-title">Free website hosting with GitHub Pages</title>
+  <desc id="cover-desc">A visitor types your domain, a DNS record points it at GitHub Pages, and GitHub serves the static site from index.html.</desc>
+  <defs>
+    <radialGradient id="ghp-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="ghp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+    <marker id="ghp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#ghp-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#ghp-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">DEVOPS · STATIC HOSTING</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="56" font-weight="750" letter-spacing="-1" fill="#f8fafc">Free website hosting</text>
+  <text x="80" y="258" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="56" font-weight="750" letter-spacing="-1" fill="#f8fafc">with GitHub Pages</text>
+  <text x="80" y="320" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" fill="#94a3b8">Host a static site for free and map your own domain to it.</text>
+
+  <rect x="80" y="396" width="220" height="100" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="190" y="438" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#e2e8f0">Visitor</text>
+  <text x="190" y="468" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">types your domain</text>
+  <line x1="306" y1="446" x2="354" y2="446" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#ghp-arrow)"/>
+
+  <rect x="360" y="396" width="220" height="100" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="470" y="438" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#e2e8f0">DNS record</text>
+  <text x="470" y="468" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">CNAME or A</text>
+  <line x1="586" y1="446" x2="634" y2="446" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#ghp-arrow)"/>
+
+  <rect x="640" y="396" width="220" height="100" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="750" y="438" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#e2e8f0">GitHub Pages</text>
+  <text x="750" y="468" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">serves the repo files</text>
+  <line x1="866" y1="446" x2="914" y2="446" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#ghp-arrow)"/>
+
+  <rect x="920" y="396" width="220" height="100" rx="18" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="1030" y="438" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#f8fafc">Your site</text>
+  <text x="1030" y="468" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">index.html</text>
+</svg>

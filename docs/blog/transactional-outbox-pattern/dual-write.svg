@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="dw-title dw-desc">
+  <title id="dw-title">The dual write problem</title>
+  <desc id="dw-desc">Saving to the database then publishing can leave an order without its event. Publishing then saving can leave an event for an order that was never saved.</desc>
+  <defs>
+    <marker id="dw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Two systems, no shared transaction</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Each step can succeed while the other one fails.</text>
+
+  <!-- Lane 1 -->
+  <text x="48" y="152" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">SAVE, THEN PUBLISH</text>
+  <rect x="48" y="166" width="236" height="84" rx="14" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="68" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">1 · Save order</text>
+  <text x="68" y="226" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">database ✓</text>
+  <line x1="286" y1="208" x2="338" y2="208" stroke="#64748b" stroke-width="2" marker-end="url(#dw-arrow)"/>
+  <rect x="340" y="166" width="236" height="84" rx="14" fill="#111c2e" stroke="#fb7185" stroke-width="2"/>
+  <text x="360" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">2 · Publish event</text>
+  <text x="360" y="226" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">broker is down ✗</text>
+  <line x1="578" y1="208" x2="630" y2="208" stroke="#64748b" stroke-width="2" marker-end="url(#dw-arrow)"/>
+  <rect x="632" y="166" width="280" height="84" rx="14" fill="rgba(251,113,133,.08)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="652" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Order exists</text>
+  <text x="652" y="226" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#fda4af">No one reserves the stock</text>
+
+  <!-- Lane 2 -->
+  <text x="48" y="302" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">PUBLISH, THEN SAVE</text>
+  <rect x="48" y="316" width="236" height="84" rx="14" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="68" y="350" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">1 · Publish event</text>
+  <text x="68" y="376" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">broker ✓</text>
+  <line x1="286" y1="358" x2="338" y2="358" stroke="#64748b" stroke-width="2" marker-end="url(#dw-arrow)"/>
+  <rect x="340" y="316" width="236" height="84" rx="14" fill="#111c2e" stroke="#fb7185" stroke-width="2"/>
+  <text x="360" y="350" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">2 · Save order</text>
+  <text x="360" y="376" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">database error ✗</text>
+  <line x1="578" y1="358" x2="630" y2="358" stroke="#64748b" stroke-width="2" marker-end="url(#dw-arrow)"/>
+  <rect x="632" y="316" width="280" height="84" rx="14" fill="rgba(251,113,133,.08)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="652" y="350" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Event for an order</text>
+  <text x="652" y="376" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#fda4af">that was never saved</text>
+
+  <text x="48" y="440" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#94a3b8">A retry or rollback cannot undo a step that has already reached the other system.</text>
+</svg>

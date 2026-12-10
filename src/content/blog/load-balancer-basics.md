@@ -9,6 +9,11 @@ featured: false
 readingTime: "10 min read"
 ---
 
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/load-balancer-basics/cover.svg" alt="Requests reach a load balancer, which spreads them across App Server 1 and App Server 2 in a cluster. A failover server stands by as a backup." width="1200" height="630" />
+  <figcaption>A load balancer spreads requests across a cluster and keeps a backup in reserve.</figcaption>
+</figure>
+
 ## Overview
 
 The World Wide Web is a major channel for almost every business, and the trend is toward building a web presence. Getting online is simple in principle: build a customer-facing web application and deploy it to a server. Suppose you start with the architecture below.
@@ -63,6 +68,11 @@ A load balancer does four main jobs:
 - **Session stickiness.** It keeps track of previous requests so that a user is served by the same server. For example, if user U1 is served by server A, all of U1's later requests go to server A. Stickiness is optional, and you can turn it on or off as needed. The load balancer can use the client IP address, a cookie or the URL to maintain it. Stickiness can work against the balancing algorithm.
 - **Failover servers.** You can keep a list of reserved or backup servers. If none of the primary servers can serve a request, the load balancer sends it to a backup server.
 
+<figure class="post-figure">
+  <img src="/blog/load-balancer-basics/health-and-failover.svg" alt="The load balancer sends requests to App Server 1, which passes its health check. App Server 2 fails its check and gets no requests. The backup server receives requests only when the primary servers cannot serve them." width="960" height="480" loading="lazy" />
+  <figcaption>A failing server leaves the rotation, and the backup serves only when no primary can.</figcaption>
+</figure>
+
 ## Types of load balancers
 
 A load balancer can be a physical device or software. Choose based on your needs. [F5 BIG-IP](https://f5.com/) is a widely used hardware load balancer, and it supports balancing across multiple data centers.
@@ -109,6 +119,11 @@ Load balancing uses algorithms to decide how to spread requests across a cluster
 | Least connections | Sends each request to the server with the fewest active connections. | When servers have the same or different capacities, since it reacts to actual load. |
 
 You can also write rules in a load balancer that route requests based on HTTP headers, cookies or request data.
+
+<figure class="post-figure">
+  <img src="/blog/load-balancer-basics/algorithms.svg" alt="Round robin sends six requests to servers A, B and C in turn. Weighted round robin with weights 100 and 50 sends A two requests for every one to B. Least connections sends the next request to the server with the fewest active connections." width="960" height="480" loading="lazy" />
+  <figcaption>Round robin and weighted round robin follow a fixed pattern, while least connections reacts to load.</figcaption>
+</figure>
 
 ## Web servers and load balancing methods
 

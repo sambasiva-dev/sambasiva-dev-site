@@ -9,6 +9,11 @@ featured: false
 readingTime: "15 min read"
 ---
 
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/react-vs-angular/cover.svg" alt="Two cards compare React, a UI library where you assemble the stack, with Angular, a framework with a standard stack." width="1200" height="630" />
+  <figcaption>React gives you a view library. Angular gives you a standard stack.</figcaption>
+</figure>
+
 > **Note on versions:** This comparison was written against the React 16 and Angular 8 era. Some tooling mentioned below has since changed. `create-react-app` is deprecated, Protractor was removed in Angular 16, and Augury has been superseded by the official [Angular DevTools](https://angular.dev/tools/devtools). The concepts still hold, but check the current docs before starting a project.
 
 ## Overview
@@ -40,6 +45,11 @@ This freedom means that when you move to another project with a different combin
 [Angular](https://angular.dev/) is a framework developed and maintained by Google. It provides a standard stack that is shared across applications. Angular uses [TypeScript](https://www.typescriptlang.org/), a statically typed language, along with a built-in routing API, and [Rx.js](http://reactivex.io/) for AJAX. Because of static typing, developers from backend technologies like .NET and Java find the code easy to follow.
 
 Angular has a standard stack, so you learn it once and use the same stack in every project. This reduces the learning effort. Angular does not stop you from choosing other tools. For example, you can use the Fetch API instead of Rx.js, or even use React as the view inside Angular.
+
+<figure class="post-figure">
+  <img src="/blog/react-vs-angular/learning-curve.svg" alt="React rows show JavaScript with JSX, a React view, and routing and AJAX chosen by the developer. Angular rows show TypeScript, Angular templates, the built-in router and Rx.js." width="960" height="480" loading="lazy" />
+  <figcaption>Angular ships a standard stack, while React leaves routing and AJAX to you.</figcaption>
+</figure>
 
 ## Tools
 
@@ -209,6 +219,11 @@ For two-way binding, use the `[(ngModel)]` directive instead of `[value]` and re
 
 For clarity, both examples put all of their code in a single component.
 
+<figure class="post-figure">
+  <img src="/blog/react-vs-angular/data-binding.svg" alt="React shows state rendering the UI, with events calling setState. Angular shows one-way [value] binding and two-way [(ngModel)] binding between the component and the view." width="960" height="480" loading="lazy" />
+  <figcaption>React uses one-way flow by default. Angular adds two-way binding with [(ngModel)].</figcaption>
+</figure>
+
 ### Control statements
 
 **React** supports control flow in two ways. You can use expressions inside JSX, or use plain JavaScript to add elements conditionally. The [StackBlitz demo](https://stackblitz.com/edit/react-control-statement) uses expressions. For a JavaScript-style loop, you can write:
@@ -236,6 +251,11 @@ In both demos, select the **Married** checkbox to show the other fields conditio
 ### Component communication
 
 Components communicate in two ways: by passing input values down, and by returning values up. The demo has two components, `Menu` and `Body`. When the user clicks a menu item, `Menu` returns the page name. `Body` takes that value and shows the matching content. `Body` takes `page` as input and `onMenuSelection` as a callback for output.
+
+<figure class="post-figure">
+  <img src="/blog/react-vs-angular/component-communication.svg" alt="Menu returns the page name and Body receives it as input. React uses a callback prop and a prop. Angular uses @Output with EventEmitter and @Input." width="960" height="480" loading="lazy" />
+  <figcaption>The page name travels from Menu to Body as a value.</figcaption>
+</figure>
 
 **React** uses [props](https://react.dev/learn/passing-props-to-a-component) for both. You pass a value as a prop for input, and a function as a prop for output. See the [StackBlitz demo](https://stackblitz.com/edit/react-component-comm).
 

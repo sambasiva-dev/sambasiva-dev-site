@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="lb-title lb-desc">
+  <title id="lb-title">SAML destination check behind a load balancer</title>
+  <desc id="lb-desc">The identity provider posts to the load balancer domain, and the load balancer routes the request to one of several Spring service provider nodes. Validating against the node's own domain fails, while validating against the configured load balancer domain succeeds.</desc>
+  <defs>
+    <marker id="lb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Check the load balancer domain</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The SAML destination is the load balancer, but any node can receive the request.</text>
+
+  <rect x="48" y="140" width="220" height="84" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="174" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Identity provider</text>
+  <text x="68" y="200" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">posts to LB domain</text>
+  <line x1="270" y1="182" x2="326" y2="182" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#lb-arrow)"/>
+
+  <rect x="330" y="140" width="220" height="84" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="350" y="174" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Load balancer</text>
+  <text x="350" y="200" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">routes requests</text>
+  <line x1="552" y1="182" x2="608" y2="182" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#lb-arrow)"/>
+
+  <rect x="610" y="140" width="302" height="84" rx="14" fill="#111c2e" stroke="#22d3ee" stroke-width="2"/>
+  <text x="630" y="174" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Spring SP node</text>
+  <text x="630" y="200" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">one of several nodes</text>
+
+  <text x="48" y="276" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" fill="#94a3b8">Each node validates the SAML destination against:</text>
+
+  <rect x="48" y="300" width="420" height="120" rx="16" fill="rgba(251,113,133,.08)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="72" y="340" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#f8fafc">Its own node domain</text>
+  <text x="72" y="368" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#fda4af">destination ≠ node domain</text>
+  <text x="72" y="396" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#fda4af">validation fails</text>
+
+  <rect x="492" y="300" width="420" height="120" rx="16" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="516" y="340" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#f8fafc">Configured LB domain</text>
+  <text x="516" y="368" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#6ee7b7">SAMLContextProviderLB</text>
+  <text x="516" y="396" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#6ee7b7">checks the load balancer domain</text>
+
+  <text x="48" y="452" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#94a3b8">The DSL uses SAMLContextProviderLB by default. Set onelogin.sp.protocol and host to the LB values.</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="os-cover-title os-cover-desc">
+  <title id="os-cover-title">Spec-Driven Delivery with OpenSpec</title>
+  <desc id="os-cover-desc">A change moves from proposal to specs and design, then tasks, then apply one task at a time, and finally through the archive gate.</desc>
+  <defs>
+    <radialGradient id="os-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="os-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+    <marker id="os-cover-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#os-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#os-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">AI ENGINEERING · OPENSPEC</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">Spec-Driven Delivery</text>
+  <text x="80" y="262" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">with OpenSpec</text>
+  <text x="80" y="318" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" fill="#94a3b8">A walkthrough of the sdlc-workflow starter for OpenSpec 2.x.</text>
+
+  <!-- Step cards -->
+  <rect x="84" y="372" width="176" height="120" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="104" y="406" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#22d3ee">01</text>
+  <text x="104" y="442" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Proposal</text>
+  <text x="104" y="472" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">interview first</text>
+
+  <rect x="298" y="372" width="176" height="120" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="318" y="406" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#22d3ee">02</text>
+  <text x="318" y="442" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Specs, design</text>
+  <text x="318" y="472" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">scenario per test</text>
+
+  <rect x="512" y="372" width="176" height="120" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="532" y="406" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#22d3ee">03</text>
+  <text x="532" y="442" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Tasks</text>
+  <text x="532" y="472" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">checkbox per task</text>
+
+  <rect x="726" y="372" width="176" height="120" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="746" y="406" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#22d3ee">04</text>
+  <text x="746" y="442" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Apply</text>
+  <text x="746" y="472" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">one task at a time</text>
+
+  <rect x="940" y="372" width="176" height="120" rx="18" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="960" y="406" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#6ee7b7">05</text>
+  <text x="960" y="442" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Archive gate</text>
+  <text x="960" y="472" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">ledger-merge-check</text>
+
+  <!-- Connectors -->
+  <line x1="264" y1="432" x2="294" y2="432" stroke="#22d3ee" stroke-width="2" marker-end="url(#os-cover-arrow)"/>
+  <line x1="478" y1="432" x2="508" y2="432" stroke="#22d3ee" stroke-width="2" marker-end="url(#os-cover-arrow)"/>
+  <line x1="692" y1="432" x2="722" y2="432" stroke="#22d3ee" stroke-width="2" marker-end="url(#os-cover-arrow)"/>
+  <line x1="906" y1="432" x2="936" y2="432" stroke="#22d3ee" stroke-width="2" marker-end="url(#os-cover-arrow)"/>
+
+  <text x="84" y="548" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" letter-spacing="2" fill="#64748b">PLAN · BUILD · GATE</text>
+</svg>

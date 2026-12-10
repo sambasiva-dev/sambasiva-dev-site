@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="dvs-title dvs-desc">
+  <title id="dvs-title">An agent draft checked against the retry spec</title>
+  <desc id="dvs-desc">Three spec items are compared with the illustrative draft. The draft retries 404 responses, which breaks the rule that 4xx responses are not retried. It uses a fixed 500 ms delay instead of exponential backoff from 200 ms. It does not log the retry count or payment ID.</desc>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Checking the draft against the spec</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Illustrative first draft, checked line by line. Not a recorded run.</text>
+
+  <text x="64" y="134" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1" fill="#64748b">SPEC RULE</text>
+  <text x="430" y="134" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1" fill="#64748b">DRAFT DOES</text>
+  <text x="760" y="134" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1" fill="#64748b">CHECK</text>
+
+  <!-- Row 1 -->
+  <rect x="40" y="146" width="880" height="84" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="64" y="180" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#22d3ee">R3</text>
+  <text x="64" y="208" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#e2e8f0">4xx responses are not retried</text>
+  <text x="430" y="194" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Retries every error, including 404</text>
+  <rect x="760" y="171" width="140" height="34" rx="17" fill="#2a1420" stroke="#fb7185" stroke-width="2"/>
+  <text x="830" y="193" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#fda4af">VIOLATED</text>
+
+  <!-- Row 2 -->
+  <rect x="40" y="246" width="880" height="84" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="64" y="280" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#22d3ee">R2</text>
+  <text x="64" y="308" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#e2e8f0">Exponential backoff from 200 ms</text>
+  <text x="430" y="294" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Fixed 500 ms delay between tries</text>
+  <rect x="760" y="271" width="140" height="34" rx="17" fill="#2a1420" stroke="#fb7185" stroke-width="2"/>
+  <text x="830" y="293" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#fda4af">VIOLATED</text>
+
+  <!-- Row 3 -->
+  <rect x="40" y="346" width="880" height="84" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="64" y="380" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#22d3ee">AC4</text>
+  <text x="64" y="408" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#e2e8f0">Retry count and outcome logged</text>
+  <text x="430" y="394" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">No logging of retry count or payment ID</text>
+  <rect x="760" y="371" width="140" height="34" rx="17" fill="#2a1420" stroke="#fb7185" stroke-width="2"/>
+  <text x="830" y="393" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#fda4af">MISSING</text>
+</svg>

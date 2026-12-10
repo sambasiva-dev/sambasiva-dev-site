@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="ca-title ca-desc">
+  <title id="ca-title">Cost report: a script, not a model</title>
+  <desc id="ca-desc">Subagent logs are attributed exactly to the artifact each subagent wrote. Main session turns are attributed by markers in the log. A Python script prices the tokens using pricing.json, with unknown models left unpriced, and writes cost-report.md.</desc>
+  <defs>
+    <marker id="ca-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+    <marker id="ca-arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Cost report: a script, not a model</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Session logs are attributed to phases, priced, then written out.</text>
+
+  <!-- Sources -->
+  <rect x="48" y="124" width="300" height="136" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="152" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">EXACT</text>
+  <text x="68" y="180" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Subagent logs</text>
+  <text x="68" y="206" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Each response is attributed to</text>
+  <text x="68" y="228" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">the artifact that subagent wrote.</text>
+
+  <rect x="48" y="288" width="300" height="176" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="316" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">MARKERS</text>
+  <text x="68" y="344" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Main session turns</text>
+  <text x="68" y="370" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Attributed by markers in the log:</text>
+  <text x="68" y="392" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">an openspec instructions call, the</text>
+  <text x="68" y="414" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">first edit after tasks.md, or the</text>
+  <text x="68" y="436" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">archive command.</text>
+
+  <line x1="350" y1="196" x2="396" y2="226" stroke="#64748b" stroke-width="2" marker-end="url(#ca-arrow)"/>
+  <line x1="350" y1="378" x2="396" y2="300" stroke="#64748b" stroke-width="2" marker-end="url(#ca-arrow)"/>
+
+  <!-- Script -->
+  <rect x="400" y="190" width="230" height="140" rx="16" fill="#162338" stroke="#22d3ee" stroke-width="2"/>
+  <text x="420" y="224" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="17" font-weight="500" fill="#a5f3fc">phase-cost.py</text>
+  <text x="420" y="254" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Standard library only,</text>
+  <text x="420" y="276" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Python 3.9 or later.</text>
+  <text x="420" y="304" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#94a3b8">A script, not a model.</text>
+
+  <!-- Pricing -->
+  <rect x="400" y="370" width="230" height="84" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="420" y="398" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#22d3ee">pricing.json</text>
+  <text x="420" y="420" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" fill="#94a3b8">prices each response</text>
+  <text x="420" y="440" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" fill="#94a3b8">unknown model: no guess</text>
+  <line x1="515" y1="368" x2="515" y2="334" stroke="#22d3ee" stroke-width="2" marker-end="url(#ca-arrow-cyan)"/>
+
+  <!-- Output -->
+  <line x1="630" y1="260" x2="686" y2="260" stroke="#22d3ee" stroke-width="2" marker-end="url(#ca-arrow-cyan)"/>
+  <rect x="690" y="176" width="222" height="204" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="710" y="208" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">cost-report.md</text>
+  <text x="710" y="238" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">One row per phase,</text>
+  <text x="710" y="258" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">plus a total.</text>
+  <text x="710" y="288" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Prints the pricing</text>
+  <text x="710" y="308" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">as_of date.</text>
+  <text x="710" y="338" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#94a3b8">Written after review</text>
+  <text x="710" y="358" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#94a3b8">and again before archive.</text>
+</svg>

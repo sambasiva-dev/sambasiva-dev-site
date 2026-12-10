@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="vs-title vs-desc">
+  <title id="vs-title">Three styles of building with AI, by amount of up-front spec</title>
+  <desc id="vs-desc">A spectrum from vibe coding, with little up-front writing and judged by whether the code runs, through plan-then-execute with tests, to spec-driven development, with the most up-front writing and used for code that must last.</desc>
+  <defs>
+    <marker id="vs-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Three ways to build with AI</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Each suits a different cost of being wrong and a different code lifetime.</text>
+
+  <text x="48" y="130" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#64748b">LESS UP-FRONT WRITING</text>
+  <text x="912" y="130" text-anchor="end" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#64748b">MORE UP-FRONT WRITING</text>
+  <line x1="48" y1="144" x2="912" y2="144" stroke="#22d3ee" stroke-width="2" marker-end="url(#vs-arrow)"/>
+
+  <!-- Card 1 -->
+  <rect x="48" y="168" width="272" height="256" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="198" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">STYLE 1</text>
+  <text x="68" y="230" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Vibe coding</text>
+  <text x="68" y="268" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#64748b">JUDGED BY</text>
+  <text x="68" y="290" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">does it run and feel right?</text>
+  <text x="68" y="326" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#64748b">BEST FOR</text>
+  <text x="68" y="348" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">prototypes, scripts, learning</text>
+  <text x="68" y="384" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#64748b">WATCH FOR</text>
+  <text x="68" y="406" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">nothing records the intent</text>
+
+  <!-- Card 2 -->
+  <rect x="344" y="168" width="272" height="256" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="364" y="198" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">STYLE 2</text>
+  <text x="364" y="230" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Plan, then execute</text>
+  <text x="364" y="268" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#64748b">JUDGED BY</text>
+  <text x="364" y="290" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">an approved plan and tests</text>
+  <text x="364" y="326" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#64748b">BEST FOR</text>
+  <text x="364" y="348" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">medium changes, refactors</text>
+  <text x="364" y="384" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#64748b">NEEDS</text>
+  <text x="364" y="406" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">expected behaviour in a test</text>
+
+  <!-- Card 3 -->
+  <rect x="640" y="168" width="272" height="256" rx="18" fill="#111c2e" stroke="#22d3ee" stroke-width="2"/>
+  <text x="660" y="198" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">STYLE 3</text>
+  <text x="660" y="230" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Spec-driven</text>
+  <text x="660" y="268" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#64748b">JUDGED BY</text>
+  <text x="660" y="290" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">acceptance criteria, design</text>
+  <text x="660" y="326" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#64748b">BEST FOR</text>
+  <text x="660" y="348" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">code maintained for years</text>
+  <text x="660" y="384" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#64748b">COST</text>
+  <text x="660" y="406" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">up-front writing</text>
+
+  <text x="48" y="454" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#cbd5e1">Rule of thumb: match the weight of the spec to the cost of being wrong and the code's lifetime.</text>
+</svg>

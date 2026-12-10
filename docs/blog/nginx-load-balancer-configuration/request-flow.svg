@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="rf-title rf-desc">
+  <title id="rf-title">Requests through the Nginx load balancer</title>
+  <desc id="rf-desc">The browser sends requests to Nginx on port 80. With round robin, the first request goes to instance 1 on port 8080 and the next request goes to instance 2 on port 8081.</desc>
+  <defs>
+    <marker id="rf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Requests pass through Nginx</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Round robin is the default. Each refresh sends the next request to the other server.</text>
+
+  <!-- Browser -->
+  <rect x="48" y="190" width="190" height="110" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="72" y="236" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#e2e8f0">Browser</text>
+  <text x="72" y="266" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">localhost/lbtest</text>
+
+  <line x1="240" y1="245" x2="306" y2="245" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#rf-arrow)"/>
+
+  <!-- Nginx -->
+  <rect x="310" y="170" width="240" height="150" rx="18" fill="#111c2e" stroke="#22d3ee" stroke-width="2"/>
+  <text x="334" y="214" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#f8fafc">Nginx</text>
+  <text x="334" y="244" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">listens on port 80</text>
+  <text x="334" y="272" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">upstream mycluster</text>
+  <text x="334" y="300" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">round robin</text>
+
+  <line x1="550" y1="220" x2="646" y2="165" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#rf-arrow)"/>
+  <text x="524" y="150" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#e2e8f0">1st request</text>
+  <line x1="550" y1="270" x2="646" y2="325" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#rf-arrow)"/>
+  <text x="524" y="356" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#e2e8f0">2nd request</text>
+
+  <!-- Instances -->
+  <rect x="650" y="110" width="262" height="110" rx="18" fill="#162338" stroke="#26364c" stroke-width="2"/>
+  <text x="674" y="156" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#e2e8f0">Instance 1</text>
+  <text x="674" y="186" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">localhost:8080</text>
+
+  <rect x="650" y="270" width="262" height="110" rx="18" fill="#162338" stroke="#26364c" stroke-width="2"/>
+  <text x="674" y="316" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#e2e8f0">Instance 2</text>
+  <text x="674" y="346" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">localhost:8081</text>
+
+  <text x="48" y="432" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The browser only calls Nginx. Nginx picks an instance for each request.</text>
+</svg>

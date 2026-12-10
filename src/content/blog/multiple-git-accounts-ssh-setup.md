@@ -9,6 +9,11 @@ featured: false
 readingTime: "9 min read"
 ---
 
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/multiple-git-accounts-ssh-setup/cover.svg" alt="Two folders, work and personal, each map to their own Git identity and SSH host alias, so each repository pushes to the matching GitHub account." width="1200" height="630" />
+  <figcaption>Each folder and SSH alias maps to one account, so nothing needs switching by hand.</figcaption>
+</figure>
+
 ## Overview
 
 Many developers have two GitHub accounts: one for work and one for personal projects. Git makes this harder than it should be, because it does not keep one identity per machine. Each commit carries an author name and email, and each push is authenticated with a key or token. If you do not set up both parts, you end up with commits under the wrong name, or a push that fails with `Permission denied` because GitHub received the wrong key.
@@ -32,6 +37,11 @@ Git uses two different identities, and they are easy to confuse.
 | **Push identity** | The HTTPS token or SSH key used for the remote | Which GitHub account is allowed to push |
 
 They are set separately, so you can get a mismatch. For example, you might commit with your work email but push with your personal key. GitHub then accepts the push, but the commits do not link to the account you expected. For the setup to work, both identities must point to the same account. Keep that goal in mind through the steps below.
+
+<figure class="post-figure">
+  <img src="/blog/multiple-git-accounts-ssh-setup/identity-split.svg" alt="Two chains. The commit author comes from git config and is written into each commit. The push identity comes from the SSH key or token and decides which account can push." width="960" height="480" loading="lazy" />
+  <figcaption>Git stores these two identities separately, so both must be set.</figcaption>
+</figure>
 
 ## Part 1: HTTPS with the GitHub CLI
 
@@ -162,6 +172,11 @@ ssh -T git@github-personal
 
 If the username in the reply is not the one you expected, the key is attached to the wrong account. Fix that before you go on.
 
+<figure class="post-figure">
+  <img src="/blog/multiple-git-accounts-ssh-setup/ssh-host-alias.svg" alt="The remote uses the alias github-work. The matching Host block points to the work key file, IdentitiesOnly offers only that key, and GitHub accepts it for work-user." width="960" height="480" loading="lazy" />
+  <figcaption>The alias in the remote selects the Host block, and the block selects the key.</figcaption>
+</figure>
+
 ### Step 3: Point each repository at the right host alias
 
 When you clone, replace `github.com` with your alias. The alias tells SSH which key to use.
@@ -248,6 +263,11 @@ Two details to get right:
 
 - The `gitdir:` path must end with a slash (`~/work/`). Without it, the rule may not match.
 - `includeIf` only applies to repositories inside that folder. A repository cloned somewhere else, such as `~/Downloads`, uses the default identity.
+
+<figure class="post-figure">
+  <img src="/blog/multiple-git-accounts-ssh-setup/includeif-folders.svg" alt="Repositories under ~/work/ match the work includeIf rule and load ~/.gitconfig-work. Repositories under ~/personal/ load ~/.gitconfig-personal. Other folders match no rule and use the default identity." width="960" height="480" loading="lazy" />
+  <figcaption>The rule that matches a repository's folder decides its identity.</figcaption>
+</figure>
 
 ## Check that commits and pushes use the right account
 

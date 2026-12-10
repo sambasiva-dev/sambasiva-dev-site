@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="cover-title cover-desc">
+  <title id="cover-title">Designing Multi-Tenant Services with Spring Boot</title>
+  <desc id="cover-desc">Three tenant isolation models: a shared schema with a tenant key, one database with a schema per tenant, and a separate database per tenant.</desc>
+  <defs>
+    <radialGradient id="mt-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="mt-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#mt-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#mt-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">ARCHITECTURE</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">Designing Multi-Tenant</text>
+  <text x="80" y="262" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">Services with Spring Boot</text>
+  <text x="80" y="320" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" fill="#94a3b8">A practical starting point for tenant identification, isolation, and service design.</text>
+
+  <!-- Model 1: shared schema -->
+  <rect x="80" y="380" width="320" height="180" rx="20" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="104" y="416" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="650" fill="#f8fafc">Shared schema</text>
+  <rect x="104" y="440" width="272" height="92" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="120" y="468" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#f8fafc">shared table</text>
+  <text x="120" y="494" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">tenant_id = A</text>
+  <text x="120" y="518" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">tenant_id = B</text>
+
+  <!-- Model 2: schema per tenant -->
+  <rect x="440" y="380" width="320" height="180" rx="20" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="464" y="416" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="650" fill="#f8fafc">Schema per tenant</text>
+  <rect x="464" y="440" width="272" height="92" rx="10" fill="none" stroke="#26364c" stroke-width="1.5"/>
+  <text x="480" y="462" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">one database</text>
+  <rect x="480" y="472" width="72" height="46" rx="8" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="516" y="501" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">A</text>
+  <rect x="564" y="472" width="72" height="46" rx="8" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="600" y="501" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">B</text>
+  <rect x="648" y="472" width="72" height="46" rx="8" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="684" y="501" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">C</text>
+
+  <!-- Model 3: database per tenant -->
+  <rect x="800" y="380" width="320" height="180" rx="20" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="824" y="416" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="650" fill="#f8fafc">Database per tenant</text>
+  <rect x="824" y="440" width="84" height="92" rx="10" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="866" y="492" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">DB A</text>
+  <rect x="918" y="440" width="84" height="92" rx="10" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="960" y="492" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">DB B</text>
+  <rect x="1012" y="440" width="84" height="92" rx="10" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="1054" y="492" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">DB C</text>
+</svg>

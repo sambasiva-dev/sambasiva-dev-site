@@ -9,6 +9,11 @@ featured: false
 readingTime: "6 min read"
 ---
 
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/free-website-hosting-with-github-pages/cover.svg" alt="A visitor types a domain, a DNS record points it at GitHub Pages, and GitHub serves the static site from index.html." width="1200" height="630" />
+  <figcaption>Free static hosting from a GitHub repository, mapped to your own domain.</figcaption>
+</figure>
+
 ## Introduction
 
 This article explains how to use [GitHub Pages](https://pages.github.com/) as a static web hosting server. Usually, if you want a website, you need to buy a domain and then buy storage space to keep the static files. There are many domain providers in the market. I did my domain registration through [GoDaddy](http://www.godaddy.com), but you can choose any domain provider you like.
@@ -22,6 +27,11 @@ Use the steps below to create a page on GitHub and map it to your domain.
 ## Create a GitHub Pages site
 
 The first step is creating a page. Follow the steps in the [GitHub Pages documentation](https://pages.github.com/) to create one. Don't forget to name your repository with the `.github.io` suffix. For example, if your repository is called `techsams`, name it `techsams.github.io`. If you don't use this suffix, the site still works, but the default page is rendered from the `README.md` file. With the suffix, GitHub picks `index.html` as the default page.
+
+<figure class="post-figure">
+  <img src="/blog/free-website-hosting-with-github-pages/repo-naming.svg" alt="A repository named techsams serves README.md as its default page. A repository named techsams.github.io serves index.html as its default page." width="960" height="480" loading="lazy" />
+  <figcaption>The suffix decides which file is the home page.</figcaption>
+</figure>
 
 ## GitHub configuration
 
@@ -44,6 +54,11 @@ Once GitHub is configured, move on to the DNS configuration.
 To point your domain at GitHub, you need to know how to add DNS records with your DNS provider. If you don't know how, contact your domain provider. Most providers have a web page for managing DNS records online. Here I use the [GoDaddy](http://www.godaddy.com) DNS page for the examples.
 
 There are two kinds of domains: subdomains and apex domains. A subdomain usually starts with `www`, for example `www.techjira.com`. An apex domain has no `www`, for example `techjira.com`. The DNS configuration is different for each.
+
+<figure class="post-figure">
+  <img src="/blog/free-website-hosting-with-github-pages/subdomain-vs-apex.svg" alt="A subdomain such as www uses one CNAME record pointing to the GitHub username host. An apex domain without www uses four A records pointing to GitHub Pages IP addresses." width="960" height="480" loading="lazy" />
+  <figcaption>Subdomains use a CNAME record, while an apex domain needs A records.</figcaption>
+</figure>
 
 1. Log in to your DNS provider and open the DNS settings.
 2. Remove any existing entries. Make sure there are no conflicting `A` or `CNAME` records for the names you are configuring.

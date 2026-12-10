@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="cover-title cover-desc">
+  <title id="cover-title">REST API Design Principles</title>
+  <desc id="cover-desc">A conditional PUT sends an If-Match header with the version the client last read. The server answers 412 Precondition Failed because someone else saved first.</desc>
+  <defs>
+    <radialGradient id="rest-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="rest-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+    <marker id="rest-cover-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#rest-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#rest-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">ARCHITECTURE · API</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">REST API Design Principles</text>
+  <text x="80" y="256" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" fill="#94a3b8">Resource URLs, safe retries, concurrency, and honest status codes.</text>
+
+  <!-- Motif: request with If-Match, response 412 -->
+  <rect x="80" y="360" width="520" height="170" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="104" y="398" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">REQUEST</text>
+  <text x="104" y="448" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="30" font-weight="600" fill="#f8fafc">PUT /orders/42</text>
+  <text x="104" y="490" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#94a3b8">If-Match: "v7"</text>
+
+  <line x1="604" y1="445" x2="654" y2="445" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#rest-cover-arrow)"/>
+
+  <rect x="660" y="360" width="460" height="170" rx="18" fill="rgba(251,113,133,.08)" stroke="#fb7185" stroke-width="2"/>
+  <text x="684" y="398" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#fda4af">RESPONSE</text>
+  <text x="684" y="448" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="26" font-weight="600" fill="#fda4af">412 Precondition Failed</text>
+  <text x="684" y="490" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" fill="#94a3b8">Someone else saved first</text>
+</svg>

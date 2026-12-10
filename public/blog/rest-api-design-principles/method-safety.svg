@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="ms-title ms-desc">
+  <title id="ms-title">Safe and idempotent HTTP methods</title>
+  <desc id="ms-desc">A table of five HTTP methods. GET is safe and idempotent. PUT and DELETE are idempotent but not safe. PATCH depends on the change. POST is neither safe nor idempotent.</desc>
+
+  <rect x="1" y="1" width="958" height="418" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Which methods are safe and idempotent?</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Clients, caches, and retry libraries rely on these two properties.</text>
+
+  <text x="72" y="140" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">METHOD</text>
+  <text x="200" y="140" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">EXAMPLE</text>
+  <text x="600" y="140" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">SAFE</text>
+  <text x="760" y="140" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">IDEMPOTENT</text>
+
+  <!-- Row 1: GET -->
+  <rect x="48" y="156" width="864" height="40" rx="10" fill="#111c2e"/>
+  <text x="72" y="182" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" font-weight="600" fill="#f8fafc">GET</text>
+  <text x="200" y="182" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#94a3b8">/orders/42</text>
+  <rect x="562" y="162" width="76" height="28" rx="14" fill="rgba(52,211,153,.12)" stroke="#34d399" stroke-width="1.5"/>
+  <text x="600" y="182" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">Yes</text>
+  <rect x="722" y="162" width="76" height="28" rx="14" fill="rgba(52,211,153,.12)" stroke="#34d399" stroke-width="1.5"/>
+  <text x="760" y="182" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">Yes</text>
+
+  <!-- Row 2: PUT -->
+  <rect x="48" y="204" width="864" height="40" rx="10" fill="#111c2e"/>
+  <text x="72" y="230" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" font-weight="600" fill="#f8fafc">PUT</text>
+  <text x="200" y="230" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#94a3b8">/orders/42</text>
+  <rect x="562" y="210" width="76" height="28" rx="14" fill="rgba(251,113,133,.10)" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="600" y="230" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">No</text>
+  <rect x="722" y="210" width="76" height="28" rx="14" fill="rgba(52,211,153,.12)" stroke="#34d399" stroke-width="1.5"/>
+  <text x="760" y="230" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">Yes</text>
+
+  <!-- Row 3: DELETE -->
+  <rect x="48" y="252" width="864" height="40" rx="10" fill="#111c2e"/>
+  <text x="72" y="278" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" font-weight="600" fill="#f8fafc">DELETE</text>
+  <text x="200" y="278" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#94a3b8">/orders/42</text>
+  <rect x="562" y="258" width="76" height="28" rx="14" fill="rgba(251,113,133,.10)" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="600" y="278" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">No</text>
+  <rect x="722" y="258" width="76" height="28" rx="14" fill="rgba(52,211,153,.12)" stroke="#34d399" stroke-width="1.5"/>
+  <text x="760" y="278" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">Yes</text>
+
+  <!-- Row 4: PATCH -->
+  <rect x="48" y="300" width="864" height="40" rx="10" fill="#111c2e"/>
+  <text x="72" y="326" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" font-weight="600" fill="#f8fafc">PATCH</text>
+  <text x="200" y="326" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#94a3b8">/orders/42</text>
+  <rect x="562" y="306" width="76" height="28" rx="14" fill="rgba(251,113,133,.10)" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="600" y="326" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">No</text>
+  <rect x="722" y="306" width="76" height="28" rx="14" fill="#162338" stroke="#64748b" stroke-width="1.5"/>
+  <text x="760" y="326" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#cbd5e1">Depends</text>
+
+  <!-- Row 5: POST -->
+  <rect x="48" y="348" width="864" height="40" rx="10" fill="#111c2e"/>
+  <text x="72" y="374" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" font-weight="600" fill="#f8fafc">POST</text>
+  <text x="200" y="374" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#94a3b8">/orders</text>
+  <rect x="562" y="354" width="76" height="28" rx="14" fill="rgba(251,113,133,.10)" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="600" y="374" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">No</text>
+  <rect x="722" y="354" width="76" height="28" rx="14" fill="rgba(251,113,133,.10)" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="760" y="374" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">No</text>
+</svg>

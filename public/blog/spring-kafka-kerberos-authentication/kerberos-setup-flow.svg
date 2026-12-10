@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="ksf-title ksf-desc">
+  <title id="ksf-title">Setup order for a Kerberos-secured Kafka producer</title>
+  <desc id="ksf-desc">Five steps: create krb5.conf, create the keytab with ktutil, verify the setup with kinit, configure Spring Kafka with the principal and keytab, then run the Kafka producer.</desc>
+  <defs>
+    <marker id="ksf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Setup order for the producer</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Prepare Kerberos on the host first, then point Spring Kafka at it.</text>
+
+  <!-- Step 1 -->
+  <text x="48" y="180" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">STEP 1</text>
+  <rect x="48" y="200" width="152" height="130" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="62" y="236" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="650" fill="#f8fafc">krb5.conf</text>
+  <text x="62" y="268" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">realm and KDCs</text>
+  <text x="62" y="290" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">/etc/krb5 first</text>
+
+  <!-- Step 2 -->
+  <text x="226" y="180" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">STEP 2</text>
+  <rect x="226" y="200" width="152" height="130" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="240" y="236" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="650" fill="#f8fafc">Keytab</text>
+  <text x="240" y="268" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">ktutil addent</text>
+  <text x="240" y="290" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">wkt file.keytab</text>
+
+  <!-- Step 3 -->
+  <text x="404" y="180" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">STEP 3</text>
+  <rect x="404" y="200" width="152" height="130" rx="16" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="418" y="236" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="650" fill="#f8fafc">kinit</text>
+  <text x="418" y="268" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">enter password</text>
+  <text x="418" y="290" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#6ee7b7">check config</text>
+
+  <!-- Step 4 -->
+  <text x="582" y="180" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">STEP 4</text>
+  <rect x="582" y="200" width="152" height="130" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="596" y="236" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="650" fill="#f8fafc">Spring config</text>
+  <text x="596" y="268" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">principal</text>
+  <text x="596" y="290" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">keytab path</text>
+
+  <!-- Step 5 -->
+  <text x="760" y="180" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">STEP 5</text>
+  <rect x="760" y="200" width="152" height="130" rx="16" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="774" y="236" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="650" fill="#f8fafc">Kafka producer</text>
+  <text x="774" y="268" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#a5f3fc">SASL_PLAINTEXT</text>
+  <text x="774" y="290" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#a5f3fc">sends over SASL</text>
+
+  <!-- Arrows -->
+  <line x1="202" y1="265" x2="222" y2="265" stroke="#22d3ee" stroke-width="2" marker-end="url(#ksf-arrow)"/>
+  <line x1="380" y1="265" x2="400" y2="265" stroke="#22d3ee" stroke-width="2" marker-end="url(#ksf-arrow)"/>
+  <line x1="558" y1="265" x2="578" y2="265" stroke="#22d3ee" stroke-width="2" marker-end="url(#ksf-arrow)"/>
+  <line x1="736" y1="265" x2="756" y2="265" stroke="#22d3ee" stroke-width="2" marker-end="url(#ksf-arrow)"/>
+
+  <!-- Note -->
+  <rect x="48" y="368" width="864" height="60" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="1.5"/>
+  <text x="72" y="404" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#e2e8f0">kinit confirms the Kerberos setup before Spring starts. If it fails, fix krb5.conf or the keytab first.</text>
+</svg>

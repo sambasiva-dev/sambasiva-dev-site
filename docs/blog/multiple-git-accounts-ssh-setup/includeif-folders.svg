@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="inc-title inc-desc">
+  <title id="inc-title">Folder rules choose the identity file</title>
+  <desc id="inc-desc">Repositories under ~/work/ match the includeIf rule for work and load the work identity file. Repositories under ~/personal/ match the personal rule. Repositories in other folders match no rule and use the default identity in ~/.gitconfig.</desc>
+  <defs>
+    <marker id="inc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">One default, one include per folder</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The rule that matches a repository's folder decides which identity it gets.</text>
+
+  <text x="40" y="146" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">REPOSITORY</text>
+  <text x="300" y="146" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">RULE IN ~/.gitconfig</text>
+  <text x="640" y="146" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#22d3ee">IDENTITY FILE</text>
+
+  <!-- Row 1: work -->
+  <rect x="40" y="160" width="220" height="64" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="58" y="188" font-family="Inter, system-ui, sans-serif" font-size="17" font-weight="650" fill="#e2e8f0">Work repos</text>
+  <text x="58" y="210" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">under ~/work/</text>
+  <line x1="262" y1="192" x2="296" y2="192" stroke="#64748b" stroke-width="2" marker-end="url(#inc-arrow)"/>
+  <rect x="300" y="160" width="300" height="64" rx="14" fill="#162338" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="318" y="198" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">includeIf gitdir:~/work/</text>
+  <line x1="602" y1="192" x2="636" y2="192" stroke="#64748b" stroke-width="2" marker-end="url(#inc-arrow)"/>
+  <rect x="640" y="160" width="280" height="64" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="658" y="188" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#e2e8f0">~/.gitconfig-work</text>
+  <text x="658" y="210" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">work@company.com</text>
+
+  <!-- Row 2: personal -->
+  <rect x="40" y="250" width="220" height="64" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="58" y="278" font-family="Inter, system-ui, sans-serif" font-size="17" font-weight="650" fill="#e2e8f0">Personal repos</text>
+  <text x="58" y="300" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">under ~/personal/</text>
+  <line x1="262" y1="282" x2="296" y2="282" stroke="#64748b" stroke-width="2" marker-end="url(#inc-arrow)"/>
+  <rect x="300" y="250" width="300" height="64" rx="14" fill="#162338" stroke="#34d399" stroke-width="1.5"/>
+  <text x="318" y="288" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a7f3d0">includeIf gitdir:~/personal/</text>
+  <line x1="602" y1="282" x2="636" y2="282" stroke="#64748b" stroke-width="2" marker-end="url(#inc-arrow)"/>
+  <rect x="640" y="250" width="280" height="64" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="658" y="278" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#e2e8f0">~/.gitconfig-personal</text>
+  <text x="658" y="300" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">personal@example.com</text>
+
+  <!-- Row 3: other folders, no rule -->
+  <rect x="40" y="340" width="220" height="64" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="58" y="368" font-family="Inter, system-ui, sans-serif" font-size="17" font-weight="650" fill="#e2e8f0">Other folders</text>
+  <text x="58" y="390" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">e.g. ~/Downloads</text>
+  <text x="318" y="362" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">no rule matches</text>
+  <line x1="262" y1="372" x2="636" y2="372" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#inc-arrow)"/>
+  <rect x="640" y="340" width="280" height="64" rx="14" fill="#162338" stroke="#26364c" stroke-width="2"/>
+  <text x="658" y="368" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#e2e8f0">~/.gitconfig (default)</text>
+  <text x="658" y="390" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">personal@example.com</text>
+
+  <text x="48" y="440" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#94a3b8">The gitdir: path must end with a slash, or the rule may not match.</text>
+</svg>

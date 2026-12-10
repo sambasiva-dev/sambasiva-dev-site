@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="lc-title lc-desc">
+  <title id="lc-title">Outbox row lifecycle</title>
+  <desc id="lc-desc">A PENDING row is retried with backoff until the broker accepts it, moving to PUBLISHED. After ten failed attempts it moves to FAILED and needs a person.</desc>
+  <defs>
+    <marker id="lc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="418" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Outbox row lifecycle</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">What the relay does to each row.</text>
+
+  <!-- Retry loop -->
+  <path d="M120 200 C120 128 200 128 200 200" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#lc-arrow)"/>
+  <text x="120" y="118" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">retry with backoff</text>
+
+  <!-- PENDING -->
+  <rect x="60" y="200" width="190" height="76" rx="14" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="80" y="232" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" font-weight="600" fill="#a5f3fc">PENDING</text>
+  <text x="80" y="256" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">waiting to be sent</text>
+
+  <!-- PUBLISHED -->
+  <path d="M250 218 C320 218 340 158 420 158" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#lc-arrow)"/>
+  <text x="262" y="128" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">broker accepts</text>
+  <rect x="420" y="120" width="200" height="76" rx="14" fill="rgba(52,211,153,.10)" stroke="#34d399" stroke-width="2"/>
+  <text x="440" y="152" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" font-weight="600" fill="#6ee7b7">PUBLISHED</text>
+  <text x="440" y="176" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">broker acknowledged</text>
+
+  <!-- FAILED -->
+  <path d="M250 262 C320 262 340 318 420 318" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#lc-arrow)"/>
+  <text x="232" y="352" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">after 10 attempts</text>
+  <rect x="420" y="280" width="200" height="76" rx="14" fill="rgba(251,113,133,.10)" stroke="#fb7185" stroke-width="2"/>
+  <text x="440" y="312" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" font-weight="600" fill="#fda4af">FAILED</text>
+  <text x="440" y="336" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">needs a person</text>
+
+  <!-- Explanations -->
+  <text x="660" y="150" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" font-weight="600" fill="#67e8f9">PENDING</text>
+  <text x="660" y="174" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">Eligible when its retry time passes.</text>
+  <text x="660" y="216" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" font-weight="600" fill="#6ee7b7">PUBLISHED</text>
+  <text x="660" y="240" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">Broker acked. Keep it for audit.</text>
+  <text x="660" y="282" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" font-weight="600" fill="#fda4af">FAILED</text>
+  <text x="660" y="306" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">Blocks later events for this order.</text>
+  <text x="660" y="330" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">Alert, fix the cause, then reset.</text>
+</svg>

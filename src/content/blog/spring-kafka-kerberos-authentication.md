@@ -3,11 +3,16 @@ title: "Spring Kafka Integration with Kerberos Authentication"
 description: "How Kerberos ticket-based authentication works, how to create a krb5 configuration and keytab, and how to connect a Spring Boot Kafka producer to a Kerberos-secured cluster."
 pubDate: 2018-11-05
 tags: ["Spring Boot", "Spring Kafka", "Kafka", "Kerberos", "Security"]
-category: ["Spring", "Kafka"]
+category: ["Security", "Event Driven"]
 draft: false
 featured: false
 readingTime: "10 min read"
 ---
+
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/spring-kafka-kerberos-authentication/cover.svg" alt="Four setup steps lead to a Spring Kafka producer: krb5.conf, a keytab, a kinit check, and the producer configured with SASL_PLAINTEXT." width="1200" height="630" />
+  <figcaption>The setup chain behind the Spring Kafka producer.</figcaption>
+</figure>
 
 ![Spring Kafka integration with Kerberos authentication](/blog/spring-kafka-kerberos-authentication/spring-kafka-integration-with-kerberos-authentication-sm.svg)
 
@@ -30,6 +35,11 @@ The diagram below shows the flow. The [Red Hat documentation](https://access.red
 This article covers only the Kafka producer configuration with [Spring Boot](https://spring.io/projects/spring-kafka). It does not cover Kafka server administration. To set up Kafka, follow the [Kafka quick start](https://kafka.apache.org/quickstart).
 
 ## Kerberos configuration
+
+<figure class="post-figure">
+  <img src="/blog/spring-kafka-kerberos-authentication/kerberos-setup-flow.svg" alt="Five setup steps: create krb5.conf, create the keytab with ktutil, verify with kinit, configure Spring Kafka with the principal and keytab, then run the Kafka producer." width="960" height="480" loading="lazy" />
+  <figcaption>Run kinit to confirm the setup before the Spring application starts.</figcaption>
+</figure>
 
 1. Check whether the consumer or provider system already has a Kerberos configuration file. Use the `locate` or `find` command to search for it. It is usually in the `/etc/krb5` folder. If you find the file, skip to step 7.
 
@@ -135,6 +145,11 @@ spring:
 ```
 
 The Kafka service name must match the Kafka server configuration. Replace the principal and keytab path with your own values.
+
+<figure class="post-figure">
+  <img src="/blog/spring-kafka-kerberos-authentication/kafka-settings-map.svg" alt="A table of five Spring Kafka properties with their values and what each controls: bootstrap servers, security protocol, SASL mechanism, Kerberos service name, and the JAAS config." width="960" height="480" loading="lazy" />
+  <figcaption>The JAAS line carries the principal, keytab and ticket cache settings.</figcaption>
+</figure>
 
 ## Source code
 

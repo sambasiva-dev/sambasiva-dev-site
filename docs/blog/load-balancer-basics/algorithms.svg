@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="alg-title alg-desc">
+  <title id="alg-title">How each balancing algorithm picks a server</title>
+  <desc id="alg-desc">Round robin sends six requests to servers A, B and C in turn. Weighted round robin with weights 100 and 50 sends two requests to A for every one to B. Least connections sends the next request to the server with the fewest active connections.</desc>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">How each algorithm picks a server</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The same six requests, sent according to each rule.</text>
+
+  <!-- Round robin -->
+  <text x="48" y="178" font-family="Inter, system-ui, sans-serif" font-size="17" font-weight="650" fill="#f8fafc">Round robin</text>
+  <text x="48" y="200" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">equal capacity</text>
+
+  <rect x="260" y="150" width="90" height="64" rx="12" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="305" y="180" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#a5f3fc">A</text>
+  <text x="305" y="202" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#67e8f9">req 1</text>
+  <rect x="360" y="150" width="90" height="64" rx="12" fill="#0c2f2a" stroke="#34d399" stroke-width="1.5"/>
+  <text x="405" y="180" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#6ee7b7">B</text>
+  <text x="405" y="202" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#6ee7b7">req 2</text>
+  <rect x="460" y="150" width="90" height="64" rx="12" fill="#162338" stroke="#64748b" stroke-width="1.5"/>
+  <text x="505" y="180" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#e2e8f0">C</text>
+  <text x="505" y="202" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#94a3b8">req 3</text>
+  <rect x="560" y="150" width="90" height="64" rx="12" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="605" y="180" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#a5f3fc">A</text>
+  <text x="605" y="202" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#67e8f9">req 4</text>
+  <rect x="660" y="150" width="90" height="64" rx="12" fill="#0c2f2a" stroke="#34d399" stroke-width="1.5"/>
+  <text x="705" y="180" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#6ee7b7">B</text>
+  <text x="705" y="202" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#6ee7b7">req 5</text>
+  <rect x="760" y="150" width="90" height="64" rx="12" fill="#162338" stroke="#64748b" stroke-width="1.5"/>
+  <text x="805" y="180" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#e2e8f0">C</text>
+  <text x="805" y="202" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#94a3b8">req 6</text>
+
+  <!-- Weighted round robin -->
+  <text x="48" y="264" font-family="Inter, system-ui, sans-serif" font-size="17" font-weight="650" fill="#f8fafc">Weighted</text>
+  <text x="48" y="286" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">A 100 : B 50</text>
+
+  <rect x="260" y="240" width="90" height="64" rx="12" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="305" y="270" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#a5f3fc">A</text>
+  <text x="305" y="292" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#67e8f9">req 1</text>
+  <rect x="360" y="240" width="90" height="64" rx="12" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="405" y="270" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#a5f3fc">A</text>
+  <text x="405" y="292" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#67e8f9">req 2</text>
+  <rect x="460" y="240" width="90" height="64" rx="12" fill="#0c2f2a" stroke="#34d399" stroke-width="1.5"/>
+  <text x="505" y="270" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#6ee7b7">B</text>
+  <text x="505" y="292" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#6ee7b7">req 3</text>
+  <rect x="560" y="240" width="90" height="64" rx="12" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="605" y="270" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#a5f3fc">A</text>
+  <text x="605" y="292" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#67e8f9">req 4</text>
+  <rect x="660" y="240" width="90" height="64" rx="12" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="705" y="270" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#a5f3fc">A</text>
+  <text x="705" y="292" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#67e8f9">req 5</text>
+  <rect x="760" y="240" width="90" height="64" rx="12" fill="#0c2f2a" stroke="#34d399" stroke-width="1.5"/>
+  <text x="805" y="270" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#6ee7b7">B</text>
+  <text x="805" y="292" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#6ee7b7">req 6</text>
+
+  <!-- Least connections -->
+  <text x="48" y="352" font-family="Inter, system-ui, sans-serif" font-size="17" font-weight="650" fill="#f8fafc">Least connections</text>
+  <text x="48" y="374" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">fewest active</text>
+
+  <rect x="260" y="318" width="330" height="28" rx="6" fill="#26364c"/>
+  <text x="272" y="337" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#e2e8f0">Server A</text>
+  <text x="610" y="337" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">longer bar = more active connections</text>
+
+  <rect x="260" y="354" width="230" height="28" rx="6" fill="#26364c"/>
+  <text x="272" y="373" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#e2e8f0">Server C</text>
+
+  <rect x="260" y="390" width="120" height="28" rx="6" fill="#22d3ee"/>
+  <text x="272" y="409" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#0b1120">Server B</text>
+  <text x="396" y="409" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#22d3ee">gets the next request</text>
+
+  <text x="48" y="458" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The first two rules follow a fixed pattern. Least connections reacts to the load each server is carrying.</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="bk-title bk-desc">
+  <title id="bk-title">Backup server takes requests only when primaries are down</title>
+  <desc id="bk-desc">Left: with both primary servers healthy, servers 1 and 2 receive requests and the backup on server 3 is idle. Right: with both primaries down, the backup on server 3 receives requests.</desc>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">The backup server is a last resort</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">It receives requests only when the primary servers can't serve them.</text>
+
+  <!-- Card A: primaries healthy -->
+  <rect x="48" y="120" width="420" height="330" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="1.5"/>
+  <text x="72" y="160" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#f8fafc">Primaries healthy</text>
+  <text x="72" y="186" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#22d3ee">normal operation</text>
+
+  <rect x="68" y="206" width="380" height="64" rx="12" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="88" y="236" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#a5f3fc">Server 1 · localhost:8080</text>
+  <text x="88" y="258" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#67e8f9">primary · receives requests</text>
+
+  <rect x="68" y="286" width="380" height="64" rx="12" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="88" y="316" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#a5f3fc">Server 2 · localhost:8081</text>
+  <text x="88" y="338" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#67e8f9">primary · receives requests</text>
+
+  <rect x="68" y="366" width="380" height="64" rx="12" fill="#162338" stroke="#26364c" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="88" y="396" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#94a3b8">Server 3 · localhost:8082</text>
+  <text x="88" y="418" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#64748b">backup · no requests</text>
+
+  <!-- Card B: both primaries down -->
+  <rect x="492" y="120" width="420" height="330" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="1.5"/>
+  <text x="516" y="160" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#f8fafc">Both primaries down</text>
+  <text x="516" y="186" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#22d3ee">requests fall back to the backup</text>
+
+  <rect x="512" y="206" width="380" height="64" rx="12" fill="rgba(251,113,133,.08)" stroke="#fb7185" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="532" y="236" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#fda4af">Server 1 · localhost:8080</text>
+  <text x="532" y="258" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">primary · unavailable</text>
+
+  <rect x="512" y="286" width="380" height="64" rx="12" fill="rgba(251,113,133,.08)" stroke="#fb7185" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="532" y="316" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#fda4af">Server 2 · localhost:8081</text>
+  <text x="532" y="338" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">primary · unavailable</text>
+
+  <rect x="512" y="366" width="380" height="64" rx="12" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="532" y="396" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#a5f3fc">Server 3 · localhost:8082</text>
+  <text x="532" y="418" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#67e8f9">backup · receives requests</text>
+</svg>

@@ -9,6 +9,11 @@ featured: false
 readingTime: "7 min read"
 ---
 
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/load-component-dynamically-in-angular/cover.svg" alt="Two tabs share one container. Clicking a tab clears the container, creates the matching component and runs change detection." width="1200" height="630" />
+  <figcaption>Each tab switch replaces the component in the container.</figcaption>
+</figure>
+
 > **Note on versions:** The API section below describes the approach as it was written for Angular 8 to 12. In Angular 13 and later, `ComponentFactoryResolver` is deprecated and `entryComponents` is no longer needed. Components can be created directly with `ViewContainerRef.createComponent(MyComponent)`. The overall approach is the same, so the sample code shows the simplified form where it differs.
 
 ## Overview
@@ -49,6 +54,11 @@ The sections below show both.
 The demo below uses the `NgSwitch` approach. Open the console to see the constructor messages. Click the increase button to raise the counter, then switch to Tab 2 and back to Tab 1. The counter resets because the Tab 1 component is destroyed and re-created each time. `NgIf` and `NgSwitch` work, but they don't scale well.
 
 [Open the NgSwitch demo on Plunker](https://embed.plnkr.co/plunk/UC3MKrDzwJqbwt7e?show=app,preview&deferRun)
+
+<figure class="post-figure">
+  <img src="/blog/load-component-dynamically-in-angular/state-destroy-or-hide.svg" alt="Two rows. Destroying the tab re-creates it and resets its counter. Hiding the tab keeps the counter when the tab is shown again." width="960" height="480" loading="lazy" />
+  <figcaption>Clearing the container resets a tab's state, while hiding the tab keeps it.</figcaption>
+</figure>
 
 ## Through API
 
@@ -120,6 +130,11 @@ export class AppComponent implements OnInit {
 The tab definitions are shown as comments because the full list depends on your components. Replace `TabOneComponent` and `TabTwoComponent` with your own.
 
 The sample `loadTab()` method does three things. It clears the container, so the previous tab is removed. It creates a new component in the container. Then it calls `detectChanges()`, which makes the component's lifecycle hooks run straight away. If you need to call a method on the tab component, use `componentRef.instance`.
+
+<figure class="post-figure">
+  <img src="/blog/load-component-dynamically-in-angular/load-tab-steps.svg" alt="Four steps in loadTab(): find the matching tab, clear the container, create the new component, and call detectChanges. The clear step destroys the previous component." width="960" height="480" loading="lazy" />
+  <figcaption>The steps that run on each tab click.</figcaption>
+</figure>
 
 In Angular 13 and later, the same logic is shorter:
 

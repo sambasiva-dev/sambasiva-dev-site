@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="cl-title cl-desc">
+  <title id="cl-title">Configuration lifecycle</title>
+  <desc id="cl-desc">Define the schema, check the configuration, test it on the target Kong version, then deploy with a documented rollback. Invalid values loop back to fixing the configuration.</desc>
+  <defs>
+    <marker id="cl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+    <marker id="cl-back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#fb7185"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Validate configuration before rollout</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Catch bad configuration before it reaches the request path.</text>
+
+  <!-- Step 1 -->
+  <text x="48" y="146" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">1 · DEFINE</text>
+  <rect x="48" y="160" width="180" height="120" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="64" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Define schema</text>
+  <text x="64" y="230" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">fields, types,</text>
+  <text x="64" y="252" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">defaults</text>
+
+  <line x1="228" y1="220" x2="272" y2="220" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#cl-arrow)"/>
+
+  <!-- Step 2 -->
+  <text x="276" y="146" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">2 · VALIDATE</text>
+  <rect x="276" y="160" width="180" height="120" rx="18" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="292" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Check config</text>
+  <text x="292" y="230" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#a5f3fc">required fields,</text>
+  <text x="292" y="252" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#a5f3fc">invalid values</text>
+
+  <line x1="456" y1="220" x2="500" y2="220" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#cl-arrow)"/>
+
+  <!-- Step 3 -->
+  <text x="504" y="146" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">3 · TEST</text>
+  <rect x="504" y="160" width="180" height="120" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="520" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Test on Kong</text>
+  <text x="520" y="230" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">target Kong</text>
+  <text x="520" y="252" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">version</text>
+
+  <line x1="684" y1="220" x2="728" y2="220" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#cl-arrow)"/>
+
+  <!-- Step 4 -->
+  <text x="732" y="146" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">4 · DEPLOY</text>
+  <rect x="732" y="160" width="180" height="120" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="748" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Deploy</text>
+  <text x="748" y="230" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">with documented</text>
+  <text x="748" y="252" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">rollback</text>
+
+  <!-- Loop back for invalid values -->
+  <path d="M366 282 L366 332 L138 332 L138 286" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#cl-back)"/>
+  <text x="252" y="356" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#fda4af">invalid values: fix the config and check again</text>
+
+  <rect x="48" y="392" width="864" height="56" rx="16" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="72" y="426" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#e2e8f0">Document deployment, rollback, and configuration changes with every release.</text>
+</svg>

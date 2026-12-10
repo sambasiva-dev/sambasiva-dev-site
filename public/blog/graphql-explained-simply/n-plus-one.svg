@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="np-title np-desc">
+  <title id="np-title">The N+1 problem and batching</title>
+  <desc id="np-desc">Without batching, a query for 100 books runs one lookup per book's author, 101 lookups in total. With batching, all the author lookups are combined into one, for 2 lookups in total.</desc>
+  <defs>
+    <marker id="np-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Batching turns many lookups into one</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">A query for 100 books, each with its author.</text>
+
+  <!-- Lane 1: without batching -->
+  <text x="48" y="150" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#fda4af">WITHOUT BATCHING</text>
+  <rect x="48" y="166" width="240" height="84" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Load 100 books</text>
+  <text x="68" y="228" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">1 lookup</text>
+  <line x1="290" y1="208" x2="342" y2="208" stroke="#64748b" stroke-width="2" marker-end="url(#np-arrow)"/>
+  <rect x="344" y="166" width="300" height="84" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="364" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Load each author separately</text>
+  <text x="364" y="228" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">100 lookups, one per book</text>
+  <line x1="646" y1="208" x2="698" y2="208" stroke="#64748b" stroke-width="2" marker-end="url(#np-arrow)"/>
+  <rect x="700" y="166" width="212" height="84" rx="14" fill="rgba(251,113,133,.08)" stroke="#fb7185" stroke-width="2"/>
+  <text x="720" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">101 lookups</text>
+  <text x="720" y="228" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">grows with the list</text>
+
+  <!-- Lane 2: with batching -->
+  <text x="48" y="302" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#6ee7b7">WITH BATCHING</text>
+  <rect x="48" y="318" width="240" height="84" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="352" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Load 100 books</text>
+  <text x="68" y="380" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">1 lookup</text>
+  <line x1="290" y1="360" x2="342" y2="360" stroke="#64748b" stroke-width="2" marker-end="url(#np-arrow)"/>
+  <rect x="344" y="318" width="300" height="84" rx="14" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="364" y="352" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Batch the author lookups</text>
+  <text x="364" y="380" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">all author ids in one call</text>
+  <line x1="646" y1="360" x2="698" y2="360" stroke="#64748b" stroke-width="2" marker-end="url(#np-arrow)"/>
+  <rect x="700" y="318" width="212" height="84" rx="14" fill="rgba(52,211,153,.10)" stroke="#34d399" stroke-width="2"/>
+  <text x="720" y="352" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">2 lookups</text>
+  <text x="720" y="380" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">does not grow</text>
+
+  <text x="48" y="440" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#94a3b8">Batching combines the lookups for related objects into one, so the cost no longer grows per item.</text>
+</svg>

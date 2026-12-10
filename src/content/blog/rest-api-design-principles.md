@@ -9,6 +9,11 @@ featured: false
 readingTime: "18 min read"
 ---
 
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/rest-api-design-principles/cover.svg" alt="Cover card showing a PUT request to /orders/42 with an If-Match header, and a 412 Precondition Failed response because someone else saved first." width="1200" height="630" />
+  <figcaption>A conditional update that protects against overwriting someone else's change.</figcaption>
+</figure>
+
 ## Overview
 
 An **API** (Application Programming Interface) is how one program talks to another. When your mobile app loads a list of orders, it usually sends an HTTP request to a server and gets back data, often in JSON. A **REST API** is an API designed around the principles of REST, which stands for Representational State Transfer.
@@ -70,6 +75,11 @@ Two terms come up often, and they matter for the next section:
 
 - **Safe:** the request doesn't change server state. `GET` is safe.
 - **Idempotent:** sending the same request several times has the same effect as sending it once. `GET`, `PUT`, and `DELETE` are idempotent. `POST` is not.
+
+<figure class="post-figure">
+  <img src="/blog/rest-api-design-principles/method-safety.svg" alt="Table of five HTTP methods with their safe and idempotent status. GET is safe and idempotent. PUT and DELETE are idempotent but not safe. PATCH depends on the change. POST is neither." width="960" height="420" loading="lazy" />
+  <figcaption>Only GET is safe, and only POST is never idempotent.</figcaption>
+</figure>
 
 > **Warning:** never use `GET` to change data. Browsers, caches, and crawlers assume `GET` is harmless. If a `GET` deletes something, a crawler can wipe your data.
 
@@ -480,6 +490,11 @@ Compare the two approaches:
 | Best for | Admin tables with page numbers | Feeds, logs, and large datasets |
 
 > **Tip:** cursor pagination is usually the better default for APIs that serve large or fast-growing data. Offset pagination is fine for small admin screens where users expect page numbers.
+
+<figure class="post-figure">
+  <img src="/blog/rest-api-design-principles/offset-vs-cursor.svg" alt="Three rows of order IDs. Page 1 shows 42, 41, 40. After order 43 is created, offset 3 returns 40, 39, 38, repeating order 40. A cursor after 40 returns 39, 38, 37 with no repeats." width="960" height="480" loading="lazy" />
+  <figcaption>A new order pushes rows down, so offset pages can repeat items.</figcaption>
+</figure>
 
 **Rules for pagination:**
 

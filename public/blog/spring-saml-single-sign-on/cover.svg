@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="cover-title cover-desc">
+  <title id="cover-title">Single sign-on with Spring and SAML 2.0</title>
+  <desc id="cover-desc">A browser requests a page from a Spring Boot service provider, which validates a signed SAML response issued by the OneLogin identity provider.</desc>
+  <defs>
+    <radialGradient id="cov-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="cov-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+    <marker id="cov-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#cov-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#cov-glow)"/>
+
+  <text x="80" y="120" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">SECURITY · SSO</text>
+  <text x="80" y="200" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">Single sign-on with Spring</text>
+  <text x="80" y="268" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">and SAML 2.0</text>
+  <text x="80" y="332" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" fill="#94a3b8">How SAML 2.0 works and how to wire a Spring Boot app to OneLogin.</text>
+
+  <!-- Browser -->
+  <rect x="80" y="392" width="280" height="132" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="104" y="434" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#e2e8f0">Browser</text>
+  <text x="104" y="466" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#94a3b8">requests a page</text>
+
+  <!-- Service provider -->
+  <rect x="460" y="392" width="280" height="132" rx="18" fill="#111c2e" stroke="#22d3ee" stroke-width="2"/>
+  <text x="484" y="434" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#f8fafc">Spring SP</text>
+  <text x="484" y="466" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#a5f3fc">validates SAML</text>
+
+  <!-- Identity provider -->
+  <rect x="840" y="392" width="280" height="132" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="864" y="434" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#e2e8f0">OneLogin IDP</text>
+  <text x="864" y="466" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#94a3b8">issues signed SAML</text>
+
+  <line x1="364" y1="458" x2="456" y2="458" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#cov-arrow)"/>
+  <text x="368" y="444" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#67e8f9">request</text>
+  <line x1="836" y1="458" x2="744" y2="458" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#cov-arrow)"/>
+  <text x="748" y="444" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#67e8f9">response</text>
+</svg>

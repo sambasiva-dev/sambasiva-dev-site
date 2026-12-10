@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="ang-cover-title ang-cover-desc">
+  <title id="ang-cover-title">Loading components dynamically in Angular</title>
+  <desc id="ang-cover-desc">Two tabs share one container. Clicking a tab clears the container, creates the matching component and runs change detection.</desc>
+  <defs>
+    <radialGradient id="ang-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="ang-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+    <marker id="ang-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#ang-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#ang-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">FRONTEND · ANGULAR</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">Loading components</text>
+  <text x="80" y="266" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">dynamically in Angular</text>
+  <text x="80" y="326" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" fill="#94a3b8">NgSwitch, or creating components at runtime with ViewContainerRef.</text>
+
+  <!-- Tabs -->
+  <text x="80" y="388" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#94a3b8">tabs</text>
+  <rect x="80" y="400" width="220" height="56" rx="14" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="104" y="435" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="17" fill="#a5f3fc">Tab 1 · Action</text>
+  <rect x="316" y="400" width="220" height="56" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="340" y="435" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="17" fill="#94a3b8">Tab 2 · Actioned</text>
+
+  <!-- Container -->
+  <rect x="80" y="476" width="456" height="110" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="100" y="502" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" letter-spacing="1" fill="#94a3b8">TAB BODY · ViewContainerRef</text>
+  <rect x="100" y="512" width="412" height="56" rx="12" fill="#162338" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="122" y="546" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="17" fill="#e2e8f0">ActionTabComponent</text>
+
+  <!-- Steps -->
+  <text x="600" y="388" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#94a3b8">loadTab()</text>
+  <rect x="600" y="400" width="520" height="44" rx="12" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="620" y="428" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="17" fill="#e2e8f0">clear()  removes the old tab</text>
+  <line x1="860" y1="446" x2="860" y2="458" stroke="#22d3ee" stroke-width="2" marker-end="url(#ang-arrow)"/>
+  <rect x="600" y="462" width="520" height="44" rx="12" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="620" y="490" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="17" fill="#e2e8f0">createComponent()  adds the new</text>
+  <line x1="860" y1="508" x2="860" y2="520" stroke="#22d3ee" stroke-width="2" marker-end="url(#ang-arrow)"/>
+  <rect x="600" y="524" width="520" height="44" rx="12" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="620" y="552" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="17" fill="#a5f3fc">detectChanges()  runs the hooks</text>
+</svg>

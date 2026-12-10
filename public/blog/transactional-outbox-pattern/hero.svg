@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">The transactional outbox pattern</title>
+  <desc id="hero-desc">One database transaction writes the order and an outbox event. A relay publishes the event to a message broker, which delivers it to inventory and shipping services.</desc>
+  <defs>
+    <radialGradient id="hero-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hero-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+    <marker id="hero-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#hero-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#hero-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">ARCHITECTURE · EVENT-DRIVEN</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">Save the event with the data</text>
+  <text x="80" y="256" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" fill="#94a3b8">One local transaction. No distributed transaction. No lost events.</text>
+
+  <!-- Step 1: one transaction -->
+  <text x="80" y="352" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" letter-spacing="1" fill="#22d3ee">1 · ONE TRANSACTION</text>
+  <rect x="80" y="368" width="300" height="180" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="104" y="404" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#e2e8f0">Order service</text>
+  <rect x="104" y="420" width="252" height="48" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="124" y="450" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">orders</text>
+  <rect x="104" y="480" width="252" height="60" rx="10" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="124" y="506" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#a5f3fc">outbox_events</text>
+  <text x="124" y="526" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#67e8f9">OrderPlaced · PENDING</text>
+
+  <!-- Arrow to relay -->
+  <line x1="380" y1="458" x2="466" y2="458" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#hero-arrow)"/>
+
+  <!-- Step 2: relay -->
+  <text x="470" y="352" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" letter-spacing="1" fill="#22d3ee">2 · PUBLISH</text>
+  <rect x="470" y="380" width="200" height="156" rx="18" fill="#111c2e" stroke="#22d3ee" stroke-width="2"/>
+  <text x="492" y="416" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#f8fafc">Outbox relay</text>
+  <text x="492" y="446" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">polls PENDING rows</text>
+  <text x="492" y="470" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">marks PUBLISHED</text>
+  <text x="492" y="494" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">after broker ack</text>
+
+  <!-- Arrow to broker -->
+  <line x1="672" y1="458" x2="746" y2="458" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#hero-arrow)"/>
+
+  <!-- Step 3: broker -->
+  <text x="750" y="352" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" letter-spacing="1" fill="#22d3ee">3 · DELIVER</text>
+  <rect x="750" y="388" width="150" height="140" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="772" y="428" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#f8fafc">Broker</text>
+  <text x="766" y="456" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">Kafka, RabbitMQ</text>
+  <text x="766" y="476" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">SNS, Service Bus</text>
+
+  <!-- Arrows to consumers -->
+  <path d="M900 440 C930 440 940 402 980 402" fill="none" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#hero-arrow)"/>
+  <path d="M900 476 C930 476 940 516 980 516" fill="none" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#hero-arrow)"/>
+
+  <rect x="984" y="372" width="190" height="62" rx="14" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="1004" y="400" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Inventory</text>
+  <text x="1004" y="421" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">reserves stock</text>
+
+  <rect x="984" y="486" width="190" height="62" rx="14" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="1004" y="514" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Shipping</text>
+  <text x="1004" y="535" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">prepares the parcel</text>
+</svg>

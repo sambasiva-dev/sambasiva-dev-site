@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="id-title id-desc">
+  <title id="id-title">Commit author and push identity</title>
+  <desc id="id-desc">Two separate chains. The commit author comes from git config and is written into each commit. The push identity comes from the SSH key or HTTPS token used by the remote, and decides which GitHub account can push. Both should point to the same account.</desc>
+  <defs>
+    <marker id="id-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Two identities, set separately</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The commit author and the push identity come from different settings.</text>
+
+  <!-- Row A: commit author -->
+  <text x="48" y="152" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">COMMIT AUTHOR</text>
+  <rect x="48" y="166" width="264" height="84" rx="14" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="68" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Git config</text>
+  <text x="68" y="226" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">user.name · user.email</text>
+  <line x1="316" y1="208" x2="344" y2="208" stroke="#64748b" stroke-width="2" marker-end="url(#id-arrow)"/>
+  <rect x="348" y="166" width="264" height="84" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="368" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Each commit</text>
+  <text x="368" y="226" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">author name and email</text>
+  <line x1="616" y1="208" x2="644" y2="208" stroke="#64748b" stroke-width="2" marker-end="url(#id-arrow)"/>
+  <rect x="648" y="166" width="264" height="84" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="668" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Account link</text>
+  <text x="668" y="226" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">should match push account</text>
+
+  <!-- Row B: push identity -->
+  <text x="48" y="292" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">PUSH IDENTITY</text>
+  <rect x="48" y="306" width="264" height="84" rx="14" fill="#111c2e" stroke="#22d3ee" stroke-width="2"/>
+  <text x="68" y="340" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Key or token</text>
+  <text x="68" y="366" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#67e8f9">SSH key or HTTPS token</text>
+  <line x1="316" y1="348" x2="344" y2="348" stroke="#64748b" stroke-width="2" marker-end="url(#id-arrow)"/>
+  <rect x="348" y="306" width="264" height="84" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="368" y="340" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Remote</text>
+  <text x="368" y="366" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">alias picks the key</text>
+  <line x1="616" y1="348" x2="644" y2="348" stroke="#64748b" stroke-width="2" marker-end="url(#id-arrow)"/>
+  <rect x="648" y="306" width="264" height="84" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="668" y="340" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">GitHub account</text>
+  <text x="668" y="366" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">allowed to push</text>
+
+  <text x="48" y="438" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">A mismatch still pushes, but the commits do not link to the account you expected.</text>
+</svg>

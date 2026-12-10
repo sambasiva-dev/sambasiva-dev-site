@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="vc-cover-title vc-cover-desc">
+  <title id="vc-cover-title">Vibe Coding, Specs, and the SDLC</title>
+  <desc id="vc-cover-desc">Three ways to build with AI on a spectrum from less spec to more spec: vibe coding, plan then test, and spec-driven development.</desc>
+  <defs>
+    <radialGradient id="vc-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="vc-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#vc-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#vc-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">AI ENGINEERING · SDLC</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">Vibe Coding, Specs,</text>
+  <text x="80" y="262" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">and the SDLC</text>
+  <text x="80" y="318" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" fill="#94a3b8">AI makes writing code cheap, so the work moves to defining and verifying it.</text>
+
+  <!-- Spectrum cards -->
+  <rect x="84" y="372" width="304" height="120" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="108" y="406" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#22d3ee">01</text>
+  <text x="108" y="442" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#f8fafc">Vibe coding</text>
+  <text x="108" y="472" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">run it, check it feels right</text>
+
+  <rect x="448" y="372" width="304" height="120" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="472" y="406" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#22d3ee">02</text>
+  <text x="472" y="442" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#f8fafc">Plan, then test</text>
+  <text x="472" y="472" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">plan approved, tests first</text>
+
+  <rect x="812" y="372" width="304" height="120" rx="18" fill="#111c2e" stroke="#22d3ee" stroke-width="2"/>
+  <text x="836" y="406" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#22d3ee">03</text>
+  <text x="836" y="442" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#f8fafc">Spec-driven</text>
+  <text x="836" y="472" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">requirements before code</text>
+
+  <text x="84" y="548" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" letter-spacing="2" fill="#64748b">LESS SPEC · PROTOTYPES</text>
+  <text x="1116" y="548" text-anchor="end" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" letter-spacing="2" fill="#64748b">MORE SPEC · CODE THAT LASTS</text>
+</svg>

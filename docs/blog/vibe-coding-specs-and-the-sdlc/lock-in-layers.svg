@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="li-title li-desc">
+  <title id="li-title">Five layers of lock-in</title>
+  <desc id="li-desc">Five layers from harness to model, billing and account, proprietary features and your specs. The harness is the easiest to swap. Your specs are the portable asset, kept in the repository as plain text.</desc>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Five layers of lock-in</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The harness is easy to swap. Your specs are the layer you control.</text>
+
+  <text x="48" y="134" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1" fill="#64748b">LAYER</text>
+  <text x="640" y="134" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1" fill="#64748b">WHAT TO KNOW ABOUT MOVING</text>
+
+  <!-- Layer 1 -->
+  <rect x="48" y="146" width="560" height="52" rx="12" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="178" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#22d3ee">01</text>
+  <text x="110" y="178" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Harness</text>
+  <text x="640" y="172" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#6ee7b7">Easiest layer to swap</text>
+
+  <!-- Layer 2 -->
+  <rect x="48" y="206" width="560" height="52" rx="12" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="238" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#22d3ee">02</text>
+  <text x="110" y="238" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Model</text>
+  <text x="640" y="232" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Config change, but behaviour</text>
+  <text x="640" y="252" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">differs between models</text>
+
+  <!-- Layer 3 -->
+  <rect x="48" y="266" width="560" height="52" rx="12" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="298" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#22d3ee">03</text>
+  <text x="110" y="298" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Billing and account</text>
+  <text x="640" y="292" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Subscriptions tie you in;</text>
+  <text x="640" y="312" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">API keys are more portable</text>
+
+  <!-- Layer 4 -->
+  <rect x="48" y="326" width="560" height="52" rx="12" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="358" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#22d3ee">04</text>
+  <text x="110" y="358" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Proprietary features</text>
+  <text x="640" y="352" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Avoid for critical flows if</text>
+  <text x="640" y="372" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">portability matters</text>
+
+  <!-- Layer 5 -->
+  <rect x="48" y="386" width="560" height="52" rx="12" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="68" y="418" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">05</text>
+  <text x="110" y="418" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Your specs</text>
+  <text x="640" y="412" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#6ee7b7">The portable asset. Plain text</text>
+  <text x="640" y="432" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#6ee7b7">in the repository</text>
+
+  <text x="48" y="462" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#cbd5e1">You cannot eliminate lock-in. You can make it cheap to move.</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="cover-title cover-desc">
+  <title id="cover-title">Multiple Git accounts on one machine</title>
+  <desc id="cover-desc">Two folders each map to their own commit identity and SSH host alias, so commits and pushes go out under the right GitHub account.</desc>
+  <defs>
+    <radialGradient id="git-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="git-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+    <marker id="git-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#git-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#git-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">DEVOPS · GIT</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="56" font-weight="750" letter-spacing="-1" fill="#f8fafc">Multiple Git accounts</text>
+  <text x="80" y="258" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="56" font-weight="750" letter-spacing="-1" fill="#f8fafc">on one machine</text>
+  <text x="80" y="320" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" fill="#94a3b8">Separate SSH keys, per-folder identity, and pushing as the right user.</text>
+
+  <!-- Lane 1: work -->
+  <rect x="80" y="396" width="220" height="76" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="190" y="430" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">~/work/</text>
+  <text x="190" y="455" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">work repositories</text>
+  <line x1="306" y1="434" x2="354" y2="434" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#git-arrow)"/>
+
+  <rect x="360" y="396" width="220" height="76" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="470" y="430" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">work identity</text>
+  <text x="470" y="455" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">includeIf · ~/work/</text>
+  <line x1="586" y1="434" x2="634" y2="434" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#git-arrow)"/>
+
+  <rect x="640" y="396" width="220" height="76" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="750" y="430" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">github-work</text>
+  <text x="750" y="455" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">SSH host alias</text>
+  <line x1="866" y1="434" x2="914" y2="434" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#git-arrow)"/>
+
+  <rect x="920" y="396" width="220" height="76" rx="16" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="1030" y="430" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#a5f3fc">work-user</text>
+  <text x="1030" y="455" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#67e8f9">GitHub account</text>
+
+  <!-- Lane 2: personal -->
+  <rect x="80" y="500" width="220" height="76" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="190" y="534" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">~/personal/</text>
+  <text x="190" y="559" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">personal repositories</text>
+  <line x1="306" y1="538" x2="354" y2="538" stroke="#34d399" stroke-width="2.5" marker-end="url(#git-arrow)"/>
+
+  <rect x="360" y="500" width="220" height="76" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="470" y="534" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">personal identity</text>
+  <text x="470" y="559" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">includeIf · ~/personal/</text>
+  <line x1="586" y1="538" x2="634" y2="538" stroke="#34d399" stroke-width="2.5" marker-end="url(#git-arrow)"/>
+
+  <rect x="640" y="500" width="220" height="76" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="750" y="534" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">github-personal</text>
+  <text x="750" y="559" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">SSH host alias</text>
+  <line x1="866" y1="538" x2="914" y2="538" stroke="#34d399" stroke-width="2.5" marker-end="url(#git-arrow)"/>
+
+  <rect x="920" y="500" width="220" height="76" rx="16" fill="#0c2f2a" stroke="#34d399" stroke-width="2"/>
+  <text x="1030" y="534" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#a7f3d0">personal-user</text>
+  <text x="1030" y="559" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">GitHub account</text>
+</svg>

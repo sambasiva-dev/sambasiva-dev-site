@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="es-title es-desc">
+  <title id="es-title">Capture signals at every stage</title>
+  <desc id="es-desc">Four workflow stages, retrieve, use tools, generate and validate, each record signals: retrieval outcomes and latency, tool calls, token usage and latency, and quality metrics. A representative evaluation set comes before changing prompts or models.</desc>
+  <defs>
+    <marker id="es-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Capture signals at every stage</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Record what each step did, then judge quality against a representative set.</text>
+
+  <!-- Stage 1 -->
+  <rect x="48" y="150" width="192" height="70" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="144" y="192" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Retrieve</text>
+  <rect x="56" y="244" width="176" height="32" rx="8" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="144" y="265" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">retrieval outcomes</text>
+  <rect x="56" y="286" width="176" height="32" rx="8" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="144" y="307" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">latency</text>
+
+  <line x1="240" y1="185" x2="270" y2="185" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#es-arrow)"/>
+
+  <!-- Stage 2 -->
+  <rect x="272" y="150" width="192" height="70" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="368" y="192" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Use tools</text>
+  <rect x="280" y="244" width="176" height="32" rx="8" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="368" y="265" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">tool calls</text>
+
+  <line x1="464" y1="185" x2="494" y2="185" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#es-arrow)"/>
+
+  <!-- Stage 3 -->
+  <rect x="496" y="150" width="192" height="70" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="592" y="192" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Generate</text>
+  <rect x="504" y="244" width="176" height="32" rx="8" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="592" y="265" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">token usage</text>
+  <rect x="504" y="286" width="176" height="32" rx="8" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="592" y="307" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">latency</text>
+
+  <line x1="688" y1="185" x2="718" y2="185" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#es-arrow)"/>
+
+  <!-- Stage 4 -->
+  <rect x="720" y="150" width="192" height="70" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="816" y="192" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Validate</text>
+  <rect x="728" y="244" width="176" height="32" rx="8" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="816" y="265" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">quality metrics</text>
+
+  <!-- Evaluation gate -->
+  <rect x="48" y="352" width="864" height="64" rx="16" fill="rgba(34,211,238,.06)" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="480" y="390" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Build a representative evaluation set before changing prompts or models</text>
+</svg>

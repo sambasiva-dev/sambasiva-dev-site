@@ -3,7 +3,7 @@ title: "GraphQL Explained Simply: Why It Exists and How to Use It"
 description: "A beginner-friendly guide to GraphQL: the problems it was created to solve, the core ideas in plain language, and a working server and client you can run in Java Spring Boot, JavaScript, or .NET."
 pubDate: 2025-11-22
 tags: ["GraphQL", "API Design", "Java", "Spring Boot", "JavaScript", ".NET", "Beginners"]
-category: ["Architecture","API","GraphQL","Java","Spring","JavaScript",".NET"]
+category: ["Architecture","API","GraphQL"]
 draft: false
 featured: false
 readingTime: "18 min read"
@@ -11,6 +11,11 @@ readingTime: "18 min read"
 
 import CodeTabs from '../../components/CodeTabs.astro';
 import { setupExamples, serverExamples, runExamples, clientExamples } from '../../data/graphql-examples';
+
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/graphql-explained-simply/cover.svg" alt="Cover card with three steps: a client sends one query, the server checks it against the schema, and the response comes back in the same shape." width="1200" height="630" />
+  <figcaption>One query in, the same shape out.</figcaption>
+</figure>
 
 ## Overview
 
@@ -159,6 +164,11 @@ The server replies with JSON shaped like the question:
 
 The key idea: **you describe the shape of the data you want, and you get back that same shape.**
 
+<figure class="post-figure">
+  <img src="/blog/graphql-explained-simply/query-shape.svg" alt="Two matching tree diagrams. The query tree has book, with title and author as children, and author has name. The response tree has the same book, title, author and name nodes in the same nesting, filled with values." width="960" height="480" loading="lazy" />
+  <figcaption>The response mirrors the nesting of the query.</figcaption>
+</figure>
+
 ## Step 1: Write the schema
 
 The schema is written in GraphQL's own language. It is the same whichever language runs the server, so it's the first thing to write.
@@ -279,6 +289,11 @@ The server runs the change and returns the new book in the shape you asked for. 
 ## Things to know before you adopt it
 
 GraphQL is not automatically better than REST. It trades some simplicity for flexibility.
+
+<figure class="post-figure">
+  <img src="/blog/graphql-explained-simply/n-plus-one.svg" alt="Two rows compare lookups. Without batching, loading 100 books and then one author lookup per book totals 101 lookups. With batching, the author lookups are combined into one, for 2 lookups in total." width="960" height="480" loading="lazy" />
+  <figcaption>Batching keeps the lookup count from growing with the list.</figcaption>
+</figure>
 
 - **The N+1 problem.** Suppose a query asks for 100 books, and the server loads each book's author separately. That's 101 lookups. The fix is **batching**, which combines the lookups into one. Use DataLoader in JavaScript, HotChocolate's DataLoader in .NET, or `@BatchMapping` in Spring for GraphQL.
 - **Expensive queries.** A client can ask for deeply nested data, such as an author, then their books, then the authors of those books. Production servers need query depth limits, cost limits, and pagination.

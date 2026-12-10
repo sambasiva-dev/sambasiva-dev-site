@@ -3,11 +3,16 @@ title: "Single Sign-On with Spring and SAML 2.0"
 description: "How SAML 2.0 single sign-on works, the terms you need, and how to wire a Spring Boot service provider to the OneLogin identity provider with the Spring SAML DSL."
 pubDate: 2018-09-12
 tags: ["Spring Boot", "Spring Security", "SAML", "SSO", "OneLogin"]
-category: "Spring"
+category: ["Security", "SSO"]
 draft: false
 featured: false
 readingTime: "12 min read"
 ---
+
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/spring-saml-single-sign-on/cover.svg" alt="Illustration of a browser, a Spring SP and the OneLogin IDP, with a SAML request and response between them." width="1200" height="630" />
+  <figcaption>Single sign-on with Spring and SAML 2.0: the browser, the service provider and the identity provider.</figcaption>
+</figure>
 
 > **Note:** The demo code uses [Project Lombok](https://projectlombok.org/). Install the Lombok plugin in your IDE to avoid compile errors.
 >
@@ -32,6 +37,11 @@ Two protocols are commonly used for SSO: [OpenID Connect](https://en.wikipedia.o
 - **Success callback URL**: The service provider's URL where the identity provider posts the SAML response.
 - **IDP-initiated SSO**: The user logs in to the identity provider's website, then accesses a service provider's resources. The identity provider starts the request to the service provider and posts the SAML response to grant access.
 - **SP-initiated SSO**: The user requests a protected page on the service provider. The service provider sends the request to the identity provider to validate the user. If the user isn't logged in, the identity provider asks for credentials. After a successful login, the identity provider posts the SAML response to the service provider.
+
+<figure class="post-figure">
+  <img src="/blog/spring-saml-single-sign-on/sp-vs-idp-initiated.svg" alt="Two lanes of boxes. SP-initiated: the user opens a page, the SP asks the IDP, the IDP asks for login if needed, and the IDP posts the response. IDP-initiated: the user logs in to the IDP, the IDP starts the flow, and the IDP posts the response." width="960" height="480" loading="lazy" />
+  <figcaption>SP-initiated and IDP-initiated SSO differ in where the flow starts. Both end with the IDP posting the SAML response to <code>/saml/SSO</code>.</figcaption>
+</figure>
 
 ## Spring SAML
 
@@ -211,6 +221,11 @@ Spring SAML supports several identity providers, including ADFS, Okta, Shibbolet
          alias: onelogin
          password: secret
    ```
+
+<figure class="post-figure">
+  <img src="/blog/spring-saml-single-sign-on/load-balancer-destination.svg" alt="The identity provider posts to the load balancer domain, which routes to a Spring SP node. The node validates against the configured load balancer domain with SAMLContextProviderLB, not its own node domain." width="960" height="480" loading="lazy" />
+  <figcaption>Behind a load balancer, validate the SAML destination against the load balancer domain, not each node's own domain (step 4).</figcaption>
+</figure>
 
 ## Process flow
 

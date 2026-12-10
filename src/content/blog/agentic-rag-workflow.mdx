@@ -8,6 +8,11 @@ draft: false
 readingTime: "10 min read"
 ---
 
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/agentic-rag-workflow/cover.svg" alt="Cover illustration showing a question moving through an orchestrator, a retriever, context assembly, a language model, and validation to a grounded response." width="1200" height="630" />
+  <figcaption>A retrieval-first workflow with explicit steps between the question and the answer.</figcaption>
+</figure>
+
 Retrieval-augmented generation (RAG) combines a language model with relevant external information. An agentic workflow can add controlled decisions about which retrieval or application tools to use.
 
 ## Architecture overview
@@ -47,9 +52,19 @@ Measure whether relevant documents are retrieved, not just whether the generated
 
 Apply access control during retrieval. Do not rely on the model to decide whether a user may see a document.
 
+<figure class="post-figure">
+  <img src="/blog/agentic-rag-workflow/permissions-retrieval.svg" alt="Two flows compared. Avoided: all matching documents, including restricted files, enter the prompt and the model decides what to reveal. Recommended: a permission filter runs during retrieval so only allowed documents reach the prompt context." width="960" height="480" loading="lazy" />
+  <figcaption>Restricted text that never reaches the prompt cannot leak through the answer.</figcaption>
+</figure>
+
 ### Observability and evaluation
 
 Capture retrieval outcomes, latency, token usage, tool calls, and quality metrics. Build representative evaluation sets before changing prompts or models.
+
+<figure class="post-figure">
+  <img src="/blog/agentic-rag-workflow/evaluation-signals.svg" alt="Four workflow stages, retrieve, use tools, generate, and validate, each with the signals to record: retrieval outcomes and latency, tool calls, token usage and latency, and quality metrics. A representative evaluation set comes before changing prompts or models." width="960" height="480" loading="lazy" />
+  <figcaption>Recording signals per stage makes a bad answer traceable to the step that produced it.</figcaption>
+</figure>
 
 ## Key takeaway
 

@@ -9,6 +9,11 @@ featured: false
 readingTime: "12 min read"
 ---
 
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/vibe-coding-specs-and-the-sdlc/cover.svg" alt="Cover: three ways to build with AI on a spectrum from vibe coding, through plan then test, to spec-driven development." width="1200" height="630" />
+  <figcaption>Three ways to build with AI, from least to most up-front spec.</figcaption>
+</figure>
+
 An agent produced a 600-line diff in ten minutes. It compiled. The existing tests passed. It also missed the actual requirement, and nobody noticed until a reviewer tried to explain the change to someone else.
 
 Did we save time, or did we just move the work into review?
@@ -26,6 +31,11 @@ Most AI-assisted work falls into one of three styles. They are not competing ide
 **Plan-then-execute with tests** sits between the two. The agent proposes a plan, you approve it, and tests are written before the implementation. It suits medium-sized changes, refactors, and bug fixes where you can state the expected behaviour in a test.
 
 A useful rule of thumb: **match the weight of the spec to the cost of being wrong and the expected lifetime of the code.** A script you will delete next week can be vibe coded. A payment flow maintained by five people for three years needs a spec.
+
+<figure class="post-figure">
+  <img src="/blog/vibe-coding-specs-and-the-sdlc/vibe-coding-spectrum.svg" alt="Spectrum of three styles. Vibe coding needs little up-front writing and is judged by whether it runs. Plan then execute with tests suits medium changes. Spec-driven development puts intent first and suits code that must last." width="960" height="480" loading="lazy" />
+  <figcaption>The more the code must last, the more the spec should carry.</figcaption>
+</figure>
 
 ## Do we still need the SDLC?
 
@@ -122,6 +132,11 @@ Checking that draft against the spec turns up three problems:
 2. **R2 is violated.** The delay is a fixed 500 ms, not exponential backoff starting at 200 ms.
 3. **AC4 is missing.** Nothing logs the retry count or the payment ID.
 
+<figure class="post-figure">
+  <img src="/blog/vibe-coding-specs-and-the-sdlc/draft-vs-spec.svg" alt="Table comparing an illustrative agent draft with three spec items. R3, no retry on 4xx, is violated because every error is retried including 404. R2, exponential backoff from 200 ms, is violated by a fixed 500 ms delay. AC4, logging of retry count and payment ID, is missing." width="960" height="480" loading="lazy" />
+  <figcaption>An illustrative draft checked against the retry spec. Not a recorded run.</figcaption>
+</figure>
+
 Without the spec, the reviewer would have to know these rules from memory. With it, the review is a checklist. Adding the acceptance tests first makes the failures visible, and rerunning the agent with those failing tests as context gives it a concrete target.
 
 The lesson is not that agents are bad. It is that the agent's first output is a draft, and the spec is what tells you whether the draft is correct.
@@ -139,6 +154,11 @@ Lock-in has five layers, and only some of them are easy to avoid:
 3. **Billing and account.** Subscriptions tie you to a provider. API keys are more portable but cost more per use.
 4. **Proprietary features.** Memory files, sub-agent formats, hooks, and caching behaviour can be tool-specific. Avoid building critical workflows on them if portability matters to you.
 5. **Your specs.** This is the layer you control completely, and the one that matters most. Keep it in the repository as plain text.
+
+<figure class="post-figure">
+  <img src="/blog/vibe-coding-specs-and-the-sdlc/lock-in-layers.svg" alt="Five stacked layers of lock-in: harness, model, billing and account, proprietary features, and your specs. The harness is the easiest to swap. Your specs are the layer you control and should be kept as plain text in the repository." width="960" height="480" loading="lazy" />
+  <figcaption>Harness is the easiest layer to change. Your specs are the one to keep.</figcaption>
+</figure>
 
 The honest framing is that you cannot eliminate lock-in. You can make it cheap to move. **The spec is the portable asset, not the tool.**
 

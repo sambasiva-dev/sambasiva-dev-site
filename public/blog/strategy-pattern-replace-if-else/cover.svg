@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="cover-title cover-desc">
+  <title id="cover-title">Replacing If-Else Chains with the Strategy Pattern</title>
+  <desc id="cover-desc">An order line is looked up in a registry that maps each product type to its own strategy class, replacing a long if-else chain.</desc>
+  <defs>
+    <radialGradient id="sp-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="sp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+    <marker id="sp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#sp-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#sp-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">DESIGN PATTERNS</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="56" font-weight="750" letter-spacing="-1" fill="#f8fafc">Replacing If-Else Chains</text>
+  <text x="80" y="262" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="56" font-weight="750" letter-spacing="-1" fill="#f8fafc">with the Strategy Pattern</text>
+  <text x="80" y="318" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" fill="#94a3b8">Give each rule its own class and select it through a registry.</text>
+
+  <rect x="80" y="400" width="210" height="80" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="104" y="436" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#e2e8f0">OrderLine</text>
+  <text x="104" y="464" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#94a3b8">ProductType</text>
+
+  <line x1="292" y1="440" x2="366" y2="440" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#sp-arrow)"/>
+
+  <rect x="370" y="400" width="270" height="80" rx="16" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="394" y="436" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#f8fafc">Registry</text>
+  <text x="394" y="464" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">map lookup by type</text>
+
+  <line x1="642" y1="440" x2="736" y2="419" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#sp-arrow)"/>
+  <line x1="642" y1="440" x2="736" y2="471" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#sp-arrow)"/>
+  <line x1="642" y1="440" x2="736" y2="523" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#sp-arrow)"/>
+
+  <rect x="740" y="396" width="380" height="46" rx="12" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="764" y="426" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">ElectronicsPromotion</text>
+  <rect x="740" y="448" width="380" height="46" rx="12" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="764" y="478" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">GroceryPromotion</text>
+  <rect x="740" y="500" width="380" height="46" rx="12" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="764" y="530" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="18" fill="#e2e8f0">ClothingPromotion</text>
+</svg>

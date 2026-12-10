@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="init-title init-desc">
+  <title id="init-title">SP-initiated and IDP-initiated SSO</title>
+  <desc id="init-desc">With SP-initiated SSO, the user requests a page, the service provider asks the identity provider, the user logs in if needed, and the identity provider posts the SAML response. With IDP-initiated SSO, the user logs in to the identity provider, which starts the request and posts the SAML response.</desc>
+  <defs>
+    <marker id="init-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Two ways a SAML login can start</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Either side can begin the flow. Both paths end at the success callback URL.</text>
+
+  <!-- Lane 1: SP-initiated -->
+  <text x="48" y="150" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">SP-INITIATED</text>
+  <rect x="48" y="166" width="192" height="76" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="66" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">1 · User</text>
+  <text x="66" y="224" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">opens the page</text>
+  <line x1="243" y1="204" x2="269" y2="204" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#init-arrow)"/>
+  <rect x="272" y="166" width="192" height="76" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="290" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">2 · SP</text>
+  <text x="290" y="224" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">asks the IDP</text>
+  <line x1="467" y1="204" x2="493" y2="204" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#init-arrow)"/>
+  <rect x="496" y="166" width="192" height="76" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="514" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">3 · IDP</text>
+  <text x="514" y="224" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">if not signed in</text>
+  <line x1="691" y1="204" x2="717" y2="204" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#init-arrow)"/>
+  <rect x="720" y="166" width="192" height="76" rx="14" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="738" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">4 · IDP</text>
+  <text x="738" y="224" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">posts response</text>
+
+  <!-- Lane 2: IDP-initiated -->
+  <text x="48" y="300" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">IDP-INITIATED</text>
+  <rect x="48" y="316" width="192" height="76" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="66" y="350" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">1 · User</text>
+  <text x="66" y="374" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">logs in to IDP</text>
+  <line x1="243" y1="354" x2="269" y2="354" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#init-arrow)"/>
+  <rect x="272" y="316" width="192" height="76" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="290" y="350" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">2 · IDP</text>
+  <text x="290" y="374" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">starts the flow</text>
+  <line x1="467" y1="354" x2="493" y2="354" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#init-arrow)"/>
+  <rect x="496" y="316" width="192" height="76" rx="14" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="514" y="350" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">3 · IDP</text>
+  <text x="514" y="374" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">posts response</text>
+
+  <text x="48" y="440" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The response is posted to /saml/SSO on the service provider in both cases.</text>
+</svg>

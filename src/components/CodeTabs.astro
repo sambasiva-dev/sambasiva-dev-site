@@ -4,12 +4,18 @@ import { Code } from 'astro:components';
 interface Example {
   label: string;
   language: string;
-  code: string;
+  code: string | string[]; // a list renders one block per entry, each in its own box
+  notes?: string[]; // optional paragraphs shown inside this tab, below the code
 }
 // syncKey (optional): tab blocks that share a key switch together, and the
 // choice is remembered across page loads. Blocks without a key work alone.
 const { examples = [], syncKey = '' } = Astro.props as { examples: Example[]; syncKey?: string };
 const id = `code-tabs-${Math.random().toString(36).slice(2, 9)}`;
+// Notes are authored text in this repo. Escape everything, then turn `code` and **bold** into markup.
+const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const formatNote = (text: string) => escapeHtml(text)
+  .replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 ---
 <div class="code-tabs" data-code-tabs data-sync={syncKey || undefined} id={id}>
   <div class="code-tabs-bar" role="tablist" aria-label="Code language">
@@ -20,7 +26,12 @@ const id = `code-tabs-${Math.random().toString(36).slice(2, 9)}`;
     <button class="copy-code" type="button" aria-label="Copy code" title="Copy code">Copy</button>
   </div>
   {examples.map((example, index) => (
-    <div class="code-panel" data-panel={index} hidden={index !== 0}><Code code={example.code} lang={example.language} theme="github-dark" /></div>
+    <div class="code-panel" data-panel={index} hidden={index !== 0}>
+      {(Array.isArray(example.code) ? example.code : [example.code]).map(block => (
+        <div class="code-block"><Code code={block} lang={example.language} theme="github-dark" /></div>
+      ))}
+      {example.notes && example.notes.length > 0 && (<div class="code-notes">{example.notes.map(note => <p set:html={formatNote(note)} />)}</div>)}
+    </div>
   ))}
 </div>
 <script>
@@ -72,7 +83,7 @@ const id = `code-tabs-${Math.random().toString(36).slice(2, 9)}`;
     }
     copy?.addEventListener('click', async () => {
       const active = panels.find(panel => !panel.hidden);
-      const text = active?.innerText ?? '';
+      const text = Array.from(active?.querySelectorAll<HTMLElement>('.code-block pre') ?? []).map(pre => pre.innerText).join('\n\n'); // code only, not the notes
       try {
         await navigator.clipboard.writeText(text);
         copy.textContent = 'Copied';

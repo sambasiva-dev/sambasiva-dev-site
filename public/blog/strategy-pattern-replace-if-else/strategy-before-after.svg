@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="sba-title sba-desc">
+  <title id="sba-title">If-else chain compared with a strategy registry</title>
+  <desc id="sba-desc">Before: every product type is a branch inside one shared method. After: a registry maps each product type to its own strategy class, so a new type adds a class instead of a branch.</desc>
+  <defs>
+    <marker id="sba-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">One method or one class per rule</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The same three discount rules, organised two ways.</text>
+
+  <!-- Before -->
+  <text x="60" y="140" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#fda4af">BEFORE · ONE METHOD</text>
+  <rect x="60" y="156" width="380" height="236" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <rect x="80" y="176" width="340" height="34" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="96" y="199" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">if ELECTRONICS { ... }</text>
+  <rect x="80" y="218" width="340" height="34" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="96" y="241" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">else if GROCERY { ... }</text>
+  <rect x="80" y="260" width="340" height="34" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="96" y="283" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">else if CLOTHING &amp;&amp; sale</text>
+  <rect x="80" y="302" width="340" height="34" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="96" y="325" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">return ZERO</text>
+  <text x="80" y="364" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#fda4af">Every new type edits this method</text>
+
+  <!-- After -->
+  <text x="500" y="140" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#6ee7b7">AFTER · REGISTRY + CLASSES</text>
+  <rect x="500" y="156" width="420" height="236" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <rect x="520" y="226" width="150" height="76" rx="14" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="540" y="256" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Registry</text>
+  <text x="540" y="282" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#a5f3fc">map lookup</text>
+
+  <line x1="670" y1="264" x2="718" y2="196" stroke="#22d3ee" stroke-width="2" marker-end="url(#sba-arrow)"/>
+  <line x1="670" y1="264" x2="718" y2="266" stroke="#22d3ee" stroke-width="2" marker-end="url(#sba-arrow)"/>
+  <line x1="670" y1="264" x2="718" y2="336" stroke="#22d3ee" stroke-width="2" marker-end="url(#sba-arrow)"/>
+
+  <rect x="720" y="170" width="184" height="52" rx="12" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="736" y="202" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#e2e8f0">ElectronicsPromotion</text>
+  <rect x="720" y="240" width="184" height="52" rx="12" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="736" y="272" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#e2e8f0">GroceryPromotion</text>
+  <rect x="720" y="310" width="184" height="52" rx="12" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="736" y="342" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#e2e8f0">ClothingPromotion</text>
+
+  <text x="48" y="440" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#94a3b8">Adding a product type means one new class and one registration, not an edit to the shared method.</text>
+</svg>

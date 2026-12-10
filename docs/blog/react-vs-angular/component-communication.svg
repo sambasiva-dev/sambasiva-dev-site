@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="cc-title cc-desc">
+  <title id="cc-title">Component communication in React and Angular</title>
+  <desc id="cc-desc">The Menu component returns the selected page name to the Body component. Body receives it as an input. React uses props for both. Angular uses @Output with EventEmitter and @Input.</desc>
+  <defs>
+    <marker id="cc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Passing values between components</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Menu returns the page name. Body takes it as input and shows the matching content.</text>
+
+  <!-- Menu -->
+  <rect x="48" y="140" width="300" height="200" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="72" y="182" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="650" fill="#f8fafc">Menu</text>
+  <text x="72" y="222" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#22d3ee">React</text>
+  <text x="72" y="242" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">callback prop</text>
+  <text x="72" y="278" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#22d3ee">Angular</text>
+  <text x="72" y="298" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">@Output() + EventEmitter</text>
+
+  <!-- Body -->
+  <rect x="612" y="140" width="300" height="200" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="636" y="182" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="650" fill="#f8fafc">Body</text>
+  <text x="636" y="222" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#22d3ee">React</text>
+  <text x="636" y="242" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">prop: page</text>
+  <text x="636" y="278" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#22d3ee">Angular</text>
+  <text x="636" y="298" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">@Input() page</text>
+
+  <!-- Flow -->
+  <line x1="352" y1="240" x2="606" y2="240" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#cc-arrow)"/>
+  <text x="480" y="222" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">page name</text>
+
+  <text x="48" y="400" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">React uses props for both directions. Angular uses @Input() for values in and @Output() for values out.</text>
+</svg>

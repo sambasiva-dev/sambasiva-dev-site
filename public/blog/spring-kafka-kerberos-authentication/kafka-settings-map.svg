@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="ksm-title ksm-desc">
+  <title id="ksm-title">What each Spring Kafka Kerberos setting does</title>
+  <desc id="ksm-desc">Five Spring Kafka properties from application.yml, each with its value and what it controls: bootstrap servers, security protocol, SASL mechanism, Kerberos service name, and the JAAS config with principal, keytab and ticket cache.</desc>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">What each Kafka setting does</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The producer properties from application.yml, and what each one controls.</text>
+
+  <!-- Row 1 -->
+  <rect x="48" y="112" width="864" height="52" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="1.5"/>
+  <text x="72" y="136" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#a5f3fc">bootstrap-servers</text>
+  <text x="72" y="155" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">node1.sam.org:6667,node2.sam.org:6667</text>
+  <text x="500" y="144" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#e2e8f0">Brokers the producer connects to</text>
+
+  <!-- Row 2 -->
+  <rect x="48" y="172" width="864" height="52" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="1.5"/>
+  <text x="72" y="196" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#a5f3fc">security.protocol</text>
+  <text x="72" y="215" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">SASL_PLAINTEXT</text>
+  <text x="500" y="204" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#e2e8f0">Use SASL to authenticate</text>
+
+  <!-- Row 3 -->
+  <rect x="48" y="232" width="864" height="52" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="1.5"/>
+  <text x="72" y="256" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#a5f3fc">sasl.mechanism</text>
+  <text x="72" y="275" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">GSSAPI</text>
+  <text x="500" y="264" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#e2e8f0">Kerberos as the SASL mechanism</text>
+
+  <!-- Row 4 -->
+  <rect x="48" y="292" width="864" height="52" rx="14" fill="#111c2e" stroke="#26364c" stroke-width="1.5"/>
+  <text x="72" y="316" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#a5f3fc">sasl.kerberos.service.name</text>
+  <text x="72" y="335" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">kafka</text>
+  <text x="500" y="324" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#e2e8f0">Must match the Kafka server config</text>
+
+  <!-- Row 5 -->
+  <rect x="48" y="352" width="864" height="52" rx="14" fill="#0e3b47" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="72" y="376" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#a5f3fc">sasl.jaas.config</text>
+  <text x="72" y="395" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#94a3b8">Krb5LoginModule + principal + keytab</text>
+  <text x="500" y="384" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#e2e8f0">Identity, keytab and ticket cache</text>
+
+  <text x="48" y="446" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#94a3b8">The service name must match the Kafka server. Replace the principal and keytab with your own values.</text>
+</svg>

@@ -10,6 +10,11 @@ featured: false
 readingTime: "14 min read"
 ---
 
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/openspec-sdlc-workflow/cover.svg" alt="Cover: a change moves through five steps, from proposal and specs to tasks, apply and the archive gate." width="1200" height="630" />
+  <figcaption>The path every change takes, from proposal to archive.</figcaption>
+</figure>
+
 AI coding agents are fast, and that is the problem. An agent will happily start writing code before anyone has agreed on what the change is for. It skips the edge cases nobody mentioned, writes tests that assert nothing useful, and leaves the architecture notes a month out of date. By the time a human notices, the diff is large and the reasoning is gone.
 
 `openspec-sdlc-starter` is my attempt to put a delivery process around that speed. It installs an OpenSpec schema called `sdlc-workflow`, subagent bindings for either Claude Code or opencode, and two bootstrap prompts into a repository. Pick the agent you already use. Both run the same workflow. The result is a fixed path for every change: an interview, a proposal, specs, a design, a test plan, a task list, implementation, end-to-end and performance tests, ledger updates, an adversarial review, and a cost report. Each step writes a file, and each file is a gate.
@@ -258,6 +263,11 @@ The check is read-only. For each business and architecture artifact that the pro
 
 If any check fails, the gate stops the archive and reports what is missing. It does not write the record itself, because the user decides whether to re-run the artifact or accept the gap. A merge that the agent quietly performed at archive time is one nobody reviewed. You can see the configured gates with `openspec lifecycle actions`.
 
+<figure class="post-figure">
+  <img src="/blog/openspec-sdlc-workflow/archive-gate.svg" alt="Diagram of the archive gate. Three read-only checks run in order: the change-local file exists and is not empty, the change log has exactly one row for the change, and every ID is found in the living ledger. If all pass, archive proceeds. If any fails, archive stops and the gap is reported." width="960" height="480" loading="lazy" />
+  <figcaption>The gate reads the records and reports gaps. It never fixes them.</figcaption>
+</figure>
+
 ## Final review: the last gate
 
 `final-code-review` is the step that gives this workflow its teeth. It runs in an isolated context, and its instruction opens with the rule that it is "the last gate before archive."
@@ -287,6 +297,11 @@ The fixes count as their own cost phase, `review-fixes`, so the spend after revi
 The final artifact is the cost report, and the design choice here is the one I find most convincing. No role writes it. `tools/phase-cost.py` reads the Claude Code session logs for the project, attributes each model response to a phase, prices it from `tools/pricing.json` and writes `cost-report.md` with one row per phase and a total.
 
 Attribution works in two ways. Subagent logs are attributed exactly, to the artifact they wrote. The main session's turns are attributed by markers in the log, such as an `openspec instructions` call for a given artifact, the first code edit after `tasks.md` is written, or the archive command. A model missing from the pricing table is reported as unpriced, with its tokens shown but no cost guessed. The script is standard-library Python 3.9 or later.
+
+<figure class="post-figure">
+  <img src="/blog/openspec-sdlc-workflow/cost-attribution.svg" alt="Diagram of cost reporting. Subagent logs are attributed exactly to the artifact each subagent wrote. Main session turns are attributed by markers in the log. The phase-cost.py script prices tokens using pricing.json, leaves unknown models unpriced, and writes cost-report.md." width="960" height="480" loading="lazy" />
+  <figcaption>The script attributes spend from the logs. No model writes the figures.</figcaption>
+</figure>
 
 The orchestration rules say to run it with `--stdout` at every approval gate, so spend is visible while it can still change a decision. The report is written after the final review and again immediately before archive. The instructions say that if the script fails, the agent must stop and show you the output, never estimate a figure by hand. The report prints the `as_of` date of the pricing table, so a stale price list is visible.
 

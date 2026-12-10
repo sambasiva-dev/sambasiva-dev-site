@@ -3,13 +3,18 @@ title: "Replacing If-Else Chains with the Strategy Pattern"
 description: "Long if-else chains that branch on a type make every new case a change to shared code. The Strategy pattern gives each case its own class and selects it through a registry, so new cases can be added without touching the existing ones."
 pubDate: 2022-02-10
 tags: ["Design Patterns", "Strategy Pattern", "Java", "Spring Boot", "C#", "JavaScript", "Python", "Go"]
-category: ["Design Patterns", "Java", "Spring", "JavaScript",".NET"]
+category: ["Design Patterns"]
 draft: false
 featured: false
 readingTime: "8 min read"
 ---
 
 import CodeTabs from '../../components/CodeTabs.astro';
+
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/strategy-pattern-replace-if-else/cover.svg" alt="An order line is looked up in a registry that maps each product type to its own strategy class." width="1200" height="630" />
+  <figcaption>A registry picks one strategy class per product type.</figcaption>
+</figure>
 
 Most codebases have a method that starts small and grows with every new business rule. A promotion engine is a typical example. First it handles electronics, then groceries, then clothing, and each product type adds another branch. Eventually the method is a long `if...else` chain that everyone is afraid to touch.
 
@@ -49,6 +54,11 @@ This code has three problems:
 1. **It breaks the Open/Closed Principle.** Adding a new product type means editing this method, which risks breaking the rules for existing types.
 2. **The rules are hard to test in isolation.** Every test has to run through the whole chain.
 3. **The logic is tangled.** Date checks, flags, and pricing rules are mixed together with no clear boundary.
+
+<figure class="post-figure">
+  <img src="/blog/strategy-pattern-replace-if-else/strategy-before-after.svg" alt="Before: every product type is a branch inside one shared method. After: a registry maps each product type to its own strategy class." width="960" height="480" loading="lazy" />
+  <figcaption>Adding a product type adds a class, not a branch in shared code.</figcaption>
+</figure>
 
 ## The Strategy pattern
 

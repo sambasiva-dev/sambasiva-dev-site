@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="ag-title ag-desc">
+  <title id="ag-title">The archive gate: three read-only checks</title>
+  <desc id="ag-desc">Before archive, ledger-merge-check checks that the change file exists and is not empty, that the change log has one row, and that every ID is found in the living ledger. All checks passing lets the archive proceed. Any failure stops the archive and reports the gap.</desc>
+  <defs>
+    <marker id="ag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">The archive gate</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">ledger-merge-check runs before every archive and only reads.</text>
+
+  <text x="48" y="128" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">THREE CHECKS</text>
+
+  <!-- Check 1 -->
+  <rect x="48" y="140" width="256" height="168" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="166" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#22d3ee">CHECK 1</text>
+  <text x="68" y="192" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">File exists</text>
+  <text x="68" y="220" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">The change-local file</text>
+  <text x="68" y="242" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">exists and is not empty.</text>
+
+  <!-- Check 2 -->
+  <rect x="352" y="140" width="256" height="168" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="372" y="166" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#22d3ee">CHECK 2</text>
+  <text x="372" y="192" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">One change-log row</text>
+  <text x="372" y="220" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">The change log has exactly</text>
+  <text x="372" y="242" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">one row for this change.</text>
+
+  <!-- Check 3 -->
+  <rect x="656" y="140" width="256" height="168" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="676" y="166" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#22d3ee">CHECK 3</text>
+  <text x="676" y="192" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">IDs reach the ledger</text>
+  <text x="676" y="220" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">Every rule, journey, feature</text>
+  <text x="676" y="242" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">and question ID is found in</text>
+  <text x="676" y="264" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#e2e8f0">the living ledger, by grep.</text>
+
+  <line x1="308" y1="224" x2="346" y2="224" stroke="#22d3ee" stroke-width="2" marker-end="url(#ag-arrow)"/>
+  <line x1="612" y1="224" x2="650" y2="224" stroke="#22d3ee" stroke-width="2" marker-end="url(#ag-arrow)"/>
+
+  <text x="48" y="344" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">OUTCOME</text>
+
+  <!-- Pass -->
+  <rect x="48" y="358" width="420" height="66" rx="14" fill="#111c2e" stroke="#34d399" stroke-width="2"/>
+  <text x="68" y="388" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#6ee7b7">All checks pass</text>
+  <text x="68" y="410" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">archive proceeds</text>
+
+  <!-- Fail -->
+  <rect x="492" y="358" width="420" height="66" rx="14" fill="#111c2e" stroke="#fb7185" stroke-width="2"/>
+  <text x="512" y="388" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#fda4af">Any check fails</text>
+  <text x="512" y="410" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">archive stops, gap is reported</text>
+
+  <text x="48" y="462" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#94a3b8">The gate never writes the record itself. You decide whether to re-run the artifact or accept the gap.</text>
+</svg>

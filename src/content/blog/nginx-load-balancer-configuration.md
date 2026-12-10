@@ -9,6 +9,11 @@ featured: false
 readingTime: "10 min read"
 ---
 
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/nginx-load-balancer-configuration/cover.svg" alt="Client sends requests to Nginx on port 80, which balances them across two application instances on ports 8080 and 8081." width="1200" height="630" />
+  <figcaption>Nginx sits in front of two instances and balances the load between them.</figcaption>
+</figure>
+
 ## Overview
 
 Before you read this article, I recommend reading the [load balancer basics](/blog/load-balancer-basics/) article first. It covers the core concepts.
@@ -100,6 +105,11 @@ The load balancer is now ready. Next, test it.
 
 Nginx's load balancer sits in front of the two servers, so requests go through it rather than to a single instance. By default, Nginx uses the **round robin** algorithm. Open `http://localhost/lbtest` in a browser. The first request goes to server 1. Refresh the page, and the next request goes to server 2.
 
+<figure class="post-figure">
+  <img src="/blog/nginx-load-balancer-configuration/request-flow.svg" alt="Diagram: the browser sends requests to Nginx on port 80. Under round robin, the first request goes to instance 1 on port 8080 and the next goes to instance 2 on port 8081." width="960" height="480" loading="lazy" />
+  <figcaption>With round robin, consecutive requests alternate between the two instances.</figcaption>
+</figure>
+
 ## Algorithms
 
 Nginx supports these algorithms:
@@ -114,6 +124,11 @@ Round robin is the default, and it distributes requests evenly. You can choose t
 ### Weighted round robin
 
 With weighted round robin, each server gets requests in proportion to its weight. For example, to split traffic 2:1 between server 1 and server 2, out of every three requests the load balancer sends two to server 1 and one to server 2.
+
+<figure class="post-figure">
+  <img src="/blog/nginx-load-balancer-configuration/weighted-round-robin.svg" alt="Diagram: three incoming requests reach Nginx. Two go to server 1, which has weight 2, and one goes to server 2, which has the default weight 1." width="960" height="480" loading="lazy" />
+  <figcaption>The weight setting controls the split. Here it is 2 to 1.</figcaption>
+</figure>
 
 Update the `loadbalancer.conf` file:
 
@@ -166,6 +181,11 @@ upstream mycluster {
 ```
 
 Here, the third server is a backup. It receives requests only when the first two can't serve them. If server 1 goes down, requests go to server 2, and if server 2 goes down, they go to server 1. If both are down, the requests go to server 3.
+
+<figure class="post-figure">
+  <img src="/blog/nginx-load-balancer-configuration/backup-failover.svg" alt="Diagram with two states. With both primary servers healthy, the backup on server 3 receives no requests. With both primaries down, the backup receives requests." width="960" height="480" loading="lazy" />
+  <figcaption>The backup server is used only when both primary servers are unavailable.</figcaption>
+</figure>
 
 ## Failover
 

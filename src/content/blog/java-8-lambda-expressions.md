@@ -4,10 +4,15 @@ description: "What lambda expressions are, how functional interfaces make them w
 pubDate: 2015-06-16
 tags: ["Java", "Java 8", "Lambda", "Functional Programming"]
 category: "Java"
-draft: false
+draft: true
 featured: false
 readingTime: "8 min read"
 ---
+
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/java-8-lambda-expressions/cover.svg" alt="An anonymous Runnable class on the left is replaced by a short lambda expression on the right." width="1200" height="630" />
+  <figcaption>Lambdas remove the wrapper code around one method.</figcaption>
+</figure>
 
 ## Introduction
 
@@ -211,6 +216,11 @@ Follow these rules when you write lambda expressions:
 
 2. **The meaning of `this` differs.** Inside an anonymous class, `this` refers to the anonymous class instance. A lambda does not introduce a new scope for `this`, so inside a lambda `this` refers to the enclosing class instance.
 
+<figure class="post-figure">
+  <img src="/blog/java-8-lambda-expressions/lambda-artifacts.svg" alt="The anonymous class compiles to two class files, AnonymousTest.class and AnonymousTest$1.class. The lambda compiles to one class file that contains a private synthetic method." width="960" height="480" loading="lazy" />
+  <figcaption>The lambda adds a method to the enclosing class instead of a new class file.</figcaption>
+</figure>
+
 ## Iterating collections
 
 Here is an example of the old way of iterating a collection. Assume there is a simple `Item` class with an id, a title and a price:
@@ -302,6 +312,11 @@ public class CollectionConsumer {
    }
 }
 ```
+
+<figure class="post-figure">
+  <img src="/blog/java-8-lambda-expressions/lambda-iteration.svg" alt="Top lane: a for-each loop where the calling code drives each step. Bottom lane: itemList.forEach passes a Consumer and the JVM drives the loop, running it for each element." width="960" height="480" loading="lazy" />
+  <figcaption>With forEach, the loop moves into the library.</figcaption>
+</figure>
 
 Java 8 also introduced the [Stream API](https://docs.oracle.com/javase/8/docs/api/java/util/stream/package-summary.html), a more functional way to traverse and transform collections. I will cover it in a separate article.
 

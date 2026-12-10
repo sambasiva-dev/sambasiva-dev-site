@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="ssh-title ssh-desc">
+  <title id="ssh-title">How an SSH host alias picks the key</title>
+  <desc id="ssh-desc">The remote uses the alias github-work. The matching Host block in the SSH config points to the work key file, and IdentitiesOnly makes SSH offer only that key. GitHub then accepts the key for the work-user account.</desc>
+  <defs>
+    <marker id="ssh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">How a host alias picks the key</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The alias in the remote selects one Host block, and that block selects one key.</text>
+
+  <!-- Card 1: remote -->
+  <rect x="50" y="160" width="176" height="130" rx="16" fill="#111c2e" stroke="#22d3ee" stroke-width="2"/>
+  <text x="68" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Remote URL</text>
+  <text x="68" y="234" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">git@github-work</text>
+  <text x="68" y="260" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">chosen at clone time</text>
+
+  <line x1="230" y1="225" x2="274" y2="225" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#ssh-arrow)"/>
+
+  <!-- Card 2: SSH config -->
+  <rect x="278" y="160" width="176" height="130" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="296" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">SSH config</text>
+  <text x="296" y="234" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">Host github-work</text>
+  <text x="296" y="260" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">matches the alias</text>
+
+  <line x1="458" y1="225" x2="502" y2="225" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#ssh-arrow)"/>
+
+  <!-- Card 3: key -->
+  <rect x="506" y="160" width="176" height="130" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="524" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">IdentityFile</text>
+  <text x="524" y="234" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">id_ed25519_work</text>
+  <text x="524" y="260" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">the only key offered</text>
+
+  <line x1="686" y1="225" x2="730" y2="225" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#ssh-arrow)"/>
+
+  <!-- Card 4: account -->
+  <rect x="734" y="160" width="176" height="130" rx="16" fill="#0c2f2a" stroke="#34d399" stroke-width="2"/>
+  <text x="752" y="200" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">GitHub account</text>
+  <text x="752" y="234" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a7f3d0">work-user</text>
+  <text x="752" y="260" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#6ee7b7">accepts this key</text>
+
+  <rect x="50" y="332" width="860" height="56" rx="14" fill="#162338" stroke="#26364c" stroke-width="2"/>
+  <text x="72" y="366" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#e2e8f0">IdentitiesOnly yes stops SSH from offering every key in your agent.</text>
+
+  <text x="50" y="430" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#94a3b8">ssh -T git@github-work  →  Hi work-user!</text>
+</svg>

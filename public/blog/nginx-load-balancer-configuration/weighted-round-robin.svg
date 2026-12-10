@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="wrr-title wrr-desc">
+  <title id="wrr-title">Weighted round robin with a 2 to 1 split</title>
+  <desc id="wrr-desc">Out of every three requests, Nginx sends two to server 1, which has weight 2, and one to server 2, which has the default weight of 1.</desc>
+  <defs>
+    <marker id="wrr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+    <marker id="wrr-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Weighted round robin: 2 to 1</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Server 1 has weight=2. Server 2 has the default weight of 1.</text>
+
+  <!-- Incoming requests -->
+  <rect x="60" y="168" width="120" height="40" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="120" y="193" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">request</text>
+  <rect x="60" y="228" width="120" height="40" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="120" y="253" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">request</text>
+  <rect x="60" y="288" width="120" height="40" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="120" y="313" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#e2e8f0">request</text>
+
+  <line x1="180" y1="188" x2="336" y2="228" stroke="#64748b" stroke-width="2" marker-end="url(#wrr-arrow)"/>
+  <line x1="180" y1="248" x2="336" y2="255" stroke="#64748b" stroke-width="2" marker-end="url(#wrr-arrow)"/>
+  <line x1="180" y1="308" x2="336" y2="282" stroke="#64748b" stroke-width="2" marker-end="url(#wrr-arrow)"/>
+
+  <!-- Nginx -->
+  <rect x="340" y="180" width="200" height="150" rx="18" fill="#111c2e" stroke="#22d3ee" stroke-width="2"/>
+  <text x="364" y="222" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#f8fafc">Nginx</text>
+  <text x="364" y="252" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">weights 2 : 1</text>
+  <text x="364" y="280" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">weighted rr</text>
+
+  <line x1="540" y1="220" x2="656" y2="176" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#wrr-flow)"/>
+  <line x1="540" y1="290" x2="656" y2="346" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#wrr-flow)"/>
+
+  <!-- Server 1 -->
+  <rect x="660" y="118" width="260" height="112" rx="18" fill="#0e3b47" stroke="#22d3ee" stroke-width="2"/>
+  <text x="684" y="152" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#f8fafc">Server 1</text>
+  <text x="684" y="178" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">localhost:8080</text>
+  <text x="684" y="202" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#67e8f9">weight=2 · 2 of 3</text>
+
+  <!-- Server 2 -->
+  <rect x="660" y="290" width="260" height="112" rx="18" fill="#162338" stroke="#26364c" stroke-width="2"/>
+  <text x="684" y="324" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="650" fill="#f8fafc">Server 2</text>
+  <text x="684" y="350" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">localhost:8081</text>
+  <text x="684" y="374" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">weight=1 · 1 of 3</text>
+
+  <text x="48" y="440" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Out of every three requests, two go to server 1 and one goes to server 2.</text>
+</svg>

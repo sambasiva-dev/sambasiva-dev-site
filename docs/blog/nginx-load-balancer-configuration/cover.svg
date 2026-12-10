@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="ng-cover-title ng-cover-desc">
+  <title id="ng-cover-title">Configuring Nginx as a load balancer</title>
+  <desc id="ng-cover-desc">A client sends requests to Nginx on port 80, which balances them across two application instances on ports 8080 and 8081.</desc>
+  <defs>
+    <radialGradient id="ng-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="ng-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#17243a" stroke-width="1"/>
+    </pattern>
+    <marker id="ng-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="630" rx="28" fill="#0b1120"/>
+  <rect width="1200" height="630" rx="28" fill="url(#ng-grid)"/>
+  <rect width="1200" height="630" rx="28" fill="url(#ng-glow)"/>
+
+  <text x="80" y="124" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" letter-spacing="3" fill="#22d3ee">ARCHITECTURE · API</text>
+  <text x="80" y="196" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">Configuring Nginx as a</text>
+  <text x="80" y="266" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="58" font-weight="750" letter-spacing="-1" fill="#f8fafc">load balancer</text>
+  <text x="80" y="326" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" fill="#94a3b8">Upstreams, algorithms, backups, failover and session stickiness.</text>
+
+  <!-- Client -->
+  <rect x="80" y="390" width="230" height="150" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="104" y="432" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#e2e8f0">Client</text>
+  <text x="104" y="462" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#94a3b8">browser</text>
+  <text x="104" y="500" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#94a3b8">GET /lbtest</text>
+
+  <line x1="314" y1="465" x2="396" y2="465" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#ng-arrow)"/>
+
+  <!-- Nginx -->
+  <rect x="402" y="390" width="230" height="150" rx="18" fill="#111c2e" stroke="#22d3ee" stroke-width="2"/>
+  <text x="426" y="432" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#f8fafc">Nginx</text>
+  <text x="426" y="462" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#94a3b8">listens on :80</text>
+  <text x="426" y="500" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="15" fill="#a5f3fc">proxy_pass</text>
+
+  <line x1="636" y1="450" x2="736" y2="425" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#ng-arrow)"/>
+  <line x1="636" y1="480" x2="736" y2="535" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#ng-arrow)"/>
+
+  <!-- Instances -->
+  <rect x="742" y="380" width="300" height="90" rx="18" fill="#162338" stroke="#26364c" stroke-width="2"/>
+  <text x="766" y="418" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#e2e8f0">Instance 1</text>
+  <text x="766" y="448" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#67e8f9">localhost:8080</text>
+
+  <rect x="742" y="490" width="300" height="90" rx="18" fill="#162338" stroke="#26364c" stroke-width="2"/>
+  <text x="766" y="528" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="650" fill="#e2e8f0">Instance 2</text>
+  <text x="766" y="558" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="16" fill="#67e8f9">localhost:8081</text>
+</svg>

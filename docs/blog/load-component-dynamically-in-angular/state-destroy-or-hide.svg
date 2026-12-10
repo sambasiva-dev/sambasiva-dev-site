@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="sh-title sh-desc">
+  <title id="sh-title">Destroying a tab component versus hiding it</title>
+  <desc id="sh-desc">When the container is cleared, Tab 1 is destroyed and re-created, so its counter resets. When Tab 1 is kept alive and hidden, its counter is kept when it is shown again.</desc>
+  <defs>
+    <marker id="sh-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Destroy or hide: what happens to state</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Clearing the container re-creates the tab. Hiding it keeps the same instance.</text>
+
+  <!-- Lane 1 -->
+  <text x="48" y="148" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">DESTROY AND RE-CREATE</text>
+  <rect x="48" y="160" width="260" height="92" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="198" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Tab 1 shown</text>
+  <text x="68" y="224" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">counter increased</text>
+  <line x1="314" y1="206" x2="342" y2="206" stroke="#64748b" stroke-width="2" marker-end="url(#sh-arrow)"/>
+  <rect x="350" y="160" width="260" height="92" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="370" y="198" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Tab 2 shown</text>
+  <text x="370" y="224" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">Tab 1 destroyed</text>
+  <line x1="616" y1="206" x2="644" y2="206" stroke="#64748b" stroke-width="2" marker-end="url(#sh-arrow)"/>
+  <rect x="652" y="160" width="260" height="92" rx="16" fill="rgba(251,113,133,.08)" stroke="#fb7185" stroke-width="2"/>
+  <text x="672" y="198" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Tab 1 created again</text>
+  <text x="672" y="224" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#fda4af">counter reset</text>
+
+  <!-- Lane 2 -->
+  <text x="48" y="308" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" letter-spacing="1" fill="#22d3ee">KEEP ALIVE AND HIDE</text>
+  <rect x="48" y="320" width="260" height="92" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="68" y="358" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Tab 1 shown</text>
+  <text x="68" y="384" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">counter increased</text>
+  <line x1="314" y1="366" x2="342" y2="366" stroke="#64748b" stroke-width="2" marker-end="url(#sh-arrow)"/>
+  <rect x="350" y="320" width="260" height="92" rx="16" fill="#111c2e" stroke="#26364c" stroke-width="2"/>
+  <text x="370" y="358" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Tab 2 shown</text>
+  <text x="370" y="384" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">Tab 1 hidden, kept</text>
+  <line x1="616" y1="366" x2="644" y2="366" stroke="#64748b" stroke-width="2" marker-end="url(#sh-arrow)"/>
+  <rect x="652" y="320" width="260" height="92" rx="16" fill="rgba(52,211,153,.08)" stroke="#34d399" stroke-width="2"/>
+  <text x="672" y="358" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#f8fafc">Tab 1 shown again</text>
+  <text x="672" y="384" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#6ee7b7">counter kept</text>
+
+  <text x="48" y="446" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">To keep a tab's state, keep its component reference alive and hide it instead of destroying it.</text>
+</svg>

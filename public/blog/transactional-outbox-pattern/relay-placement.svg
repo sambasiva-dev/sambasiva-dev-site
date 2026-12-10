@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="rp-title rp-desc">
+  <title id="rp-title">Where the outbox relay runs</title>
+  <desc id="rp-desc">Three options: an in-process scheduler inside each service instance, a separate worker service that publishes from the outbox, and a pull API that consumers call to read new events.</desc>
+  <defs>
+    <marker id="rp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Where the relay runs</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">The outbox table and the event format stay the same in all three.</text>
+
+  <!-- Card 1: in-process -->
+  <rect x="48" y="120" width="264" height="330" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="1.5"/>
+  <text x="72" y="160" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">In-process</text>
+  <text x="72" y="182" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#22d3ee">scheduler</text>
+  <rect x="72" y="204" width="216" height="130" rx="10" fill="#162338" stroke="#26364c"/>
+  <text x="88" y="226" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">Service instance</text>
+  <rect x="88" y="240" width="184" height="34" rx="8" fill="#0e3b47" stroke="#22d3ee"/>
+  <text x="104" y="262" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">relay timer</text>
+  <rect x="88" y="284" width="184" height="36" rx="8" fill="none" stroke="#26364c"/>
+  <text x="104" y="306" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#64748b">API handlers</text>
+  <text x="72" y="370" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">Simplest. Ships with the app.</text>
+  <text x="72" y="392" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">Shares CPU and releases</text>
+  <text x="72" y="414" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">with the service.</text>
+
+  <!-- Card 2: worker -->
+  <rect x="348" y="120" width="264" height="330" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="1.5"/>
+  <text x="372" y="160" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Separate worker</text>
+  <text x="372" y="182" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#22d3ee">service</text>
+  <rect x="372" y="204" width="100" height="56" rx="10" fill="#162338" stroke="#26364c"/>
+  <text x="388" y="228" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#94a3b8">API</text>
+  <text x="388" y="246" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#94a3b8">replicas</text>
+  <rect x="488" y="204" width="100" height="56" rx="10" fill="#0e3b47" stroke="#22d3ee"/>
+  <text x="504" y="228" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#a5f3fc">Worker</text>
+  <text x="504" y="246" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#a5f3fc">replicas</text>
+  <line x1="538" y1="260" x2="538" y2="290" stroke="#22d3ee" stroke-width="2" marker-end="url(#rp-arrow)"/>
+  <rect x="372" y="292" width="216" height="40" rx="8" fill="#162338" stroke="#26364c"/>
+  <text x="480" y="317" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#e2e8f0">broker</text>
+  <text x="372" y="370" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">Scale publishing on its own.</text>
+  <text x="372" y="392" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">A slow broker can't slow</text>
+  <text x="372" y="414" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">the API down.</text>
+
+  <!-- Card 3: pull API -->
+  <rect x="648" y="120" width="264" height="330" rx="18" fill="#111c2e" stroke="#26364c" stroke-width="1.5"/>
+  <text x="672" y="160" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Pull API</text>
+  <text x="672" y="182" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#22d3ee">endpoint</text>
+  <rect x="672" y="204" width="216" height="56" rx="10" fill="#162338" stroke="#26364c"/>
+  <text x="688" y="228" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">Consumer</text>
+  <text x="688" y="248" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="13" fill="#67e8f9">cursor: seq 1042</text>
+  <line x1="780" y1="290" x2="780" y2="262" stroke="#22d3ee" stroke-width="2" marker-end="url(#rp-arrow)"/>
+  <text x="790" y="280" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#94a3b8">GET /outbox</text>
+  <rect x="672" y="292" width="216" height="40" rx="8" fill="#0e3b47" stroke="#22d3ee"/>
+  <text x="780" y="317" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="14" fill="#a5f3fc">owning service</text>
+  <text x="672" y="370" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">Works for consumers outside</text>
+  <text x="672" y="392" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">your broker. Keep rows until</text>
+  <text x="672" y="414" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">every consumer has read them.</text>
+</svg>

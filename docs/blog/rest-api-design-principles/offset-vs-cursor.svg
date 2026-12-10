@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="oc-title oc-desc">
+  <title id="oc-title">Offset pagination can repeat rows, cursor pagination does not</title>
+  <desc id="oc-desc">Orders are sorted newest first with page size 3. A client reads page 1 with orders 42, 41 and 40. Order 43 is then created. Offset 3 returns 40, 39 and 38, so order 40 is shown twice. A cursor after 40 returns 39, 38 and 37 with no repeats.</desc>
+
+  <rect x="1" y="1" width="958" height="478" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="750" fill="#f8fafc">Offset pages shift, cursors hold their place</text>
+  <text x="48" y="92" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Newest first, page size 3. Order 43 is created after page 1 is read.</text>
+
+  <!-- Row 1: page 1 -->
+  <text x="48" y="158" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Page 1</text>
+  <text x="48" y="178" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">read before order 43</text>
+  <rect x="240" y="140" width="84" height="44" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="282" y="169" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" fill="#e2e8f0">42</text>
+  <rect x="340" y="140" width="84" height="44" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="382" y="169" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" fill="#e2e8f0">41</text>
+  <rect x="440" y="140" width="84" height="44" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="482" y="169" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" fill="#e2e8f0">40</text>
+
+  <!-- Row 2: offset 3 -->
+  <text x="48" y="258" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Offset 3</text>
+  <text x="48" y="278" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">after order 43 is added</text>
+  <rect x="240" y="240" width="84" height="44" rx="10" fill="rgba(251,113,133,.12)" stroke="#fb7185" stroke-width="2"/>
+  <text x="282" y="269" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" fill="#fda4af">40</text>
+  <rect x="340" y="240" width="84" height="44" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="382" y="269" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" fill="#e2e8f0">39</text>
+  <rect x="440" y="240" width="84" height="44" rx="10" fill="#162338" stroke="#26364c" stroke-width="1.5"/>
+  <text x="482" y="269" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" fill="#e2e8f0">38</text>
+  <text x="560" y="269" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="650" fill="#fda4af">Order 40 is shown again</text>
+
+  <!-- Row 3: cursor after 40 -->
+  <text x="48" y="358" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="650" fill="#e2e8f0">Cursor after 40</text>
+  <text x="48" y="378" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#94a3b8">points at a row</text>
+  <rect x="240" y="340" width="84" height="44" rx="10" fill="rgba(52,211,153,.10)" stroke="#34d399" stroke-width="2"/>
+  <text x="282" y="369" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" fill="#6ee7b7">39</text>
+  <rect x="340" y="340" width="84" height="44" rx="10" fill="rgba(52,211,153,.10)" stroke="#34d399" stroke-width="2"/>
+  <text x="382" y="369" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" fill="#6ee7b7">38</text>
+  <rect x="440" y="340" width="84" height="44" rx="10" fill="rgba(52,211,153,.10)" stroke="#34d399" stroke-width="2"/>
+  <text x="482" y="369" text-anchor="middle" font-family="DM Mono, ui-monospace, Menlo, monospace" font-size="20" fill="#6ee7b7">37</text>
+  <text x="560" y="369" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="650" fill="#6ee7b7">No repeats, no gaps</text>
+
+  <text x="48" y="436" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">Offset counts from the top, so new rows shift later pages. A cursor marks a row.</text>
+</svg>
