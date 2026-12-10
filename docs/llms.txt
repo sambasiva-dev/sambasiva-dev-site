@@ -7,7 +7,7 @@ Technology Leader · Software Architect · Engineer. From code to architecture. 
 ## Articles
 
 - [Vibe Coding, Specs, and the SDLC: How to Use AI Without Losing Control of Your Codebase](https://www.sambasiva.dev/blog/vibe-coding-specs-and-the-sdlc/): AI makes writing code cheap, so the work moves to defining and verifying it. When to vibe code, when to write a spec, and which SDLC artifacts still matter.
-- [Spec-Driven Delivery with OpenSpec, Claude Code and opencode: How the sdlc-workflow Starter Works](https://www.sambasiva.dev/blog/openspec-sdlc-workflow/): A walkthrough of the openspec-sdlc-starter package, which now supports Claude Code and opencode: the eleven-artifact schema, persona subagents, approval gates, post-apply batch, final review and cost tracking.
+- [Spec-Driven Delivery with OpenSpec, Claude Code and opencode: How the sdlc-workflow Starter Works](https://www.sambasiva.dev/blog/openspec-sdlc-workflow/): A walkthrough of the openspec-sdlc-starter package for OpenSpec 2.x, which supports Claude Code and opencode: the eleven-artifact schema, persona subagents, approval gates, post-apply batch, final review, the archive ledger gate and cost tracking.
 - [Designing Multi-Tenant Services with Spring Boot](https://www.sambasiva.dev/blog/multi-tenant-spring-boot/): A practical starting point for tenant identification, isolation, and service design.
 - [Building an Agentic RAG Workflow](https://www.sambasiva.dev/blog/agentic-rag-workflow/): A conceptual walkthrough of retrieval, orchestration, and grounded generation.
 - [A Practical Approach to Kong Plugin Engineering](https://www.sambasiva.dev/blog/kong-plugin-engineering/): Structure plugin configuration, request processing, and tests before adding complexity.
