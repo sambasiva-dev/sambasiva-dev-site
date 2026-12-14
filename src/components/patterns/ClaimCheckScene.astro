@@ -1,0 +1,112 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'direct' },
+    labels: { note: 'a 40 MB payload inside the message', qlabel: 'broker limit 256 KB · send rejected' },
+    title: 'Big payloads do not belong in messages',
+    text: 'The producer puts a 40 MB document inside the message. Brokers cap message size, and large messages slow the whole queue, so the send is rejected.'
+  },
+  {
+    attrs: { stage: 'claim' },
+    labels: { note: 'upload to blob storage · send a small claim ticket', qlabel: 'queue holds small tickets only' },
+    title: 'Claim check: store the payload, send the ticket',
+    text: 'The producer uploads the document to blob storage and gets a claim ID. Only the small ticket, a few hundred bytes, travels through the queue.'
+  },
+  {
+    attrs: { stage: 'fetch' },
+    labels: { note: 'the consumer redeems the claim ID to read the blob', qlabel: 'queue stays fast at any document size' },
+    title: 'The consumer redeems the claim',
+    text: 'The consumer takes the ticket, fetches the payload from blob storage using the claim ID, and processes it. Queue performance no longer depends on document size.'
+  },
+  {
+    attrs: { stage: 'cleanup' },
+    labels: { note: 'blob deleted after success · lifecycle rule as a backstop', qlabel: 'ticket acknowledged' },
+    title: 'Clean up the stored payload',
+    text: 'After processing succeeds, the blob is deleted. A lifecycle rule removes any blobs left behind by failures, so storage does not grow forever.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated claim check walkthrough">
+  <svg viewBox="0 0 800 310" role="img" aria-labelledby="cl-title">
+    <title id="cl-title">A producer storing a large payload in blob storage and sending only a claim ticket through the queue to a consumer</title>
+
+    <rect x="40" y="110" width="130" height="80" rx="14" />
+    <text class="lbl" x="105" y="145">Producer</text>
+    <text class="sub" x="105" y="168">40 MB document</text>
+
+    <rect class="cl-queue" x="250" y="100" width="200" height="100" rx="14" />
+    <text class="lbl" x="350" y="136">Queue</text>
+    <text class="sub" x="350" y="160" data-label="qlabel">broker limit 256 KB · send rejected</text>
+
+    <line class="wire" x1="450" y1="150" x2="560" y2="150" />
+    <rect x="560" y="110" width="180" height="80" rx="14" />
+    <text class="lbl" x="650" y="145">Consumer</text>
+    <text class="sub" x="650" y="168">processes the document</text>
+
+    <rect class="cl-blob" x="250" y="222" width="200" height="60" rx="14" />
+    <text class="lbl" x="350" y="258">Blob storage</text>
+    <line class="wire cl-blob-wire" x1="170" y1="200" x2="250" y2="240" />
+    <line class="wire cl-blob-wire" x1="560" y1="240" x2="450" y2="250" />
+
+    <text class="mono" x="400" y="302" data-label="note">a 40 MB payload inside the message</text>
+
+    <circle class="pk cl-big" cx="190" cy="150" r="16" />
+    <circle class="pk cl-blobup" cx="190" cy="240" r="8" />
+    <circle class="pk cl-ticket-a" cx="190" cy="150" r="6" />
+    <circle class="pk cl-ticket-b" cx="450" cy="150" r="6" />
+    <circle class="pk cl-fetch" cx="450" cy="250" r="8" />
+  </svg>
+</PatternScene>
+
+<style>
+  .cl-queue, .cl-blob { fill: var(--bg); stroke: var(--border); transition: opacity .6s ease, stroke .4s ease; }
+  .cl-blob-wire { opacity: 0; transition: opacity .5s ease; }
+  .cl-big { fill: #f43f5e; opacity: 0; }
+  .cl-blobup, .cl-fetch { fill: #f59e0b; }
+  .cl-ticket-a, .cl-ticket-b { fill: #22c55e; }
+
+  :global(.pattern-scene)[data-stage="direct"] .cl-queue { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-stage="claim"] .cl-blob-wire,
+  :global(.pattern-scene)[data-stage="fetch"] .cl-blob-wire,
+  :global(.pattern-scene)[data-stage="cleanup"] .cl-blob-wire { opacity: 1; }
+  :global(.pattern-scene)[data-stage="cleanup"] .cl-blob { opacity: .35; stroke-dasharray: 6 5; }
+
+  :global(.pattern-scene.is-playing[data-stage="direct"]) .cl-big { animation: cl-stuck 1.6s ease-out forwards; }
+  :global(.pattern-scene.is-playing[data-stage="claim"]) .cl-blobup { animation: cl-blob 1.6s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="claim"]) .cl-ticket-a { animation: cl-right60 1.4s ease-in-out .8s infinite; }
+  :global(.pattern-scene.is-playing[data-stage="fetch"]) .cl-ticket-b { animation: cl-right110 1.6s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="fetch"]) .cl-fetch { animation: cl-fetch 1.6s ease-in-out .4s infinite; }
+
+  @keyframes cl-stuck {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateX(60px); opacity: 1; }
+  }
+  @keyframes cl-blob {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(60px); opacity: 1; }
+    100% { transform: translateX(60px); opacity: 0; }
+  }
+  @keyframes cl-right60 {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(60px); opacity: 1; }
+    100% { transform: translateX(60px); opacity: 0; }
+  }
+  @keyframes cl-right110 {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(110px); opacity: 1; }
+    100% { transform: translateX(110px); opacity: 0; }
+  }
+  @keyframes cl-fetch {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(110px); opacity: 1; }
+    100% { transform: translateX(110px); opacity: 0; }
+  }
+</style>

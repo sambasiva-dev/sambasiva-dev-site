@@ -1,0 +1,100 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'write' },
+    labels: { view: 'no view yet', note: 'write side: validates the command and changes state' },
+    title: 'Commands change state in the write model',
+    text: 'The write model checks invariants against the data that must be correct, such as whether an order can still be paid.'
+  },
+  {
+    attrs: { stage: 'publish' },
+    labels: { note: 'the change is published as an event' },
+    title: 'The write publishes what happened',
+    text: 'After the write commits, the model publishes OrderPaid. The event is a record of the change that other models can catch up on.'
+  },
+  {
+    attrs: { stage: 'project' },
+    labels: { view: 'order 42 · PAID', note: 'a projector updates the read model' },
+    title: 'A projector builds the read model',
+    text: 'A projector consumes the event and updates a denormalised view. The view already holds the answer, so reads are fast and simple.'
+  },
+  {
+    attrs: { stage: 'query' },
+    labels: { note: 'queries read the view, never the write model' },
+    title: 'Queries never touch the write model',
+    text: 'Heavy reporting and search run against the read model, so they never compete with writes. The view may lag slightly behind the write side.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated CQRS walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="cq-title">
+    <title id="cq-title">Commands updating a write model, events flowing to a projector, and queries reading a separate read model</title>
+
+    <rect x="40" y="70" width="150" height="60" rx="12" />
+    <text class="lbl" x="115" y="100">Commands</text>
+    <text class="sub" x="115" y="120">place · pay · cancel</text>
+
+    <line class="wire" x1="190" y1="100" x2="230" y2="100" />
+    <rect class="cq-write" x="230" y="50" width="200" height="100" rx="14" />
+    <text class="lbl" x="330" y="90">Write model</text>
+    <text class="sub" x="330" y="114">orders · invariants</text>
+
+    <line class="wire" x1="430" y1="100" x2="470" y2="100" />
+    <rect class="cq-events" x="470" y="80" width="130" height="40" rx="20" />
+    <text class="mono" x="535" y="105">OrderPaid</text>
+    <line class="wire" x1="600" y1="100" x2="640" y2="100" />
+
+    <rect class="cq-read" x="640" y="50" width="140" height="100" rx="14" />
+    <text class="lbl" x="710" y="90">Read model</text>
+    <text class="sub" x="710" y="114" data-label="view">no view yet</text>
+
+    <line class="wire" x1="710" y1="210" x2="710" y2="150" />
+    <rect x="640" y="210" width="140" height="60" rx="12" />
+    <text class="lbl" x="710" y="246">Queries</text>
+
+    <text class="mono" x="400" y="210" data-label="note">write side: validates the command and changes state</text>
+
+    <circle class="pk cq-cmd" cx="190" cy="100" r="7" />
+    <circle class="pk cq-ev" cx="430" cy="100" r="7" />
+    <circle class="pk cq-q" cx="710" cy="210" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .cq-write, .cq-events, .cq-read { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .cq-events { fill: var(--accent-soft); }
+  .cq-cmd, .cq-ev { fill: var(--accent); }
+  .cq-q { fill: #f59e0b; }
+
+  :global(.pattern-scene)[data-stage="write"] .cq-write { stroke: var(--accent); }
+  :global(.pattern-scene)[data-stage="publish"] .cq-events { stroke: var(--accent); }
+  :global(.pattern-scene)[data-stage="project"] .cq-read { stroke: #22c55e; }
+  :global(.pattern-scene)[data-stage="query"] .cq-read { stroke: #f59e0b; }
+
+  :global(.pattern-scene.is-playing[data-stage="write"]) .cq-cmd { animation: cq-go 1.4s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="publish"]) .cq-ev,
+  :global(.pattern-scene.is-playing[data-stage="project"]) .cq-ev { animation: cq-ev 1.6s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="query"]) .cq-q { animation: cq-up 1.4s ease-in-out infinite; }
+
+  @keyframes cq-go {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(40px); opacity: 1; }
+    100% { transform: translateX(40px); opacity: 0; }
+  }
+  @keyframes cq-ev {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(210px); opacity: 1; }
+    100% { transform: translateX(210px); opacity: 0; }
+  }
+  @keyframes cq-up {
+    0% { transform: translateY(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateY(-60px); opacity: 1; }
+    100% { transform: translateY(-60px); opacity: 0; }
+  }
+</style>

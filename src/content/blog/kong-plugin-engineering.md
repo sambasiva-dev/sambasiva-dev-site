@@ -1,7 +1,7 @@
 ---
 title: "A Practical Approach to Kong Plugin Engineering"
 description: "Structure plugin configuration, request processing, and tests before adding complexity."
-pubDate: 2026-10-15
+pubDate: 2026-11-15
 tags: ["Kong", "API Gateway", "Lua", "DevOps"]
 category: ["Architecture", "API"]
 draft: false

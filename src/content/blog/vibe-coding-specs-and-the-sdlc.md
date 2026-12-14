@@ -1,7 +1,7 @@
 ---
 title: "Vibe Coding, Specs, and the SDLC: How to Use AI Without Losing Control of Your Codebase"
 description: "AI makes writing code cheap, so the work moves to defining and verifying it. When to vibe code, when to write a spec, and which SDLC artifacts still matter."
-pubDate: 2026-12-07
+pubDate: 2026-12-11
 tags: ["AI", "SDLC", "Spec-Driven Development", "Testing", "Architecture", "OpenCode"]
 category: "AI Engineering"
 draft: false

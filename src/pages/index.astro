@@ -60,7 +60,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
     <SectionTitle eyebrow="AREAS OF EXPLORATION" title="Engineering across the stack" description="Practical knowledge from designing, building, shipping, and operating software." />
     <div class="expertise-grid">
       {site.expertise.map((item, index) => (
-        <a class="expertise-card" href={index === 1 ? '/blog/?category=AI' : index === 2 ? '/projects/' : '/expertise/'}>
+        <a class="expertise-card" href={index === 1 ? '/blog/?category=AI%20Engineering' : index === 2 ? '/projects/' : '/expertise/'}>
           <span class="expertise-icon">{item.icon}</span>
           <h3>{item.title}</h3>
           <p>{item.description}</p>

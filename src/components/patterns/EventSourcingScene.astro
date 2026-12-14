@@ -1,0 +1,105 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'append' },
+    vars: { '--n': '1' },
+    labels: { state: 'PENDING', note: 'a command appends a fact, it never updates a row' },
+    title: 'Store facts, not current state',
+    text: 'A command is validated and then appended to the log as an event. Past events are never edited or deleted.'
+  },
+  {
+    vars: { '--n': '3' },
+    labels: { state: 'PAID · $120', note: 'the log grows one fact at a time' },
+    title: 'The log is the source of truth',
+    text: 'OrderPlaced, ItemAdded and PaymentReceived are now stored in order. The full history of the order is always available.'
+  },
+  {
+    attrs: { stage: 'replay' },
+    vars: { '--n': '4' },
+    labels: { state: 'SHIPPED · $120', note: 'current state = fold over the events, in order' },
+    title: 'Replay the log to rebuild state',
+    text: 'The current state is computed by replaying the events in order. The same log can rebuild any read model, including a new one added later.'
+  },
+  {
+    attrs: { stage: 'snapshot' },
+    labels: { note: 'snapshot at event 1000 · replay only the events after it' },
+    title: 'Snapshots keep replays short',
+    text: 'Replaying millions of events on every load is slow. Store a snapshot every so often, then replay only the events that came after it.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated event sourcing walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="es-title">
+    <title id="es-title">A command appending events to an append-only log, with the current state rebuilt by replaying the log</title>
+
+    <rect x="40" y="110" width="150" height="80" rx="14" />
+    <text class="lbl" x="115" y="140">Command</text>
+    <text class="sub" x="115" y="164">PayOrder #42</text>
+    <line class="wire" x1="190" y1="150" x2="250" y2="150" />
+
+    <rect class="es-store" x="250" y="30" width="280" height="240" rx="16" />
+    <text class="lbl" x="390" y="58">Event store · append only</text>
+
+    <g class="es-row" style="--k: 1">
+      <rect x="270" y="76" width="240" height="36" rx="8" />
+      <text class="mono" x="390" y="99">1 · OrderPlaced</text>
+    </g>
+    <g class="es-row" style="--k: 2">
+      <rect x="270" y="120" width="240" height="36" rx="8" />
+      <text class="mono" x="390" y="143">2 · ItemAdded</text>
+    </g>
+    <g class="es-row" style="--k: 3">
+      <rect x="270" y="164" width="240" height="36" rx="8" />
+      <text class="mono" x="390" y="187">3 · PaymentReceived</text>
+    </g>
+    <g class="es-row" style="--k: 4">
+      <rect x="270" y="208" width="240" height="36" rx="8" />
+      <text class="mono" x="390" y="231">4 · Shipped</text>
+    </g>
+
+    <text class="sub es-snap" x="390" y="262">snapshot @ event 1000 · replay the tail</text>
+
+    <line class="wire" x1="530" y1="150" x2="580" y2="150" />
+    <rect class="es-state" x="580" y="70" width="180" height="120" rx="16" />
+    <text class="lbl" x="670" y="104">Current state</text>
+    <text class="mono" x="670" y="142" data-label="state">PENDING</text>
+
+    <text class="mono" x="400" y="296" data-label="note">a command appends a fact, it never updates a row</text>
+
+    <circle class="pk es-cmd" cx="190" cy="150" r="7" />
+    <circle class="pk es-rd" cx="530" cy="150" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .es-store { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .es-row { opacity: clamp(0, calc(var(--n) - var(--k) + 1), 1); transition: opacity .5s ease; }
+  .es-row rect { fill: var(--accent-soft); stroke: var(--accent); }
+  .es-snap { opacity: 0; transition: opacity .4s ease; }
+  .es-state { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .es-cmd, .es-rd { fill: var(--accent); }
+
+  :global(.pattern-scene)[data-stage="append"] .es-store { stroke: var(--accent); }
+  :global(.pattern-scene)[data-stage="replay"] .es-state { stroke: #22c55e; }
+  :global(.pattern-scene)[data-stage="snapshot"] .es-snap { opacity: 1; }
+  :global(.pattern-scene)[data-stage="snapshot"] .es-store { stroke: #f59e0b; }
+
+  :global(.pattern-scene.is-playing[data-stage="append"]) .es-cmd { animation: es-go 1.4s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="replay"]) .es-rd { animation: es-rd 1.4s ease-in-out infinite; }
+
+  @keyframes es-go {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(60px); opacity: 1; }
+    100% { transform: translateX(60px); opacity: 0; }
+  }
+  @keyframes es-rd {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(50px); opacity: 1; }
+    100% { transform: translateX(50px); opacity: 0; }
+  }
+</style>

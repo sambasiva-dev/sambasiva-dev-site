@@ -1,0 +1,117 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'fanout' },
+    labels: { gwtext: 'one address for every client' },
+    title: 'Clients call one address',
+    text: 'Web, mobile and partner clients all call the same entry point. The gateway is the only door into the system, so cross-cutting concerns live in one place.'
+  },
+  {
+    attrs: { stage: 'auth' },
+    labels: { gwtext: 'token verified · partner key checked' },
+    title: 'Check identity once at the edge',
+    text: 'The gateway validates tokens and API keys. Services trust the gateway instead of each repeating the same authentication logic.'
+  },
+  {
+    attrs: { stage: 'route' },
+    labels: { gwtext: '/orders/* → orders-service' },
+    title: 'Route by path, hide the internal layout',
+    text: 'Requests are routed by path and version. Clients never learn the internal service layout, so services can move or split without client changes.'
+  },
+  {
+    attrs: { stage: 'limit' },
+    labels: { gwtext: 'partner over quota → 429 at the edge' },
+    title: 'Enforce limits before traffic reaches services',
+    text: 'Rate limits and quotas are enforced at the gateway. A rejected call never reaches a service, so one noisy client cannot take the others down.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated API gateway walkthrough">
+  <svg viewBox="0 0 800 290" role="img" aria-labelledby="gw-title">
+    <title id="gw-title">Web, mobile and partner clients calling one API gateway, which routes to internal services</title>
+
+    <rect x="40" y="40" width="150" height="50" rx="12" />
+    <text class="lbl" x="115" y="70">Web app</text>
+    <rect x="40" y="125" width="150" height="50" rx="12" />
+    <text class="lbl" x="115" y="155">Mobile app</text>
+    <rect x="40" y="210" width="150" height="50" rx="12" />
+    <text class="lbl" x="115" y="240">Partner API</text>
+
+    <line class="wire" x1="190" y1="65" x2="300" y2="65" />
+    <line class="wire" x1="190" y1="150" x2="300" y2="150" />
+    <line class="wire" x1="190" y1="235" x2="300" y2="235" />
+
+    <rect class="gw-core" x="300" y="50" width="200" height="200" rx="18" />
+    <text class="lbl" x="400" y="110">API gateway</text>
+    <text class="sub" x="400" y="134">auth · routing · limits</text>
+    <text class="mono" x="400" y="200" data-label="gwtext">one address for every client</text>
+
+    <line class="wire" x1="500" y1="65" x2="600" y2="65" />
+    <line class="wire" x1="500" y1="150" x2="600" y2="150" />
+    <line class="wire" x1="500" y1="235" x2="600" y2="235" />
+
+    <g class="gw-svc gw-svc-orders">
+      <rect x="600" y="40" width="160" height="50" rx="12" />
+      <text class="lbl" x="680" y="70">Orders</text>
+    </g>
+    <g class="gw-svc gw-svc-other">
+      <rect x="600" y="125" width="160" height="50" rx="12" />
+      <text class="lbl" x="680" y="155">Catalog</text>
+    </g>
+    <g class="gw-svc gw-svc-other">
+      <rect x="600" y="210" width="160" height="50" rx="12" />
+      <text class="lbl" x="680" y="240">Payments</text>
+    </g>
+
+    <circle class="pk gw-in" style="--d: 0s" cx="190" cy="65" r="7" />
+    <circle class="pk gw-in" style="--d: .7s" cx="190" cy="150" r="7" />
+    <circle class="pk gw-in gw-partner" style="--d: .35s" cx="190" cy="235" r="7" />
+    <circle class="pk gw-out" style="--d: .9s" cx="500" cy="65" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .gw-core { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .gw-svc { transition: opacity .4s ease; }
+  .gw-svc rect { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+
+  :global(.pattern-scene)[data-stage="auth"] .gw-core,
+  :global(.pattern-scene)[data-stage="route"] .gw-core { stroke: var(--accent); }
+  :global(.pattern-scene)[data-stage="limit"] .gw-core { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-stage="route"] .gw-svc-other { opacity: .35; }
+  :global(.pattern-scene)[data-stage="route"] .gw-svc-orders rect { stroke: #22c55e; }
+
+  .gw-in { fill: var(--accent); }
+  .gw-partner { fill: var(--accent); }
+  .gw-out { fill: #22c55e; }
+
+  :global(.pattern-scene.is-playing[data-stage="auth"]) .gw-in,
+  :global(.pattern-scene.is-playing[data-stage="route"]) .gw-in,
+  :global(.pattern-scene.is-playing[data-stage="limit"]) .gw-in { animation: gw-in 1.4s ease-in-out var(--d, 0s) infinite; }
+  :global(.pattern-scene.is-playing[data-stage="route"]) .gw-out { animation: gw-out 1.4s ease-in-out var(--d, 0s) infinite; }
+  :global(.pattern-scene.is-playing[data-stage="limit"]) .gw-partner { animation: gw-bounce 1.4s ease-in-out infinite; fill: #f43f5e; }
+
+  @keyframes gw-in {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(110px); opacity: 1; }
+    100% { transform: translateX(110px); opacity: 0; }
+  }
+  @keyframes gw-out {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(100px); opacity: 1; }
+    100% { transform: translateX(100px); opacity: 0; }
+  }
+  @keyframes gw-bounce {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    45% { transform: translateX(60px); opacity: 1; }
+    70% { transform: translateX(0); opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+  }
+</style>

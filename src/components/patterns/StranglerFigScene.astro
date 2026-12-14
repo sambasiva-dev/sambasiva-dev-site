@@ -1,0 +1,83 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'legacy' },
+    labels: { note: 'every route goes to the monolith' },
+    title: 'One monolith handles everything',
+    text: 'All features live in one deployable. Every change, including invoices, goes through the same release and the same database.'
+  },
+  {
+    attrs: { stage: 'migrating' },
+    labels: { note: '/invoices/* → new service · everything else → monolith' },
+    title: 'Carve out one slice behind the same facade',
+    text: 'A facade in front of the monolith sends invoice traffic to a new service. Clients see no change, and the risk is limited to one slice.'
+  },
+  {
+    attrs: { stage: 'retired' },
+    labels: { note: 'invoices removed from the monolith' },
+    title: 'Retire the old module',
+    text: 'Once the new service has the traffic and the data, the old module is deleted. The next slice is carved out the same way, and the monolith shrinks over time.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated strangler fig migration walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="sf-title">
+    <title id="sf-title">A facade routing invoice traffic to a new service while the rest of the monolith is still in place</title>
+
+    <rect x="40" y="110" width="130" height="80" rx="14" />
+    <text class="lbl" x="105" y="145">Client</text>
+    <text class="sub" x="105" y="168">web · mobile</text>
+    <line class="wire" x1="170" y1="150" x2="220" y2="150" />
+
+    <rect x="220" y="110" width="130" height="80" rx="14" />
+    <text class="lbl" x="285" y="145">Facade</text>
+    <text class="sub" x="285" y="168">routes by path</text>
+
+    <line class="wire sf-old-wire" x1="350" y1="130" x2="430" y2="95" />
+    <line class="wire sf-new-wire" x1="350" y1="170" x2="430" y2="225" />
+
+    <rect class="sf-mono" x="430" y="40" width="330" height="110" rx="16" />
+    <text class="lbl" x="595" y="68">Legacy monolith</text>
+    <rect x="446" y="82" width="100" height="28" rx="8" />
+    <text class="mono" x="496" y="101">orders</text>
+    <rect x="556" y="82" width="100" height="28" rx="8" />
+    <text class="mono" x="606" y="101">catalog</text>
+    <g class="sf-inv">
+      <rect x="446" y="118" width="210" height="24" rx="8" />
+      <text class="mono" x="551" y="135">invoices (old)</text>
+    </g>
+
+    <g class="sf-new">
+      <rect x="430" y="190" width="330" height="70" rx="16" />
+      <text class="lbl" x="595" y="220">Invoices service (new)</text>
+      <text class="sub" x="595" y="242">own database</text>
+    </g>
+
+    <text class="mono" x="400" y="290" data-label="note">every route goes to the monolith</text>
+  </svg>
+</PatternScene>
+
+<style>
+  .sf-mono { fill: var(--bg); stroke: var(--border); }
+  .sf-inv rect { fill: var(--surface); }
+  .sf-new { opacity: 0; transition: opacity .5s ease; }
+  .sf-new rect { fill: var(--bg); stroke: #22c55e; }
+  .sf-new-wire { opacity: 0; transition: opacity .5s ease; }
+  .sf-inv { transition: opacity .5s ease; }
+  .sf-inv rect { stroke: var(--border); }
+
+  :global(.pattern-scene)[data-stage="migrating"] .sf-new,
+  :global(.pattern-scene)[data-stage="retired"] .sf-new { opacity: 1; }
+  :global(.pattern-scene)[data-stage="migrating"] .sf-new-wire,
+  :global(.pattern-scene)[data-stage="retired"] .sf-new-wire { opacity: 1; stroke: #22c55e; }
+  :global(.pattern-scene)[data-stage="migrating"] .sf-inv { opacity: .4; }
+  :global(.pattern-scene)[data-stage="retired"] .sf-inv { opacity: 0; }
+  :global(.pattern-scene.is-playing[data-stage="migrating"]) .sf-new-wire {
+    stroke-dasharray: 8 8;
+    animation: sf-flow .8s linear infinite;
+  }
+  @keyframes sf-flow { to { stroke-dashoffset: -16px; } }
+</style>

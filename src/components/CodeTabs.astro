@@ -4,11 +4,12 @@ import { Code } from 'astro:components';
 interface Example {
   label: string;
   language: string;
-  code: string | string[]; // a list renders one block per entry, each in its own box
+  code: string | string[]; // a list is joined and split into files like a single string
   notes?: string[]; // optional paragraphs shown inside this tab, below the code
 }
 // syncKey (optional): tab blocks that share a key switch together, and the
 // choice is remembered across page loads. Blocks without a key work alone.
+// Every tab uses the same layout: language tabs on top, a file list on the left (collapsible), code on the right.
 const { examples = [], syncKey = '' } = Astro.props as { examples: Example[]; syncKey?: string };
 const id = `code-tabs-${Math.random().toString(36).slice(2, 9)}`;
 // Notes are authored text in this repo. Escape everything, then turn `code` and **bold** into markup.
@@ -16,6 +17,60 @@ const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '
 const formatNote = (text: string) => escapeHtml(text)
   .replace(/`([^`]+)`/g, '<code>$1</code>')
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+// Split one code string into files. A new file starts at an unindented line that follows a blank line.
+// Each file is named after the first class, interface, record, enum, function or type it declares.
+// Code with no declaration gets a name from the tab label, so every tab has at least one file.
+const extensionFor: Record<string, string> = { java: 'java', csharp: 'cs', typescript: 'ts', javascript: 'js', yaml: 'yml', sql: 'sql', json: 'json', xml: 'xml', bash: 'sh', shell: 'sh', python: 'py', go: 'go' };
+const declaration = /\b(?:class|interface|record|enum|function|type)\s+([A-Za-z_]\w*)/;
+// A block can start with "// file: name.ext" or "# file: name.ext" to name its file exactly (e.g. application.yml inside a Java tab).
+const fileMarker = /^\s*(?:\/\/|#)\s*file:\s*(\S+)\s*$/;
+const fileLanguage = (name: string, fallback: string) => {
+  if (/\.ya?ml$/i.test(name)) return 'yaml';
+  if (/\.xml$/i.test(name)) return 'xml';
+  if (/\.properties$/i.test(name)) return 'properties';
+  return fallback;
+};
+const splitFiles = (example: Example): { name: string; lang: string; code: string }[] => {
+  const source = Array.isArray(example.code) ? example.code.join('\n\n') : example.code;
+  const lines = source.split('\n');
+  const chunks: string[][] = [[]];
+  lines.forEach((line, i) => {
+    const startsTopLevel = i > 0 && /^[^\s})\]]/.test(line) && lines[i - 1].trim() === '' && chunks[chunks.length - 1].some(l => l.trim() !== '');
+    if (startsTopLevel) chunks.push([]);
+    chunks[chunks.length - 1].push(line);
+  });
+  const ext = extensionFor[example.language] ?? 'txt';
+  // Chunks without a declaration (imports, comments) join the next named chunk, or the previous one at the end.
+  const files: { name: string | null; lines: string[] }[] = [];
+  let carry: string[] = [];
+  const flushCarry = () => {
+    if (!carry.length) return;
+    if (files.length) files[files.length - 1].lines.push(...carry);
+    else files.push({ name: null, lines: carry });
+    carry = [];
+  };
+  chunks.forEach((chunk) => {
+    const marker = chunk[0]?.match(fileMarker);
+    if (marker) {
+      flushCarry();
+      files.push({ name: marker[1], lines: chunk.slice(1) });
+      return;
+    }
+    const match = chunk.join('\n').match(declaration);
+    if (!match) { carry = [...carry, ...chunk]; return; }
+    files.push({ name: `${match[1]}.${ext}`, lines: [...carry, ...chunk] });
+    carry = [];
+  });
+  flushCarry();
+  const base = example.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'snippet';
+  return files.map((file, i) => {
+    const name = file.name ?? `${base}${files.length > 1 ? `-${i + 1}` : ''}.${ext}`;
+    return { name, lang: fileLanguage(name, example.language), code: file.lines.join('\n').trim() };
+  });
+};
+const panelFiles = examples.map(example => splitFiles(example));
+
 ---
 <div class="code-tabs" data-code-tabs data-sync={syncKey || undefined} id={id}>
   <div class="code-tabs-bar" role="tablist" aria-label="Code language">
@@ -27,9 +82,24 @@ const formatNote = (text: string) => escapeHtml(text)
   </div>
   {examples.map((example, index) => (
     <div class="code-panel" data-panel={index} hidden={index !== 0}>
-      {(Array.isArray(example.code) ? example.code : [example.code]).map(block => (
-        <div class="code-block"><Code code={block} lang={example.language} theme="github-dark" /></div>
-      ))}
+      <div class="code-explorer" data-explorer>
+        <aside class="code-sidebar">
+          <button type="button" class="code-collapse" aria-expanded="true" aria-label="Collapse file list" title="Collapse file list">‹</button>
+          <p class="code-files-title">Files</p>
+          <ul class="code-files" aria-label="Files">
+            {panelFiles[index].map((file, fileIndex) => (
+              <li><button type="button" class:list={['code-file-btn', fileIndex === 0 ? 'selected' : '']} data-file-btn={fileIndex} aria-selected={fileIndex === 0 ? 'true' : 'false'} title={file.name}>{file.name}</button></li>
+            ))}
+          </ul>
+        </aside>
+        <div class="code-files-body">
+          {panelFiles[index].map((file, fileIndex) => (
+            <div class="code-file" data-file-panel={fileIndex} hidden={fileIndex !== 0}>
+              <div class="code-block"><Code code={file.code} lang={file.lang} theme="github-dark" /></div>
+            </div>
+          ))}
+        </div>
+      </div>
       {example.notes && example.notes.length > 0 && (<div class="code-notes">{example.notes.map(note => <p set:html={formatNote(note)} />)}</div>)}
     </div>
   ))}
@@ -77,13 +147,44 @@ const formatNote = (text: string) => escapeHtml(text)
       }
     }));
 
+    // File list: show the chosen file and hide the others in the same tab.
+    root.querySelectorAll<HTMLButtonElement>('.code-file-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        const explorer = button.closest('.code-explorer');
+        if (!explorer) return;
+        explorer.querySelectorAll<HTMLButtonElement>('.code-file-btn').forEach((item) => {
+          const active = item === button;
+          item.classList.toggle('selected', active);
+          item.setAttribute('aria-selected', String(active));
+        });
+        explorer.querySelectorAll<HTMLElement>('[data-file-panel]').forEach((file) => {
+          file.hidden = file.dataset.filePanel !== button.dataset.fileBtn;
+        });
+      });
+    });
+
+    // Collapse or expand the file list.
+    root.querySelectorAll<HTMLButtonElement>('.code-collapse').forEach((button) => {
+      button.addEventListener('click', () => {
+        const explorer = button.closest('.code-explorer');
+        if (!explorer) return;
+        const collapsed = explorer.classList.toggle('is-collapsed');
+        button.textContent = collapsed ? '›' : '‹';
+        button.setAttribute('aria-expanded', String(!collapsed));
+        button.setAttribute('aria-label', collapsed ? 'Expand file list' : 'Collapse file list');
+        button.title = collapsed ? 'Expand file list' : 'Collapse file list';
+      });
+    });
+
     if (syncKey) {
       const remembered = localStorage.getItem(storageKey);
       if (remembered) activateLabel(root, remembered);
     }
     copy?.addEventListener('click', async () => {
       const active = panels.find(panel => !panel.hidden);
-      const text = Array.from(active?.querySelectorAll<HTMLElement>('.code-block pre') ?? []).map(pre => pre.innerText).join('\n\n'); // code only, not the notes
+      // Code only, not the notes. Blocks in hidden files are skipped.
+      const blocks = Array.from(active?.querySelectorAll<HTMLElement>('.code-block pre') ?? []).filter(pre => !pre.closest('[hidden]'));
+      const text = blocks.map(pre => pre.innerText).join('\n\n');
       try {
         await navigator.clipboard.writeText(text);
         copy.textContent = 'Copied';

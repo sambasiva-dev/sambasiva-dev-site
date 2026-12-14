@@ -1,0 +1,83 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'ramp' },
+    vars: { '--rollout': '0' },
+    labels: { flag: 'new-checkout: OFF', note: 'deployed, but no user sees it yet' },
+    title: 'Ship the code dark',
+    text: 'The new checkout is deployed behind a flag that is off. The code is in production, but no user runs it yet, so the release and the launch are separate decisions.'
+  },
+  {
+    vars: { '--rollout': '2' },
+    labels: { flag: 'new-checkout: staff only', note: '2 internal users see the new path' },
+    title: 'Turn it on for a few users first',
+    text: 'Staff and beta users get the new path first. Real traffic tests the code, while everyone else stays on the old path.'
+  },
+  {
+    vars: { '--rollout': '8' },
+    labels: { flag: 'new-checkout: 40% of users', note: 'sticky per user, so each user sees one consistent path' },
+    title: 'Ramp up by percentage',
+    text: 'The share grows while error rates and latency stay healthy. Assignment is sticky per user, so nobody flips between paths on every page load.'
+  },
+  {
+    attrs: { stage: 'kill' },
+    vars: { '--rollout': '0' },
+    labels: { flag: 'kill switch: OFF', note: 'turned off in seconds, no deploy needed' },
+    title: 'Kill switch when something breaks',
+    text: 'If the new path misbehaves, the flag goes off and every user returns to the old path within seconds. No rollback deploy is needed.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated feature toggle rollout walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="ft-title">
+    <title id="ft-title">Twenty users shown as dots, with a feature flag service turning the new checkout on for a growing share</title>
+
+    <circle class="ft-user" style="--k: 1" cx="90" cy="90" r="16" />
+    <circle class="ft-user" style="--k: 2" cx="146" cy="90" r="16" />
+    <circle class="ft-user" style="--k: 3" cx="202" cy="90" r="16" />
+    <circle class="ft-user" style="--k: 4" cx="258" cy="90" r="16" />
+    <circle class="ft-user" style="--k: 5" cx="314" cy="90" r="16" />
+    <circle class="ft-user" style="--k: 6" cx="90" cy="138" r="16" />
+    <circle class="ft-user" style="--k: 7" cx="146" cy="138" r="16" />
+    <circle class="ft-user" style="--k: 8" cx="202" cy="138" r="16" />
+    <circle class="ft-user" style="--k: 9" cx="258" cy="138" r="16" />
+    <circle class="ft-user" style="--k: 10" cx="314" cy="138" r="16" />
+    <circle class="ft-user" style="--k: 11" cx="90" cy="186" r="16" />
+    <circle class="ft-user" style="--k: 12" cx="146" cy="186" r="16" />
+    <circle class="ft-user" style="--k: 13" cx="202" cy="186" r="16" />
+    <circle class="ft-user" style="--k: 14" cx="258" cy="186" r="16" />
+    <circle class="ft-user" style="--k: 15" cx="314" cy="186" r="16" />
+    <circle class="ft-user" style="--k: 16" cx="90" cy="234" r="16" />
+    <circle class="ft-user" style="--k: 17" cx="146" cy="234" r="16" />
+    <circle class="ft-user" style="--k: 18" cx="202" cy="234" r="16" />
+    <circle class="ft-user" style="--k: 19" cx="258" cy="234" r="16" />
+    <circle class="ft-user" style="--k: 20" cx="314" cy="234" r="16" />
+    <text class="sub" x="202" y="278">20 users · filled = new checkout</text>
+
+    <rect class="ft-flag" x="400" y="40" width="360" height="110" rx="16" />
+    <text class="lbl" x="580" y="74">Flag service</text>
+    <text class="mono" x="580" y="108" data-label="flag">new-checkout: OFF</text>
+    <text class="sub" x="580" y="132" data-label="note">deployed, but no user sees it yet</text>
+
+    <rect class="ft-code" x="400" y="180" width="360" height="90" rx="12" />
+    <text class="mono" x="580" y="212">if (flags.isOn("new-checkout", user))</text>
+    <text class="mono" x="580" y="236">  newCheckout(); else oldCheckout();</text>
+  </svg>
+</PatternScene>
+
+<style>
+  .ft-user {
+    fill: #22c55e;
+    stroke: var(--border);
+    stroke-width: 2;
+    fill-opacity: clamp(0, calc(var(--rollout) - var(--k) + 1), 1);
+    transition: fill-opacity .5s ease;
+  }
+  .ft-flag, .ft-code { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+
+  :global(.pattern-scene)[data-stage="kill"] .ft-flag { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-stage="kill"] .ft-user { fill: #f43f5e; }
+</style>

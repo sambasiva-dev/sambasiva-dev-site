@@ -1,0 +1,84 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'normal' },
+    labels: { timing: 'one request · p99 900 ms when replica 1 is busy' },
+    title: 'One slow replica sets the latency',
+    text: 'Most requests are fast, but about one in a hundred lands on a busy replica. The caller waits for that slow tail, and the user feels it.'
+  },
+  {
+    attrs: { stage: 'hedge' },
+    labels: { timing: 'no reply after 50 ms · send a second copy to replica 2' },
+    title: 'Hedge: send a second copy',
+    text: 'If the first reply has not arrived after a short delay, close to the 95th percentile, send the same request to another replica and wait for whichever answers first.'
+  },
+  {
+    attrs: { stage: 'winner' },
+    labels: { timing: 'replica 2 answers first · the other request is cancelled · p99 180 ms' },
+    title: 'Take the first answer, cancel the rest',
+    text: 'The first reply wins and the slower request is cancelled. Hedges fire only for slow requests, so the extra load is a small share of traffic.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated hedged requests walkthrough">
+  <svg viewBox="0 0 800 290" role="img" aria-labelledby="hd-title">
+    <title id="hd-title">A client sending a request to replica 1, then a hedged copy to replica 2 that answers first</title>
+
+    <rect x="40" y="40" width="130" height="220" rx="16" />
+    <text class="lbl" x="105" y="140">Client</text>
+    <text class="sub" x="105" y="164">timer: 50 ms</text>
+
+    <line class="wire" x1="170" y1="75" x2="380" y2="75" />
+    <line class="wire" x1="170" y1="225" x2="380" y2="225" />
+
+    <rect x="380" y="40" width="240" height="70" rx="12" />
+    <text class="lbl" x="500" y="70">Replica 1</text>
+    <text class="sub" x="500" y="92">busy · slow tail</text>
+
+    <rect x="380" y="190" width="240" height="70" rx="12" />
+    <text class="lbl" x="500" y="220">Replica 2</text>
+    <text class="sub" x="500" y="242">idle</text>
+
+    <text class="mono" x="400" y="284" data-label="timing">one request · p99 900 ms when replica 1 is busy</text>
+
+    <circle class="pk hd-1" cx="170" cy="75" r="7" />
+    <circle class="pk hd-2" cx="170" cy="225" r="7" />
+    <circle class="pk hd-ret" cx="380" cy="225" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .hd-1 { fill: #f59e0b; }
+  .hd-2 { fill: var(--accent); }
+  .hd-ret { fill: #22c55e; }
+
+  :global(.pattern-scene.is-playing[data-stage="normal"]) .hd-1,
+  :global(.pattern-scene.is-playing[data-stage="hedge"]) .hd-1 { animation: hd-slow 3.6s linear infinite; }
+  :global(.pattern-scene.is-playing[data-stage="hedge"]) .hd-2,
+  :global(.pattern-scene.is-playing[data-stage="winner"]) .hd-2 { animation: hd-fast 1.2s ease-in-out .9s infinite; }
+  :global(.pattern-scene.is-playing[data-stage="winner"]) .hd-1 { animation: none; opacity: 0; }
+  :global(.pattern-scene.is-playing[data-stage="winner"]) .hd-ret { animation: hd-back 1.2s ease-in-out 1.3s infinite; }
+  :global(.pattern-scene[data-stage="winner"]) .hd-1 { stroke: #f43f5e; }
+
+  @keyframes hd-slow {
+    0% { transform: translateX(0); opacity: 0; }
+    5% { opacity: 1; }
+    95% { transform: translateX(210px); opacity: 1; }
+    100% { transform: translateX(210px); opacity: 0; }
+  }
+  @keyframes hd-fast {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(210px); opacity: 1; }
+    100% { transform: translateX(210px); opacity: 0; }
+  }
+  @keyframes hd-back {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(-210px); opacity: 1; }
+    100% { transform: translateX(-210px); opacity: 0; }
+  }
+</style>

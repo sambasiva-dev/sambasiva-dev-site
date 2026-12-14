@@ -1,0 +1,114 @@
+---
+// Animated slides for the solution in the transactional outbox article: one transaction, a relay, and an at-least-once resend.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'tx' },
+    labels: { row: 'outbox: pending', sql: 'BEGIN; INSERT orders; INSERT outbox_events; COMMIT' },
+    title: 'Write the event in the same transaction',
+    text: 'The order and an OrderPlaced row go into outbox_events in one local transaction. Both rows are saved, or neither is.'
+  },
+  {
+    attrs: { stage: 'relay' },
+    labels: { row: 'outbox: pending', sql: 'SELECT … WHERE published_at IS NULL' },
+    title: 'A relay publishes from the outbox',
+    text: 'The broker is no longer part of the business transaction. A relay reads unpublished rows and sends each one. If the broker is down, the rows wait in the table.'
+  },
+  {
+    attrs: { stage: 'sent' },
+    labels: { row: 'outbox: published', sql: 'UPDATE outbox_events SET published_at = now()' },
+    title: 'Mark the row only after the broker confirms',
+    text: 'The relay sets published_at after the broker acknowledges the event. An unconfirmed row stays pending until the next run.'
+  },
+  {
+    attrs: { stage: 'retry' },
+    labels: { row: 'outbox: pending again', sql: 'crash before UPDATE → row stays pending' },
+    title: 'A crash causes a resend, not a loss',
+    text: 'If the relay dies after publishing but before marking the row, the event is sent again. Delivery is at least once, so consumers must be idempotent.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated outbox solution: one transaction, a relay, and a resend on crash">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="so-title">
+    <title id="so-title">The order and an outbox row are saved in one transaction, a relay publishes the row to a broker, and the row is marked published only after the broker confirms</title>
+
+    <rect class="so-frame" x="30" y="30" width="250" height="230" rx="16" />
+    <text class="lbl" x="155" y="60">Order service</text>
+
+    <rect class="so-db" x="60" y="80" width="190" height="150" rx="12" />
+    <text class="sub" x="155" y="102">Order database</text>
+    <rect class="so-row so-order" x="76" y="116" width="158" height="30" rx="8" />
+    <text class="mono" x="155" y="136">orders</text>
+    <rect class="so-row so-outbox" x="76" y="160" width="158" height="30" rx="8" />
+    <text class="mono" x="155" y="180" data-label="row">outbox: none yet</text>
+
+    <rect class="so-relay" x="330" y="110" width="110" height="90" rx="14" />
+    <text class="lbl" x="385" y="146">Relay</text>
+    <text class="sub" x="385" y="170">polls outbox</text>
+
+    <rect class="so-broker" x="540" y="30" width="230" height="230" rx="16" />
+    <text class="lbl" x="655" y="60">Message broker</text>
+    <rect class="so-event" x="575" y="100" width="160" height="36" rx="18" />
+    <text class="mono so-event-label" x="655" y="123">OrderPlaced #1042</text>
+    <rect class="so-event so-dup" x="575" y="150" width="160" height="36" rx="18" />
+    <text class="mono so-dup-label" x="655" y="173">duplicate #1042</text>
+
+    <circle class="so-pk" cx="155" cy="175" r="7" />
+    <text class="mono so-sql" x="400" y="282" data-label="sql">BEGIN; INSERT orders; INSERT outbox_events; COMMIT</text>
+  </svg>
+</PatternScene>
+
+<style>
+  :global(.pattern-scene) .so-frame { fill: var(--bg); stroke: var(--border); stroke-dasharray: 6 6; }
+  :global(.pattern-scene) .so-db,
+  :global(.pattern-scene) .so-relay,
+  :global(.pattern-scene) .so-broker { fill: var(--surface); transition: stroke .4s ease; }
+  :global(.pattern-scene) .so-row { fill: var(--surface); stroke: var(--border); transition: stroke .4s ease, fill .4s ease; }
+  :global(.pattern-scene) .so-event { fill: var(--accent-soft); stroke: var(--accent); opacity: 0; transition: opacity .4s ease; }
+  :global(.pattern-scene) .so-dup { stroke: #f59e0b; fill: rgba(245, 158, 11, .12); }
+  :global(.pattern-scene) .so-pk { fill: var(--accent); opacity: 0; }
+  :global(.pattern-scene) .so-sql { fill: var(--heading); font-weight: 700; }
+  :global(.pattern-scene) .so-event-label,
+  :global(.pattern-scene) .so-dup-label { opacity: 0; transition: opacity .4s ease; }
+
+  /* Step 1: both rows are written in one transaction. */
+  :global(.pattern-scene)[data-stage="tx"] .so-order,
+  :global(.pattern-scene)[data-stage="tx"] .so-outbox,
+  :global(.pattern-scene)[data-stage="relay"] .so-order,
+  :global(.pattern-scene)[data-stage="sent"] .so-order,
+  :global(.pattern-scene)[data-stage="retry"] .so-order { stroke: var(--accent); }
+
+  /* Step 2: the relay picks up the pending row. */
+  :global(.pattern-scene)[data-stage="relay"] .so-outbox,
+  :global(.pattern-scene)[data-stage="retry"] .so-outbox { stroke: #f59e0b; }
+  :global(.pattern-scene)[data-stage="relay"] .so-relay { stroke: var(--accent); }
+
+  /* Step 3: the broker confirms, so the row is marked published. */
+  :global(.pattern-scene)[data-stage="sent"] .so-outbox { stroke: #22c55e; fill: rgba(34, 197, 94, .12); }
+  :global(.pattern-scene)[data-stage="sent"] .so-event,
+  :global(.pattern-scene)[data-stage="retry"] .so-event:not(.so-dup) { opacity: 1; }
+  :global(.pattern-scene)[data-stage="sent"] .so-event-label,
+  :global(.pattern-scene)[data-stage="retry"] .so-event-label { opacity: 1; }
+
+  /* Step 4: the crash happens before the UPDATE, so the event goes out again. */
+  :global(.pattern-scene)[data-stage="retry"] .so-dup,
+  :global(.pattern-scene)[data-stage="retry"] .so-dup-label { opacity: 1; }
+  :global(.pattern-scene)[data-stage="retry"] .so-pk { fill: #f59e0b; }
+
+  :global(.pattern-scene).is-playing[data-stage="tx"] .so-row { animation: so-flash 1.2s ease-in-out 2; }
+  :global(.pattern-scene).is-playing[data-stage="relay"] .so-pk,
+  :global(.pattern-scene).is-playing[data-stage="retry"] .so-pk { animation: so-move 1.8s ease-in-out forwards; }
+
+  @keyframes so-move {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(420px); opacity: 1; }
+    100% { transform: translateX(420px); opacity: 0; }
+  }
+  @keyframes so-flash {
+    0%, 100% { fill: var(--surface); }
+    50% { fill: var(--accent-soft); }
+  }
+</style>

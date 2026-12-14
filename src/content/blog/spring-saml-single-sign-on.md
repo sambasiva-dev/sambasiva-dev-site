@@ -1,7 +1,7 @@
 ---
 title: "Single Sign-On with Spring and SAML 2.0"
 description: "How SAML 2.0 single sign-on works, the terms you need, and how to wire a Spring Boot service provider to the OneLogin identity provider with the Spring SAML DSL."
-pubDate: 2018-09-12
+pubDate: 2018-11-12
 tags: ["Spring Boot", "Spring Security", "SAML", "SSO", "OneLogin"]
 category: ["Security", "SSO"]
 draft: false

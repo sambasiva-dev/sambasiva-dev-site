@@ -1,0 +1,99 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { p1: 'ok', p2: 'ok', p3: 'ok' },
+    labels: { status: '3 of 3 pods ready and live' },
+    title: 'Liveness and readiness ask different questions',
+    text: 'Readiness asks: should this pod get traffic right now? Liveness asks: is this pod stuck and in need of a restart? The platform polls both.'
+  },
+  {
+    attrs: { p2: 'notready' },
+    labels: { status: 'pod-2 not ready: warming its cache · out of rotation' },
+    title: 'Readiness takes a pod out of rotation',
+    text: 'pod-2 is alive but still warming its cache. It fails readiness, so the load balancer stops sending it traffic. It is not restarted, and it returns when ready.'
+  },
+  {
+    attrs: { p2: 'ok', p3: 'dead' },
+    labels: { status: 'pod-3 liveness failed: deadlocked · restarting' },
+    title: 'Liveness restarts a stuck pod',
+    text: 'pod-3 is deadlocked and no longer answers its liveness probe. The platform restarts it, which is the only fix for a process that cannot recover on its own.'
+  },
+  {
+    attrs: { p3: 'ok' },
+    labels: { status: '3 of 3 pods ready and live' },
+    title: 'Healthy again, back in rotation',
+    text: 'The restarted pod passes its probes and rejoins the rotation. Users see no outage, because traffic was already flowing to the other pods.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated health checks walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="hc-title">
+    <title id="hc-title">A load balancer routing traffic to three pods, each with readiness and liveness status</title>
+
+    <rect x="260" y="30" width="280" height="50" rx="12" />
+    <text class="lbl" x="400" y="61">Load balancer</text>
+
+    <line class="wire hc-wire hc-wire-1" x1="400" y1="80" x2="180" y2="140" />
+    <line class="wire hc-wire hc-wire-2" x1="400" y1="80" x2="400" y2="140" />
+    <line class="wire hc-wire hc-wire-3" x1="400" y1="80" x2="620" y2="140" />
+
+    <g class="hc-pod hc-pod-1">
+      <rect x="80" y="140" width="200" height="130" rx="16" />
+      <text class="lbl" x="180" y="166">pod-1</text>
+      <rect class="hc-pill hc-live hc-live-1" x="100" y="180" width="80" height="24" rx="12" />
+      <text class="mono" x="140" y="197">live</text>
+      <rect class="hc-pill hc-ready hc-ready-1" x="190" y="180" width="80" height="24" rx="12" />
+      <text class="mono" x="230" y="197">ready</text>
+      <circle class="hc-beat hc-beat-1" cx="180" cy="232" r="10" />
+      <text class="sub" x="180" y="258">serving traffic</text>
+    </g>
+
+    <g class="hc-pod hc-pod-2">
+      <rect x="300" y="140" width="200" height="130" rx="16" />
+      <text class="lbl" x="400" y="166">pod-2</text>
+      <rect class="hc-pill hc-live hc-live-2" x="320" y="180" width="80" height="24" rx="12" />
+      <text class="mono" x="360" y="197">live</text>
+      <rect class="hc-pill hc-ready hc-ready-2" x="410" y="180" width="80" height="24" rx="12" />
+      <text class="mono" x="450" y="197">ready</text>
+      <circle class="hc-beat hc-beat-2" cx="400" cy="232" r="10" />
+      <text class="sub" x="400" y="258">cache warming</text>
+    </g>
+
+    <g class="hc-pod hc-pod-3">
+      <rect x="520" y="140" width="200" height="130" rx="16" />
+      <text class="lbl" x="620" y="166">pod-3</text>
+      <rect class="hc-pill hc-live hc-live-3" x="540" y="180" width="80" height="24" rx="12" />
+      <text class="mono" x="580" y="197">live</text>
+      <rect class="hc-pill hc-ready hc-ready-3" x="630" y="180" width="80" height="24" rx="12" />
+      <text class="mono" x="670" y="197">ready</text>
+      <circle class="hc-beat hc-beat-3" cx="620" cy="232" r="10" />
+      <text class="sub" x="620" y="258">serving traffic</text>
+    </g>
+
+    <text class="mono" x="400" y="290" data-label="status">3 of 3 pods ready and live</text>
+  </svg>
+</PatternScene>
+
+<style>
+  .hc-wire { transition: opacity .5s ease; }
+  .hc-pod rect:first-of-type { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .hc-pill rect, rect.hc-pill { fill: rgba(34, 197, 94, .12); stroke: #22c55e; transition: stroke .4s ease, fill .4s ease; }
+  .hc-beat { fill: #22c55e; animation: hc-pulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+  :global(.pattern-scene)[data-p2="notready"] .hc-pod-2 > rect:first-of-type { stroke: #f59e0b; }
+  :global(.pattern-scene)[data-p2="notready"] .hc-ready-2 { fill: rgba(245, 158, 11, .14); stroke: #f59e0b; }
+  :global(.pattern-scene)[data-p2="notready"] .hc-wire-2 { stroke-dasharray: 4 6; opacity: .3; }
+  :global(.pattern-scene)[data-p2="notready"] .hc-beat-2 { fill: #f59e0b; }
+  :global(.pattern-scene)[data-p3="dead"] .hc-pod-3 > rect:first-of-type { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-p3="dead"] .hc-live-3 { fill: rgba(244, 63, 94, .14); stroke: #f43f5e; }
+  :global(.pattern-scene)[data-p3="dead"] .hc-beat-3 { animation: none; opacity: 0; }
+  :global(.pattern-scene)[data-p3="dead"] .hc-wire-3 { stroke-dasharray: 4 6; opacity: .3; }
+
+  @keyframes hc-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.35); }
+  }
+</style>

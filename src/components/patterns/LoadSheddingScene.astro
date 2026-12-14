@@ -1,0 +1,118 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'calm' },
+    vars: { '--load': '0.5' },
+    labels: { gauge: 'load 50%', result: 'every request served in 120 ms' },
+    title: 'Normal load, plenty of headroom',
+    text: 'Every request is served quickly. The service has spare capacity, so nothing needs to be refused.'
+  },
+  {
+    attrs: { stage: 'overload' },
+    vars: { '--load': '1' },
+    labels: { gauge: 'load 140%', result: 'queue grows · 9 s latency · timeouts' },
+    title: 'A spike overloads the service',
+    text: 'Requests queue up and every response slows down. Clients time out and retry, which adds even more load to a service that is already drowning.'
+  },
+  {
+    attrs: { stage: 'shed' },
+    vars: { '--load': '0.9' },
+    labels: { gauge: 'load 90%', result: 'browse shed with 503 · checkout served' },
+    title: 'Shed low-priority work early',
+    text: 'The service refuses browse requests immediately with a cheap 503 and Retry-After. Capacity goes to checkout, which is the work that earns revenue.'
+  },
+  {
+    attrs: { stage: 'recover' },
+    vars: { '--load': '0.55' },
+    labels: { gauge: 'load 55%', result: 'latency back to 130 ms' },
+    title: 'Recover without a restart',
+    text: 'When load falls, shedding stops and browse traffic returns. Clients that respect Retry-After come back gradually instead of all at once.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated load shedding walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="ls-title">
+    <title id="ls-title">Clients sending checkout and browse requests to a service, with a load gauge showing overload and shedding</title>
+
+    <rect x="40" y="50" width="140" height="200" rx="14" />
+    <text class="lbl" x="110" y="80">Clients</text>
+    <text class="sub" x="110" y="102">checkout + browse</text>
+
+    <line class="wire" x1="180" y1="150" x2="300" y2="150" />
+    <rect class="ls-server" x="300" y="50" width="200" height="200" rx="16" />
+    <text class="lbl" x="400" y="90">Checkout service</text>
+    <text class="sub" x="400" y="112">200 worker threads</text>
+
+    <line class="wire" x1="500" y1="150" x2="620" y2="150" />
+    <rect x="620" y="50" width="140" height="200" rx="14" />
+    <text class="lbl" x="690" y="80">Served</text>
+    <text class="sub" x="690" y="102">responses</text>
+
+    <rect class="ls-track" x="540" y="50" width="28" height="200" rx="8" />
+    <rect class="ls-fill" x="540" y="50" width="28" height="200" rx="8" />
+    <text class="mono" x="554" y="272" data-label="gauge">load 50%</text>
+
+    <text class="mono" x="400" y="290" data-label="result">every request served in 120 ms</text>
+
+    <circle class="pk ls-req" style="--d: 0s" cx="180" cy="90" r="7" />
+    <circle class="pk ls-req" style="--d: .7s" cx="180" cy="170" r="7" />
+    <circle class="pk ls-ok" style="--d: .35s" cx="180" cy="130" r="7" />
+    <circle class="pk ls-ok" style="--d: 1.05s" cx="180" cy="210" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .ls-server { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .ls-track { fill: var(--border); stroke: none; }
+  .ls-fill {
+    fill: var(--accent);
+    stroke: none;
+    transform: scaleY(var(--load));
+    transform-box: fill-box;
+    transform-origin: bottom;
+    transition: transform .6s ease, fill .4s ease;
+  }
+  .ls-req { fill: #94a3b8; }
+  .ls-ok { fill: #22c55e; }
+
+  :global(.pattern-scene)[data-stage="overload"] .ls-fill { fill: #f43f5e; }
+  :global(.pattern-scene)[data-stage="overload"] .ls-server { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-stage="shed"] .ls-server { stroke: #f59e0b; }
+
+  :global(.pattern-scene.is-playing[data-stage="calm"]) .ls-req,
+  :global(.pattern-scene.is-playing[data-stage="recover"]) .ls-req { animation: ls-in 1.4s ease-in var(--d, 0s) infinite; }
+  :global(.pattern-scene.is-playing[data-stage="calm"]) .ls-ok,
+  :global(.pattern-scene.is-playing[data-stage="recover"]) .ls-ok,
+  :global(.pattern-scene.is-playing[data-stage="shed"]) .ls-ok { animation: ls-pass 1.8s ease-in-out var(--d, 0s) infinite; }
+  :global(.pattern-scene.is-playing[data-stage="overload"]) .ls-req,
+  :global(.pattern-scene.is-playing[data-stage="overload"]) .ls-ok { animation: ls-stuck 1.6s ease-out var(--d, 0s) both; }
+  :global(.pattern-scene.is-playing[data-stage="shed"]) .ls-req { animation: ls-bounce 1.4s ease-in-out var(--d, 0s) infinite; fill: #f43f5e; }
+
+  @keyframes ls-in {
+    0% { transform: translateX(0); opacity: 0; }
+    15% { opacity: 1; }
+    85% { transform: translateX(110px); opacity: 1; }
+    100% { transform: translateX(110px); opacity: 0; }
+  }
+  @keyframes ls-pass {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { transform: translateX(430px); opacity: 1; }
+    100% { transform: translateX(430px); opacity: 0; }
+  }
+  @keyframes ls-stuck {
+    0% { transform: translateX(0); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateX(90px); opacity: 1; }
+  }
+  @keyframes ls-bounce {
+    0% { transform: translateX(0); opacity: 0; }
+    15% { opacity: 1; }
+    50% { transform: translateX(-50px); opacity: 1; }
+    85% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+  }
+</style>

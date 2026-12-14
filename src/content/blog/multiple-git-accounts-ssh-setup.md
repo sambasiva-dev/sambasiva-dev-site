@@ -1,7 +1,7 @@
 ---
 title: "Working With Multiple Git Accounts: Separate SSH Keys, Per-Folder Identity, and Pushing as the Right User"
 description: "How to use a work and a personal GitHub account on the same machine: HTTPS with the GitHub CLI first, then SSH with separate keys and host aliases, folder-based git identities with includeIf, and how to make sure every commit and push goes out under the account you choose."
-pubDate: 2026-10-07
+pubDate: 2026-11-07
 tags: ["Git", "GitHub", "SSH", "Developer Setup", "Productivity"]
 category: ["DevOps", "Git"]
 draft: false

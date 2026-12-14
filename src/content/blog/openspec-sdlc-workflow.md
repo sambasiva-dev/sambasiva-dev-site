@@ -1,8 +1,7 @@
 ---
 title: "Spec-Driven Delivery with OpenSpec, Claude Code and opencode: How the sdlc-workflow Starter Works"
 description: "A walkthrough of the openspec-sdlc-starter package for OpenSpec 2.x, which supports Claude Code and opencode: the eleven-artifact schema, persona subagents, approval gates, post-apply batch, final review, the archive ledger gate and cost tracking."
-pubDate: 2026-11-11
-updatedDate: 2026-12-10
+pubDate: 2026-12-10
 tags: ["OpenSpec", "Claude Code", "opencode", "SDLC", "AI Agents", "Spec-Driven Development"]
 category: "AI Engineering"
 draft: false

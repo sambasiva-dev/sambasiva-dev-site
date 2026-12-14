@@ -1,0 +1,133 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'v1' },
+    vars: { '--canary': '0' },
+    labels: { split: 'v1 100% · v2 0%', metrics: 'v1 error rate 0.1% · p95 205 ms' },
+    title: 'Everyone is on v1',
+    text: 'The new version v2 is deployed alongside v1, but it receives no real traffic yet. Deploying and releasing are now separate steps.'
+  },
+  {
+    attrs: { stage: 'canary' },
+    vars: { '--canary': '0.05' },
+    labels: { split: 'v2 5% · v1 95%', metrics: 'error rate: v1 0.1% · v2 0.1%' },
+    title: 'Send 5% of real traffic to v2',
+    text: 'Only a small share of users hits v2. Compare its errors and latency with v1 under the same real load, not against a guess.'
+  },
+  {
+    attrs: { stage: 'ramp' },
+    vars: { '--canary': '0.5' },
+    labels: { split: 'v2 50% · v1 50%', metrics: 'v2 p95 210 ms vs v1 205 ms' },
+    title: 'Grow the share while the metrics hold',
+    text: 'If the metrics stay within agreed limits, the share grows in steps: 5%, 25%, 50%, then 100%. Each step waits for a clean window.'
+  },
+  {
+    attrs: { stage: 'rollback' },
+    vars: { '--canary': '0' },
+    labels: { split: 'v2 0% · all traffic back on v1', metrics: 'v2 error rate 8% → rolled back' },
+    title: 'Roll back in seconds if v2 misbehaves',
+    text: 'v2 errors jump to 8%. The router sends all traffic back to v1 within seconds, and v2 is investigated without users on it.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated canary release walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="cn-title">
+    <title id="cn-title">A load balancer splitting traffic between stable v1 and canary v2, shown as a grid of requests</title>
+
+    <rect x="40" y="90" width="150" height="100" rx="14" />
+    <text class="lbl" x="115" y="130">Load balancer</text>
+    <text class="sub" x="115" y="154">weighted routing</text>
+
+    <line class="wire" x1="190" y1="120" x2="300" y2="80" />
+    <line class="wire" x1="190" y1="160" x2="300" y2="180" />
+
+    <rect class="cn-v1" x="300" y="40" width="240" height="80" rx="14" />
+    <text class="lbl" x="420" y="78">v1 · stable</text>
+    <text class="sub" x="420" y="102">4 pods</text>
+
+    <rect class="cn-v2" x="300" y="160" width="240" height="40" rx="14" />
+    <text class="lbl" x="420" y="186">v2 · canary</text>
+
+    <rect x="100" y="215" width="22" height="22" rx="4" />
+    <rect x="130" y="215" width="22" height="22" rx="4" />
+    <rect x="160" y="215" width="22" height="22" rx="4" />
+    <rect x="190" y="215" width="22" height="22" rx="4" />
+    <rect x="220" y="215" width="22" height="22" rx="4" />
+    <rect x="250" y="215" width="22" height="22" rx="4" />
+    <rect x="280" y="215" width="22" height="22" rx="4" />
+    <rect x="310" y="215" width="22" height="22" rx="4" />
+    <rect x="340" y="215" width="22" height="22" rx="4" />
+    <rect x="370" y="215" width="22" height="22" rx="4" />
+    <rect x="400" y="215" width="22" height="22" rx="4" />
+    <rect x="430" y="215" width="22" height="22" rx="4" />
+    <rect x="460" y="215" width="22" height="22" rx="4" />
+    <rect x="490" y="215" width="22" height="22" rx="4" />
+    <rect x="520" y="215" width="22" height="22" rx="4" />
+    <rect x="550" y="215" width="22" height="22" rx="4" />
+    <rect x="580" y="215" width="22" height="22" rx="4" />
+    <rect x="610" y="215" width="22" height="22" rx="4" />
+    <rect x="640" y="215" width="22" height="22" rx="4" />
+    <rect x="670" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 1" x="100" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 2" x="130" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 3" x="160" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 4" x="190" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 5" x="220" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 6" x="250" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 7" x="280" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 8" x="310" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 9" x="340" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 10" x="370" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 11" x="400" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 12" x="430" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 13" x="460" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 14" x="490" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 15" x="520" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 16" x="550" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 17" x="580" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 18" x="610" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 19" x="640" y="215" width="22" height="22" rx="4" />
+    <rect class="cn-over" style="--k: 20" x="670" y="215" width="22" height="22" rx="4" />
+
+    <text class="mono" x="400" y="262" data-label="split">v1 100% · v2 0%</text>
+    <text class="sub" x="400" y="286" data-label="metrics">v1 error rate 0.1% · p95 205 ms</text>
+
+    <circle class="pk cn-pk-1" cx="190" cy="100" r="7" />
+    <circle class="pk cn-pk-2" cx="190" cy="180" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .cn-v1, .cn-v2 { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .cn-over { fill: #f59e0b; stroke: none; opacity: clamp(0, calc(var(--canary) * 20 - var(--k) + 1), 1); transition: opacity .5s ease; }
+  .cn-pk-1 { fill: var(--accent); }
+  .cn-pk-2 { fill: #f59e0b; }
+
+  :global(.pattern-scene)[data-stage="v1"] .cn-v1 { stroke: var(--accent); }
+  :global(.pattern-scene)[data-stage="canary"] .cn-v2,
+  :global(.pattern-scene)[data-stage="ramp"] .cn-v2 { stroke: #f59e0b; }
+  :global(.pattern-scene)[data-stage="rollback"] .cn-v2 { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-stage="rollback"] .cn-v1 { stroke: #22c55e; }
+
+  :global(.pattern-scene.is-playing) .cn-pk-1 { animation: cn-go 1.6s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="canary"]) .cn-pk-2,
+  :global(.pattern-scene.is-playing[data-stage="ramp"]) .cn-pk-2 { animation: cn-go 1.6s ease-in-out .8s infinite; }
+  :global(.pattern-scene.is-playing[data-stage="rollback"]) .cn-pk-2 { animation: cn-bounce 1.4s ease-in-out infinite; fill: #f43f5e; }
+
+  @keyframes cn-go {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(110px); opacity: 1; }
+    100% { transform: translateX(110px); opacity: 0; }
+  }
+  @keyframes cn-bounce {
+    0% { transform: translateX(0); opacity: 0; }
+    15% { opacity: 1; }
+    50% { transform: translateX(-50px); opacity: 1; }
+    85% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+  }
+</style>

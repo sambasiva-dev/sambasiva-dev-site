@@ -1,0 +1,119 @@
+---
+// Body of a system design pattern article. Each pattern is a blog post whose MDX file renders this component with its slug.
+// The copy, code samples and related links come from src/data/system-design-patterns.ts.
+import CodeTabs from '../CodeTabs.astro';
+import { getPatternBySlug } from '../../data/system-design-patterns';
+import { patternScenes } from './scenes';
+
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const pattern = getPatternBySlug(slug);
+if (!pattern) throw new Error(`Unknown system design pattern: ${slug}`);
+const Scene = patternScenes[pattern.slug];
+
+// Pattern copy is authored in this repo. Escape it, then allow **bold** only.
+const formatText = (text: string) => text
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+---
+<div class="pattern-article">
+  <div class="pattern-block">
+    <p class="eyebrow">THE PROBLEM</p>
+    <h2>{pattern.problem.title}</h2>
+    <p>{pattern.problem.scenario}</p>
+    <ul>
+      {pattern.problem.points.map(point => <li set:html={formatText(point)} />)}
+    </ul>
+  </div>
+
+  <div class="pattern-block">
+    <p class="eyebrow">SEE IT IN MOTION</p>
+    {Scene ? <Scene /> : <p class="muted-small">An animated walkthrough for this pattern is coming soon.</p>}
+  </div>
+
+  <div class="pattern-block">
+    <p class="eyebrow">THE SOLUTION</p>
+    <h2>How the pattern contains the problem</h2>
+    <p set:html={formatText(pattern.solution.intro)} />
+    <ul>
+      {pattern.solution.points.map(point => <li set:html={formatText(point)} />)}
+    </ul>
+  </div>
+
+  {pattern.code && (
+    <div class="pattern-block">
+      <p class="eyebrow">IMPLEMENTATION</p>
+      {pattern.implementationIntro?.map(paragraph => <p set:html={formatText(paragraph)} />)}
+      <CodeTabs examples={pattern.code} />
+    </div>
+  )}
+
+  <div class="pattern-block pattern-two-col">
+    <div>
+      <p class="eyebrow">TRADE-OFFS</p>
+      <ul>
+        {pattern.tradeoffs.map(item => <li set:html={formatText(item)} />)}
+      </ul>
+    </div>
+    <div>
+      <p class="eyebrow">AVOID WHEN</p>
+      <ul>
+        {pattern.avoidWhen.map(item => <li set:html={formatText(item)} />)}
+      </ul>
+    </div>
+  </div>
+
+  {pattern.alternatives && (
+    <div class="pattern-block">
+      <p class="eyebrow">ALTERNATIVES</p>
+      <h2>{pattern.alternatives.title}</h2>
+      <p set:html={formatText(pattern.alternatives.intro)} />
+      {pattern.alternatives.options.map(option => (
+        <div class="alt-option">
+          <h3 set:html={formatText(option.title)} />
+          <p set:html={formatText(option.body)} />
+          <p class="alt-meta"><strong>Fits when:</strong> <span set:html={formatText(option.fitsWhen)} /></p>
+          <p class="alt-meta"><strong>Watch out:</strong> <span set:html={formatText(option.watchOut)} /></p>
+          {option.code && <CodeTabs examples={option.code} />}
+        </div>
+      ))}
+      {pattern.alternatives.choose && (
+        <>
+          <p class="eyebrow">WHICH ONE TO CHOOSE</p>
+          <ul>
+            {pattern.alternatives.choose.map(item => <li set:html={formatText(item)} />)}
+          </ul>
+        </>
+      )}
+      {pattern.alternatives.reading && (
+        <>
+          <p class="eyebrow">FURTHER READING</p>
+          <ul>
+            {pattern.alternatives.reading.map(link => <li><a href={link.href}>{link.label}</a></li>)}
+          </ul>
+        </>
+      )}
+    </div>
+  )}
+
+</div>
+
+<style>
+  .pattern-block { margin-bottom: 2.5rem; }
+  .pattern-block h2 { margin: .25rem 0 .75rem; }
+  .pattern-block ul { padding-left: 1.2rem; line-height: 1.7; }
+  .pattern-block li { margin-bottom: .5rem; }
+  .pattern-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .related-list { list-style: none; padding: 0; }
+  .alt-option { margin: 1.25rem 0; padding-left: 1rem; border-left: 3px solid currentColor; opacity: .95; }
+  .alt-option h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+  .alt-option p { margin: .35rem 0; line-height: 1.65; }
+  .alt-meta { font-size: .95rem; opacity: .85; }
+  @media (max-width: 720px) {
+    .pattern-two-col { grid-template-columns: 1fr; }
+  }
+</style>

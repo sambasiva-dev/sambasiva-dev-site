@@ -1,0 +1,115 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { workers: '1', dead: 'none' },
+    vars: { '--backlog': '8' },
+    labels: { queue: 'backlog: 900 messages', worker: '1 worker · about 40 msg/s' },
+    title: 'One consumer cannot keep up',
+    text: 'The producer sends faster than a single consumer can process. The backlog keeps growing, and so does the delay for every new message.'
+  },
+  {
+    attrs: { workers: '3' },
+    vars: { '--backlog': '5' },
+    labels: { queue: 'backlog draining', worker: '3 workers · about 120 msg/s' },
+    title: 'Add competing consumers',
+    text: 'More workers read from the same queue. Each message goes to exactly one worker, so the work is split rather than repeated.'
+  },
+  {
+    attrs: { dead: 'w2' },
+    labels: { queue: 'worker 2 died before acknowledging', worker: 'its message is redelivered to another worker' },
+    title: 'A failed worker does not lose work',
+    text: 'If a worker dies before it acknowledges a message, the broker redelivers that message to another worker. Handlers must therefore be idempotent.'
+  },
+  {
+    attrs: { dead: 'none' },
+    vars: { '--backlog': '0' },
+    labels: { queue: 'backlog: 0', worker: '3 workers · idle' },
+    title: 'Drain, then scale down',
+    text: 'When the queue empties, the extra workers sit idle, so scale them down or let autoscaling do it. Ordering is not guaranteed across workers.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated competing consumers walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="cc-title">
+    <title id="cc-title">A producer filling a queue that several workers read from, with one worker failing and its message redelivered</title>
+
+    <rect x="40" y="100" width="130" height="100" rx="14" />
+    <text class="lbl" x="105" y="150">Producer</text>
+    <text class="sub" x="105" y="172">orders</text>
+    <line class="wire" x1="170" y1="150" x2="230" y2="150" />
+
+    <rect class="cc-queue" x="230" y="40" width="160" height="200" rx="14" />
+    <rect class="cc-msg" style="--k: 1" x="246" y="58" width="128" height="16" rx="4" />
+    <rect class="cc-msg" style="--k: 2" x="246" y="80" width="128" height="16" rx="4" />
+    <rect class="cc-msg" style="--k: 3" x="246" y="102" width="128" height="16" rx="4" />
+    <rect class="cc-msg" style="--k: 4" x="246" y="124" width="128" height="16" rx="4" />
+    <rect class="cc-msg" style="--k: 5" x="246" y="146" width="128" height="16" rx="4" />
+    <rect class="cc-msg" style="--k: 6" x="246" y="168" width="128" height="16" rx="4" />
+    <rect class="cc-msg" style="--k: 7" x="246" y="190" width="128" height="16" rx="4" />
+    <rect class="cc-msg" style="--k: 8" x="246" y="212" width="128" height="16" rx="4" />
+    <text class="sub" x="310" y="268" data-label="queue">backlog: 900 messages</text>
+
+    <line class="wire" x1="390" y1="68" x2="480" y2="68" />
+    <g class="cc-worker">
+      <rect x="480" y="40" width="200" height="56" rx="12" />
+      <text class="lbl" x="580" y="73">Worker 1</text>
+    </g>
+
+    <g class="cc-extra">
+      <line class="wire" x1="390" y1="148" x2="480" y2="148" />
+      <line class="wire" x1="390" y1="228" x2="480" y2="228" />
+      <g class="cc-w2">
+        <rect x="480" y="120" width="200" height="56" rx="12" />
+        <text class="lbl" x="580" y="153">Worker 2</text>
+        <text class="cc-x" x="650" y="158">✕</text>
+      </g>
+      <g class="cc-w3">
+        <rect x="480" y="200" width="200" height="56" rx="12" />
+        <text class="lbl" x="580" y="233">Worker 3</text>
+      </g>
+      <circle class="pk cc-pk cc-pk-2" cx="395" cy="148" r="7" />
+      <circle class="pk cc-pk cc-pk-3" cx="395" cy="228" r="7" />
+    </g>
+
+    <text class="sub" x="580" y="284" data-label="worker">1 worker · about 40 msg/s</text>
+    <circle class="pk cc-pk cc-pk-1" cx="395" cy="68" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .cc-queue { fill: var(--bg); stroke: var(--border); }
+  .cc-msg { fill: var(--accent); stroke: none; opacity: clamp(0, calc(var(--backlog) - var(--k) + 1), 1); transition: opacity .5s ease; }
+  .cc-extra { opacity: 0; transition: opacity .5s ease; }
+  .cc-w2, .cc-w3, .cc-worker { transition: opacity .4s ease; }
+  .cc-w2 rect, .cc-w3 rect, .cc-worker rect { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .cc-x { fill: #f43f5e; font-size: 30px; font-weight: 800; text-anchor: middle; opacity: 0; transition: opacity .3s ease; }
+  .cc-pk { fill: var(--accent); }
+  .cc-pk-2, .cc-pk-3 { fill: #22c55e; }
+
+  :global(.pattern-scene)[data-workers="3"] .cc-extra { opacity: 1; }
+  :global(.pattern-scene)[data-dead="w2"] .cc-w2 rect { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-dead="w2"] .cc-x { opacity: 1; }
+
+  :global(.pattern-scene.is-playing) .cc-pk { animation: cc-go 1.4s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing) .cc-pk-2 { animation-delay: .45s; }
+  :global(.pattern-scene.is-playing) .cc-pk-3 { animation-delay: .9s; }
+  :global(.pattern-scene.is-playing[data-dead="w2"]) .cc-pk-2 { animation: cc-bounce 1.4s ease-in-out infinite; fill: #f43f5e; }
+
+  @keyframes cc-go {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(85px); opacity: 1; }
+    100% { transform: translateX(85px); opacity: 0; }
+  }
+  @keyframes cc-bounce {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    45% { transform: translateX(40px); opacity: 1; }
+    70% { transform: translateX(0); opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+  }
+</style>

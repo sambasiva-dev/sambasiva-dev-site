@@ -1,0 +1,107 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'route' },
+    vars: { '--s1': '0.1', '--s2': '0.1', '--s3': '0.1', '--s4': '0.1' },
+    labels: { note: 'hash(customerId) % 4 picks the shard' },
+    title: 'Hash the key to choose a shard',
+    text: 'The router hashes the customer ID and picks a shard. The same key always lands on the same shard, so its data is found by computing where it is.'
+  },
+  {
+    vars: { '--s1': '0.5', '--s2': '0.5', '--s3': '0.5', '--s4': '0.5' },
+    labels: { note: 'each shard runs at about half capacity' },
+    title: 'Good keys spread the load',
+    text: 'When the key space is well distributed, every shard carries a similar load. Adding shards then adds capacity evenly.'
+  },
+  {
+    attrs: { stage: 'hot' },
+    vars: { '--s1': '0.25', '--s2': '1', '--s3': '0.2', '--s4': '0.3' },
+    labels: { note: 'shard 2 is at its limit while the others sit idle' },
+    title: 'A hot key overloads one shard',
+    text: 'One very active customer, or a field with few distinct values, sends most writes to one key. That shard maxes out while the others sit idle.'
+  },
+  {
+    attrs: { stage: 'split' },
+    vars: { '--s1': '0.5', '--s2': '0.55', '--s3': '0.5', '--s4': '0.5' },
+    labels: { note: 'the hot key is split into sub-keys across shards' },
+    title: 'Split the hot key',
+    text: 'Add a suffix or a composite key, so the writes for that customer spread over several shards. Reads for that key then fan out to those shards.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated sharding walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="sh-title">
+    <title id="sh-title">Requests routed by a hash to four shards, with bars showing each shard's load</title>
+
+    <rect x="40" y="100" width="130" height="100" rx="14" />
+    <text class="lbl" x="105" y="140">Requests</text>
+    <text class="sub" x="105" y="162">customer IDs</text>
+    <line class="wire" x1="170" y1="150" x2="230" y2="150" />
+
+    <rect x="230" y="100" width="130" height="100" rx="14" />
+    <text class="lbl" x="295" y="140">Router</text>
+    <text class="sub" x="295" y="162">hash % 4</text>
+
+    <line class="wire sh-wire" x1="360" y1="150" x2="450" y2="52" />
+    <line class="wire sh-wire" x1="360" y1="150" x2="450" y2="114" />
+    <line class="wire sh-wire" x1="360" y1="150" x2="450" y2="176" />
+    <line class="wire sh-wire" x1="360" y1="150" x2="450" y2="238" />
+
+    <rect class="sh-shard" x="450" y="30" width="310" height="44" rx="10" />
+    <text class="sh-name" x="470" y="57">shard 1</text>
+    <rect class="sh-track" x="600" y="45" width="150" height="14" rx="7" />
+    <rect class="sh-bar sh-bar-1" x="600" y="45" width="150" height="14" rx="7" />
+
+    <rect class="sh-shard" x="450" y="92" width="310" height="44" rx="10" />
+    <text class="sh-name" x="470" y="119">shard 2</text>
+    <rect class="sh-track" x="600" y="107" width="150" height="14" rx="7" />
+    <rect class="sh-bar sh-bar-2" x="600" y="107" width="150" height="14" rx="7" />
+
+    <rect class="sh-shard" x="450" y="154" width="310" height="44" rx="10" />
+    <text class="sh-name" x="470" y="181">shard 3</text>
+    <rect class="sh-track" x="600" y="169" width="150" height="14" rx="7" />
+    <rect class="sh-bar sh-bar-3" x="600" y="169" width="150" height="14" rx="7" />
+
+    <rect class="sh-shard" x="450" y="216" width="310" height="44" rx="10" />
+    <text class="sh-name" x="470" y="243">shard 4</text>
+    <rect class="sh-track" x="600" y="231" width="150" height="14" rx="7" />
+    <rect class="sh-bar sh-bar-4" x="600" y="231" width="150" height="14" rx="7" />
+
+    <text class="mono" x="400" y="290" data-label="note">hash(customerId) % 4 picks the shard</text>
+
+    <circle class="pk sh-pk" cx="175" cy="150" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .sh-shard { fill: var(--bg); stroke: var(--border); }
+  .sh-name { fill: var(--heading); font-size: 15px; font-weight: 700; }
+  .sh-track { fill: var(--border); stroke: none; }
+  .sh-bar {
+    fill: var(--accent);
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: left center;
+    transition: transform .8s ease, fill .4s ease;
+  }
+  .sh-bar-1 { transform: scaleX(var(--s1)); }
+  .sh-bar-2 { transform: scaleX(var(--s2)); }
+  .sh-bar-3 { transform: scaleX(var(--s3)); }
+  .sh-bar-4 { transform: scaleX(var(--s4)); }
+  .sh-pk { fill: #22c55e; }
+
+  :global(.pattern-scene)[data-stage="hot"] .sh-bar-2 { fill: #f43f5e; }
+  :global(.pattern-scene)[data-stage="split"] .sh-bar-2 { fill: #f59e0b; }
+
+  :global(.pattern-scene.is-playing) .sh-pk { animation: sh-go 1.6s ease-in-out infinite; }
+
+  @keyframes sh-go {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(55px); opacity: 1; }
+    100% { transform: translateX(55px); opacity: 0; }
+  }
+</style>

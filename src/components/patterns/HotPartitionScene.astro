@@ -1,0 +1,92 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'even' },
+    labels: { note: 'Requests spread across four partitions', key: 'keys hash evenly' },
+    title: 'Load is spread across partitions',
+    text: 'Each partition holds a share of the keys. Requests land on different partitions, so no single node is busier than the others.'
+  },
+  {
+    attrs: { stage: 'hot' },
+    labels: { note: 'One celebrity key sends most traffic to partition 2', key: 'user:42 gets 60% of writes' },
+    title: 'One key overloads its partition',
+    text: 'A single key, such as a viral post or a popular account, receives most of the traffic. Its partition saturates while the others sit idle. Adding more partitions does not help, because the whole load still lands on one key.'
+  },
+  {
+    attrs: { stage: 'salted' },
+    labels: { note: 'The key is split into sub-keys that hash to different partitions', key: 'user:42#0 … user:42#3' },
+    title: 'Split the hot key into sub-keys',
+    text: 'The hot key is salted with a bucket suffix, so its writes spread across several partitions. Reads for that key must now collect all of its sub-keys and merge the results.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated hot partition walkthrough">
+  <svg viewBox="0 0 800 290" role="img" aria-labelledby="hp-title">
+    <title id="hp-title">Four partitions receiving requests, with one overloaded partition and a hot key split into sub-keys</title>
+
+    <text class="mono" x="400" y="26" data-label="key">keys hash evenly</text>
+    <text class="sub" x="400" y="46" data-label="note">Requests spread across four partitions</text>
+
+    <g class="hp-part hp-part-0">
+      <rect x="80" y="110" width="140" height="90" rx="12" />
+      <text class="lbl" x="150" y="136">partition 0</text>
+      <rect class="hp-bar hp-bar-0" x="90" y="176" width="40" height="14" rx="4" />
+    </g>
+    <g class="hp-part hp-part-1">
+      <rect x="260" y="110" width="140" height="90" rx="12" />
+      <text class="lbl" x="330" y="136">partition 1</text>
+      <rect class="hp-bar hp-bar-1" x="270" y="176" width="40" height="14" rx="4" />
+    </g>
+    <g class="hp-part hp-part-2">
+      <rect x="440" y="110" width="140" height="90" rx="12" />
+      <text class="lbl" x="510" y="136">partition 2</text>
+      <rect class="hp-bar hp-bar-2" x="450" y="176" width="40" height="14" rx="4" />
+    </g>
+    <g class="hp-part hp-part-3">
+      <rect x="620" y="110" width="140" height="90" rx="12" />
+      <text class="lbl" x="690" y="136">partition 3</text>
+      <rect class="hp-bar hp-bar-3" x="630" y="176" width="40" height="14" rx="4" />
+    </g>
+
+    <circle class="pk hp-pk hp-pk-0" cx="400" cy="70" r="7" />
+    <circle class="pk hp-pk hp-pk-1" cx="400" cy="70" r="7" />
+    <circle class="pk hp-pk hp-pk-2" cx="400" cy="70" r="7" />
+    <circle class="pk hp-pk hp-pk-3" cx="400" cy="70" r="7" />
+
+    <text class="mono" x="400" y="270">load per partition: the bar shows writes for each node</text>
+  </svg>
+</PatternScene>
+
+<style>
+  .hp-part rect:first-of-type { fill: var(--bg); stroke: var(--border); }
+  .hp-bar { fill: var(--accent); transition: width .6s ease, fill .4s ease; }
+  .hp-pk { fill: var(--accent); }
+
+  /* Hot stage: partition 2 is saturated, the others are nearly idle. */
+  :global(.pattern-scene[data-stage="hot"]) .hp-bar { width: 16px; }
+  :global(.pattern-scene[data-stage="hot"]) .hp-bar-2 { width: 120px; fill: #f43f5e; }
+  :global(.pattern-scene[data-stage="hot"]) .hp-part-2 rect:first-of-type { stroke: #f43f5e; }
+
+  /* Packets: each one travels from the top toward a destination partition. */
+  .hp-pk-0 { --tx: -250px; --ty: 85px; }
+  .hp-pk-1 { --tx: -70px; --ty: 85px; }
+  .hp-pk-2 { --tx: 110px; --ty: 85px; }
+  .hp-pk-3 { --tx: 290px; --ty: 85px; }
+  :global(.pattern-scene[data-stage="hot"]) .hp-pk { --tx: 110px; --ty: 85px; fill: #f43f5e; }
+
+  :global(.pattern-scene.is-playing) .hp-pk { animation: hp-go 2.2s ease-in infinite; }
+  :global(.pattern-scene.is-playing) .hp-pk-1 { animation-delay: .5s; }
+  :global(.pattern-scene.is-playing) .hp-pk-2 { animation-delay: 1s; }
+  :global(.pattern-scene.is-playing) .hp-pk-3 { animation-delay: 1.5s; }
+  :global(.pattern-scene[data-stage="hot"]) .hp-pk-0 { opacity: 0; }
+
+  @keyframes hp-go {
+    0% { transform: translate(0, 0); opacity: 0; }
+    15% { opacity: 1; }
+    85% { transform: translate(var(--tx), var(--ty)); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)); opacity: 0; }
+  }
+</style>

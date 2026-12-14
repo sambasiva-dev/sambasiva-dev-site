@@ -1,7 +1,7 @@
 ---
 title: "Designing Multi-Tenant Services with Spring Boot"
 description: "A practical starting point for tenant identification, isolation, and service design."
-pubDate: 2026-10-20
+pubDate: 2026-11-20
 tags: ["Java", "Spring Boot", "Architecture"]
 category: "Architecture"
 draft: false

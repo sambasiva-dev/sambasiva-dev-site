@@ -1,0 +1,89 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'flow' },
+    labels: { traceid: 'trace 4bf92f… · traceparent header', note: 'the same trace ID is passed on every call' },
+    title: 'One request gets one trace ID',
+    text: 'The gateway creates a trace ID and passes it in a header. Each service on the path reuses that ID when it calls the next service.'
+  },
+  {
+    attrs: { stage: 'trace' },
+    labels: { note: 'each service reports a span with start, end and parent' },
+    title: 'Spans stitch into one timeline',
+    text: 'Each service reports a span with its start time, end time and parent. The tracing backend joins them by trace ID and draws a waterfall.'
+  },
+  {
+    attrs: { stage: 'slow' },
+    labels: { note: 'bank call: 2.1 s of 2.4 s total' },
+    title: 'Find the slow hop in seconds',
+    text: 'The waterfall shows where the time went. Instead of guessing which service is slow, you can see that the bank call accounts for almost all of it.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated distributed tracing walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="tr-title">
+    <title id="tr-title">One request passing through four services with a trace ID, and a waterfall of spans showing the slow bank call</title>
+
+    <text class="mono" x="400" y="26" data-label="traceid">trace 4bf92f… · traceparent header</text>
+
+    <rect x="40" y="50" width="130" height="60" rx="12" />
+    <text class="lbl" x="105" y="86">Gateway</text>
+    <line class="wire" x1="170" y1="80" x2="230" y2="80" />
+    <rect x="230" y="50" width="130" height="60" rx="12" />
+    <text class="lbl" x="295" y="86">Orders</text>
+    <line class="wire" x1="360" y1="80" x2="420" y2="80" />
+    <rect x="420" y="50" width="130" height="60" rx="12" />
+    <text class="lbl" x="485" y="86">Payments</text>
+    <line class="wire" x1="550" y1="80" x2="610" y2="80" />
+    <rect x="610" y="50" width="150" height="60" rx="12" />
+    <text class="lbl" x="685" y="86">Bank API</text>
+
+    <rect class="tr-span tr-s1" x="40" y="150" width="720" height="18" rx="4" />
+    <text class="mono tr-label tr-l1" x="50" y="163">gateway · 2.4 s</text>
+    <rect class="tr-span tr-s2" x="70" y="176" width="120" height="18" rx="4" />
+    <text class="mono tr-label tr-l2" x="78" y="189">orders</text>
+    <rect class="tr-span tr-s3" x="190" y="202" width="480" height="18" rx="4" />
+    <text class="mono tr-label tr-l3" x="198" y="215">payments</text>
+    <rect class="tr-span tr-s4" x="250" y="228" width="420" height="18" rx="4" />
+    <text class="mono tr-label tr-l4" x="258" y="241" data-label="bank">bank API</text>
+
+    <text class="mono" x="400" y="290" data-label="note">the same trace ID is passed on every call</text>
+
+    <circle class="pk tr-1" cx="170" cy="80" r="7" />
+    <circle class="pk tr-2" cx="360" cy="80" r="7" />
+    <circle class="pk tr-3" cx="550" cy="80" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .tr-span {
+    fill: var(--accent);
+    transform-box: fill-box;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform .8s ease, fill .4s ease;
+  }
+  .tr-s1 { fill: #22d3ee; }
+  .tr-label { fill: var(--bg); font-weight: 700; opacity: 0; transition: opacity .6s ease; }
+  .tr-1, .tr-2, .tr-3 { fill: var(--accent); }
+
+  :global(.pattern-scene)[data-stage="trace"] .tr-span,
+  :global(.pattern-scene)[data-stage="slow"] .tr-span { transform: scaleX(1); }
+  :global(.pattern-scene)[data-stage="trace"] .tr-label,
+  :global(.pattern-scene)[data-stage="slow"] .tr-label { opacity: 1; }
+  :global(.pattern-scene)[data-stage="slow"] .tr-s4 { fill: #f43f5e; }
+
+  :global(.pattern-scene.is-playing) .tr-1 { animation: tr-hop 1.2s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing) .tr-2 { animation: tr-hop 1.2s ease-in-out .4s infinite; }
+  :global(.pattern-scene.is-playing) .tr-3 { animation: tr-hop 1.2s ease-in-out .8s infinite; }
+
+  @keyframes tr-hop {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(60px); opacity: 1; }
+    100% { transform: translateX(60px); opacity: 0; }
+  }
+</style>

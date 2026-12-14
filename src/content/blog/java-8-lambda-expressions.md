@@ -1,7 +1,7 @@
 ---
 title: "Java 8 Lambda Expressions: A Practical Introduction"
 description: "What lambda expressions are, how functional interfaces make them work, how they differ from anonymous classes, and how they simplify iterating collections."
-pubDate: 2015-06-16
+pubDate: 2015-11-16
 tags: ["Java", "Java 8", "Lambda", "Functional Programming"]
 category: "Java"
 draft: true

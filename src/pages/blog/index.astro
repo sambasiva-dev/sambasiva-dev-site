@@ -43,11 +43,28 @@ const categories = ['All', ...new Set(posts.flatMap(post => post.data.category))
   filters.forEach(button => button.addEventListener('click', () => {
     category = button.dataset.category ?? 'All';
     filters.forEach(item => item.classList.toggle('active', item === button));
+    // Picking a category replaces any search text, so only the category applies.
+    if (search) search.value = '';
+    // Keep the URL in step with the filter, so a refresh or a shared link shows the same list.
+    const url = new URL(window.location.href);
+    url.searchParams.delete('q');
+    if (category === 'All') url.searchParams.delete('category');
+    else url.searchParams.set('category', category);
+    window.history.replaceState(null, '', url);
     update();
   }));
+  // Accept an exact category name, or a short prefix such as "AI" for "AI Engineering".
   const params = new URLSearchParams(window.location.search);
-  if (params.has('category')) {
-    const target = filters.find(button => button.dataset.category?.toLowerCase() === params.get('category')?.toLowerCase());
+  const wanted = params.get('category')?.trim().toLowerCase() ?? '';
+  if (wanted) {
+    const target = filters.find(button => button.dataset.category?.toLowerCase() === wanted)
+      ?? filters.find(button => button.dataset.category?.toLowerCase().startsWith(wanted));
     target?.click();
+  }
+  // Tag links on a post go to ?q=<tag>. Put that text in the search box and filter with it.
+  const initialQuery = params.get('q')?.trim() ?? '';
+  if (search && initialQuery) {
+    search.value = initialQuery;
+    update();
   }
 </script>

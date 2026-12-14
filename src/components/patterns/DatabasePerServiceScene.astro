@@ -1,0 +1,90 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'shared', alert: 'off' },
+    labels: { note: '', warn: '' },
+    title: 'One shared database',
+    text: 'All three services read and write the same database. It looks simpler, but every table becomes a contract that every team depends on.'
+  },
+  {
+    attrs: { alert: 'on' },
+    labels: { warn: 'a column rename in orders breaks Billing and Shipping' },
+    title: 'Shared tables couple every team',
+    text: 'A schema change for one service now needs coordination with every service that reads those tables. Deploys become a group negotiation.'
+  },
+  {
+    attrs: { stage: 'owned', alert: 'off' },
+    labels: { note: 'Billing calls the Orders API, never its tables' },
+    title: 'Each service owns its data',
+    text: 'Each service has its own datastore. Other services can reach that data only through the owner’s API, so the owner controls its schema.'
+  },
+  {
+    labels: { note: 'a schema change ships with its owner, with no cross-team migration' },
+    title: 'The trade-off: no cross-service joins',
+    text: 'Teams change schemas independently. In exchange, cross-service queries and transactions need APIs, events, or sagas instead of SQL joins.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated database per service walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="dps-title">
+    <title id="dps-title">Three services sharing one database compared with each service owning its own database</title>
+
+    <rect x="40" y="40" width="170" height="56" rx="12" />
+    <text class="lbl" x="125" y="73">Orders service</text>
+    <rect x="40" y="120" width="170" height="56" rx="12" />
+    <text class="lbl" x="125" y="153">Billing service</text>
+    <rect x="40" y="200" width="170" height="56" rx="12" />
+    <text class="lbl" x="125" y="233">Shipping service</text>
+
+    <line class="wire db-api" x1="125" y1="96" x2="125" y2="120" />
+    <line class="wire db-api" x1="125" y1="176" x2="125" y2="200" />
+
+    <g class="db-shared">
+      <line class="wire db-shared-wire" x1="210" y1="68" x2="560" y2="100" />
+      <line class="wire db-shared-wire" x1="210" y1="148" x2="560" y2="150" />
+      <line class="wire db-shared-wire" x1="210" y1="228" x2="560" y2="200" />
+      <rect x="560" y="40" width="200" height="216" rx="16" />
+      <text class="lbl" x="660" y="72">Shared database</text>
+      <text class="sub" x="660" y="94">orders · invoices · shipments</text>
+      <text class="mono" x="660" y="150">orders.status</text>
+      <text class="mono" x="660" y="184">invoices.amount</text>
+      <text class="mono" x="660" y="218">shipments.eta</text>
+    </g>
+
+    <g class="db-owned">
+      <line class="wire db-owned-wire" x1="210" y1="68" x2="480" y2="68" />
+      <line class="wire db-owned-wire" x1="210" y1="148" x2="480" y2="148" />
+      <line class="wire db-owned-wire" x1="210" y1="228" x2="480" y2="228" />
+      <rect x="480" y="40" width="160" height="56" rx="12" />
+      <text class="sub" x="560" y="73">orders DB</text>
+      <rect x="480" y="120" width="160" height="56" rx="12" />
+      <text class="sub" x="560" y="153">billing DB</text>
+      <rect x="480" y="200" width="160" height="56" rx="12" />
+      <text class="sub" x="560" y="233">shipping DB</text>
+    </g>
+
+    <text class="db-warn" x="400" y="286" data-label="warn">a column rename in orders breaks Billing and Shipping</text>
+    <text class="mono db-note" x="400" y="286" data-label="note"></text>
+  </svg>
+</PatternScene>
+
+<style>
+  .db-shared, .db-owned { transition: opacity .5s ease; }
+  .db-shared rect, .db-owned rect { fill: var(--bg); stroke: var(--border); }
+  .db-api { stroke-dasharray: 4 5; opacity: 0; transition: opacity .5s ease; }
+  .db-warn { fill: #f43f5e; font-size: 14px; font-weight: 700; text-anchor: middle; opacity: 0; transition: opacity .4s ease; }
+  .db-note { opacity: 1; }
+
+  :global(.pattern-scene)[data-stage="shared"] .db-owned { opacity: 0; }
+  :global(.pattern-scene)[data-stage="owned"] .db-shared { opacity: 0; }
+  :global(.pattern-scene)[data-stage="owned"] .db-api { opacity: 1; }
+  :global(.pattern-scene)[data-stage="shared"] .db-shared rect { stroke: #f59e0b; }
+  :global(.pattern-scene)[data-alert="on"] .db-warn { opacity: 1; }
+  :global(.pattern-scene)[data-stage="owned"] .db-owned rect { stroke: #22c55e; }
+  :global(.pattern-scene)[data-stage="owned"] .db-owned-wire { stroke: #22c55e; }
+  .db-owned { opacity: 0; }
+  :global(.pattern-scene)[data-stage="owned"] .db-owned { opacity: 1; }
+</style>

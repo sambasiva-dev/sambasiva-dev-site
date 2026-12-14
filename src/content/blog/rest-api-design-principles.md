@@ -1,7 +1,7 @@
 ---
 title: "REST API Design Principles: A Practical Guide for Beginners and Experienced Developers"
 description: "A practical guide to REST API design: resource-based URIs, HTTP methods, idempotency with examples, status codes, consistent JSON, error handling, pagination, filtering, sorting, and safe versioning."
-pubDate: 2024-12-04
+pubDate: 2026-12-04
 tags: ["REST", "API Design", "HTTP", "Web Services", "Architecture"]
 category: ["Architecture", "API"]
 draft: false

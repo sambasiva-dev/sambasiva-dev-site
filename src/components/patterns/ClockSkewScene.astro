@@ -1,0 +1,99 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'skew' },
+    labels: { clockA: 'clock reads 10:00:02 · 2 s fast', clockB: 'clock reads 10:00:00 · accurate', store: 'empty' },
+    title: 'Two clocks disagree',
+    text: 'Both nodes are at the same real moment, but node-A’s clock runs 2 seconds fast. Timestamps taken from wall clocks on different machines cannot be trusted to say which event happened first.'
+  },
+  {
+    attrs: { stage: 'lww' },
+    labels: { clockA: 'stamps write at 10:00:03', clockB: 'stamps write at 10:00:02', wa: 'x = 1 · stamp 10:00:03', wb: 'x = 2 · stamp 10:00:02', store: 'x = 1 kept · x = 2 lost' },
+    title: 'Last-write-wins keeps the older value',
+    text: 'node-A writes x = 1 first, at real time 10:00:01. node-B writes x = 2 a second later. Last-write-wins compares the stamps, and node-A’s fast clock stamps its older write higher, so x = 2 is silently dropped.'
+  },
+  {
+    attrs: { stage: 'hlc' },
+    labels: { clockA: 'physical 10:00:03', clockB: 'hybrid clock 10:00:03 + counter', wa: 'x = 1 · stamp 10:00:03.0', wb: 'x = 2 · stamp 10:00:03.1', store: 'x = 2 kept' },
+    title: 'A hybrid logical clock orders the writes',
+    text: 'node-B has already received node-A’s write, so its hybrid logical clock moves past that stamp and adds a counter. Its write now sorts after node-A’s, so the newer value wins without trusting the wall clocks to agree.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated clock skew walkthrough">
+  <svg viewBox="0 0 800 290" role="img" aria-labelledby="cs-title">
+    <title id="cs-title">Two nodes with disagreeing clocks writing to shared storage, where last-write-wins loses the newer value</title>
+
+    <g class="cs-a">
+      <rect x="60" y="40" width="270" height="110" rx="14" />
+      <text class="lbl" x="195" y="68">node-A</text>
+      <text class="sub" x="195" y="88" data-label="clockA">clock reads 10:00:02 · 2 s fast</text>
+      <text class="mono cs-wa" x="195" y="122" data-label="wa">x = 1</text>
+    </g>
+    <g class="cs-b">
+      <rect x="470" y="40" width="270" height="110" rx="14" />
+      <text class="lbl" x="605" y="68">node-B</text>
+      <text class="sub" x="605" y="88" data-label="clockB">clock reads 10:00:00 · accurate</text>
+      <text class="mono cs-wb" x="605" y="122" data-label="wb">x = 2</text>
+    </g>
+
+    <g class="cs-store">
+      <rect x="250" y="190" width="300" height="60" rx="14" />
+      <text class="lbl" x="400" y="214">shared row</text>
+      <text class="mono" x="400" y="236" data-label="store">empty</text>
+    </g>
+
+    <circle class="pk cs-pa" cx="195" cy="150" r="7" />
+    <circle class="pk cs-pb" cx="605" cy="150" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .cs-a rect:first-of-type, .cs-b rect:first-of-type, .cs-store rect:first-of-type {
+    fill: var(--bg);
+    stroke: var(--border);
+    transition: stroke .4s ease;
+  }
+  .cs-wa, .cs-wb { opacity: 0; transition: opacity .4s ease, fill .4s ease; }
+  .cs-pa { fill: var(--accent); opacity: 0; }
+  .cs-pb { fill: var(--accent); opacity: 0; }
+
+  :global(.pattern-scene[data-stage="lww"]) .cs-wa,
+  :global(.pattern-scene[data-stage="lww"]) .cs-wb,
+  :global(.pattern-scene[data-stage="hlc"]) .cs-wa,
+  :global(.pattern-scene[data-stage="hlc"]) .cs-wb { opacity: 1; }
+
+  /* Last-write-wins: node-A's value is kept, node-B's is lost. */
+  :global(.pattern-scene[data-stage="lww"]) .cs-a rect:first-of-type { stroke: #22c55e; }
+  :global(.pattern-scene[data-stage="lww"]) .cs-b rect:first-of-type { stroke: #f43f5e; }
+  :global(.pattern-scene[data-stage="lww"]) .cs-wb { fill: #f43f5e; text-decoration: line-through; }
+  :global(.pattern-scene[data-stage="lww"]) .cs-store rect:first-of-type { stroke: #22c55e; }
+
+  /* Hybrid logical clocks: node-B's write sorts last and wins. */
+  :global(.pattern-scene[data-stage="hlc"]) .cs-b rect:first-of-type { stroke: #22c55e; }
+  :global(.pattern-scene[data-stage="hlc"]) .cs-a rect:first-of-type { stroke: var(--border); }
+  :global(.pattern-scene[data-stage="hlc"]) .cs-wa { fill: var(--muted); text-decoration: line-through; }
+  :global(.pattern-scene[data-stage="hlc"]) .cs-store rect:first-of-type { stroke: #22c55e; }
+
+  /* Writes travel from each node down to the shared row. */
+  :global(.pattern-scene.is-playing[data-stage="lww"]) .cs-pa,
+  :global(.pattern-scene.is-playing[data-stage="hlc"]) .cs-pa { animation: cs-go-a 3s ease-in infinite; }
+  :global(.pattern-scene.is-playing[data-stage="lww"]) .cs-pb,
+  :global(.pattern-scene.is-playing[data-stage="hlc"]) .cs-pb { animation: cs-go-b 3s ease-in .8s infinite; }
+
+  @keyframes cs-go-a {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    70% { transform: translate(205px, 40px); opacity: 1; }
+    100% { transform: translate(205px, 40px); opacity: 0; }
+  }
+  @keyframes cs-go-b {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    70% { transform: translate(-205px, 40px); opacity: 1; }
+    100% { transform: translate(-205px, 40px); opacity: 0; }
+  }
+</style>

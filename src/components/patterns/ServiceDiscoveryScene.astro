@@ -1,0 +1,88 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'idle', r1: 'on', r2: 'off', r3: 'off' },
+    labels: { entries: 'orders → 10.0.1.5' },
+    title: 'Instances register themselves on startup',
+    text: 'Each new orders instance announces its address to the registry when it starts. Nothing is edited by hand.'
+  },
+  {
+    attrs: { r2: 'on', r3: 'on' },
+    labels: { entries: 'orders → 10.0.1.5, 10.0.1.6, 10.0.1.7' },
+    title: 'Heartbeats keep entries fresh',
+    text: 'Instances send a heartbeat every few seconds. The registry keeps only the ones that still answer.'
+  },
+  {
+    attrs: { stage: 'lookup' },
+    labels: { entries: 'lookup orders → 3 healthy instances' },
+    title: 'Clients look up services by name',
+    text: 'Checkout asks for orders by name and gets the live addresses. No DNS edit or config change is needed when instances come and go.'
+  },
+  {
+    attrs: { r2: 'down' },
+    labels: { entries: 'orders → 10.0.1.5, 10.0.1.7 (.6 removed)' },
+    title: 'A dead instance drops out',
+    text: 'When orders-2 stops heartbeating, the registry evicts it. Lookups stop returning it after the heartbeat timeout.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated service discovery walkthrough">
+  <svg viewBox="0 0 800 290" role="img" aria-labelledby="sd-title">
+    <title id="sd-title">A checkout service looking up orders instances through a service registry that receives heartbeats</title>
+
+    <rect x="40" y="40" width="130" height="60" rx="14" />
+    <text class="lbl" x="105" y="76">Checkout</text>
+    <line class="wire" x1="170" y1="70" x2="250" y2="70" />
+
+    <rect x="250" y="30" width="300" height="80" rx="16" />
+    <text class="lbl" x="400" y="62">Service registry</text>
+    <text class="mono" x="400" y="92" data-label="entries">orders → 10.0.1.5</text>
+
+    <line class="wire sd-hb sd-hb-1" x1="400" y1="110" x2="160" y2="180" />
+    <line class="wire sd-hb sd-hb-2" x1="400" y1="110" x2="400" y2="180" />
+    <line class="wire sd-hb sd-hb-3" x1="400" y1="110" x2="640" y2="180" />
+
+    <g class="sd-i sd-i1">
+      <rect x="60" y="180" width="200" height="70" rx="12" />
+      <text class="lbl" x="160" y="210">orders-1</text>
+      <text class="sub" x="160" y="232">10.0.1.5</text>
+    </g>
+    <g class="sd-i sd-i2">
+      <rect x="300" y="180" width="200" height="70" rx="12" />
+      <text class="lbl" x="400" y="210">orders-2</text>
+      <text class="sub" x="400" y="232">10.0.1.6</text>
+    </g>
+    <g class="sd-i sd-i3">
+      <rect x="540" y="180" width="200" height="70" rx="12" />
+      <text class="lbl" x="640" y="210">orders-3</text>
+      <text class="sub" x="640" y="232">10.0.1.7</text>
+    </g>
+
+    <circle class="pk sd-q" cx="170" cy="70" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .sd-i { opacity: .25; transition: opacity .5s ease; }
+  .sd-i rect { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .sd-hb { stroke-dasharray: 4 5; opacity: .6; transition: opacity .5s ease; }
+  .sd-q { fill: var(--accent); }
+
+  :global(.pattern-scene)[data-r1="on"] .sd-i1,
+  :global(.pattern-scene)[data-r2="on"] .sd-i2,
+  :global(.pattern-scene)[data-r3="on"] .sd-i3 { opacity: 1; }
+  :global(.pattern-scene)[data-r2="down"] .sd-i2 { opacity: .35; }
+  :global(.pattern-scene)[data-r2="down"] .sd-i2 rect { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-r2="down"] .sd-hb-2 { opacity: 0; }
+  :global(.pattern-scene.is-playing[data-stage="lookup"]) .sd-q { animation: sd-go 1.4s ease-in-out infinite; }
+
+  @keyframes sd-go {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(80px); opacity: 1; }
+    100% { transform: translateX(80px); opacity: 0; }
+  }
+</style>

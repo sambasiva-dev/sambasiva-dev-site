@@ -1,7 +1,7 @@
 ---
 title: "React vs Angular: A Hands-On Comparison"
 description: "Comparing React and Angular in practice: trends, learning curve, tooling, portability, architecture, templates, data binding, control statements and component communication, with side-by-side code."
-pubDate: 2018-08-16
+pubDate: 2018-11-16
 tags: ["React", "Angular", "TypeScript", "JavaScript", "Frontend"]
 category: "Frontend"
 draft: false

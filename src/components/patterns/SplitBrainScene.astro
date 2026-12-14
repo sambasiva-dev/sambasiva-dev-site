@@ -1,0 +1,113 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'healthy' },
+    labels: { roleA: 'leader · term 1', roleB: 'follower', roleC: 'follower', store: 'last token 1', note: 'One leader, term 1. Every write carries a fencing token.' },
+    title: 'One leader, one active view',
+    text: 'Three nodes agree on a single leader for term 1. Each write carries the leader’s fencing token, and storage remembers the highest token it has accepted.'
+  },
+  {
+    attrs: { stage: 'partition' },
+    labels: { roleA: 'cut off · thinks it leads', roleB: 'elected · term 2', roleC: 'follower', store: 'last token 2', note: 'The network splits. The majority side elects node-B for term 2 and keeps writing. node-A cannot reach a quorum.' },
+    title: 'The network splits and two leaders appear',
+    text: 'node-A is cut off from the others, but it has not noticed. It still believes it is the leader. The majority side elects node-B with a higher term and accepts its writes with token 2.'
+  },
+  {
+    attrs: { stage: 'fenced' },
+    labels: { roleA: 'stale leader · term 1', roleB: 'leader · term 2', roleC: 'follower', store: 'rejected token 1', note: 'The network heals. node-A’s delayed write carries token 1, but storage has already seen token 2, so the write is rejected.' },
+    title: 'The old leader’s write is fenced off',
+    text: 'The stale write reaches storage after the partition heals. Storage compares tokens, sees that token 1 is older than token 2, and refuses the write. Only the current leader can change data.'
+  },
+  {
+    attrs: { stage: 'healed' },
+    labels: { roleA: 'follower · term 2', roleB: 'leader · term 2', roleC: 'follower', store: 'last token 2', note: 'node-A sees term 2 and steps down. Only node-B’s writes were kept.' },
+    title: 'The cluster converges on one leader',
+    text: 'node-A learns about term 2 from the other nodes and becomes a follower. The cluster is back to one leader, and the conflicting write was never applied.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated split brain walkthrough">
+  <svg viewBox="0 0 800 290" role="img" aria-labelledby="sb-title">
+    <title id="sb-title">Three nodes split by a network partition, with storage that rejects a write carrying an older fencing token</title>
+
+    <line class="sb-wall" x1="335" y1="40" x2="335" y2="250" />
+
+    <g class="sb-a">
+      <rect x="40" y="110" width="200" height="90" rx="14" />
+      <text class="lbl" x="140" y="138">node-A</text>
+      <text class="sub" x="140" y="158" data-label="roleA">leader · term 1</text>
+    </g>
+    <g class="sb-b">
+      <rect x="400" y="60" width="180" height="80" rx="14" />
+      <text class="lbl" x="490" y="88">node-B</text>
+      <text class="sub" x="490" y="108" data-label="roleB">follower</text>
+    </g>
+    <g class="sb-c">
+      <rect x="400" y="160" width="180" height="80" rx="14" />
+      <text class="lbl" x="490" y="188">node-C</text>
+      <text class="sub" x="490" y="208" data-label="roleC">follower</text>
+    </g>
+
+    <g class="sb-store">
+      <rect x="620" y="100" width="150" height="110" rx="14" />
+      <text class="lbl" x="695" y="128">storage</text>
+      <text class="mono" x="695" y="152" data-label="store">last token 1</text>
+      <text class="sb-x mono" x="695" y="190">✕ write refused</text>
+    </g>
+
+    <circle class="pk sb-pa" cx="230" cy="155" r="7" />
+    <circle class="pk sb-pb" cx="400" cy="100" r="7" />
+
+    <text class="mono" x="400" y="270">storage accepts the highest fencing token and refuses older ones</text>
+  </svg>
+</PatternScene>
+
+<style>
+  .sb-a rect:first-of-type, .sb-b rect:first-of-type, .sb-c rect:first-of-type, .sb-store rect:first-of-type {
+    fill: var(--bg);
+    stroke: var(--border);
+    transition: stroke .4s ease;
+  }
+  .sb-wall { stroke: #f43f5e; stroke-width: 2; stroke-dasharray: 6 6; opacity: 0; transition: opacity .4s ease; }
+  .sb-x { fill: #f43f5e; opacity: 0; transition: opacity .4s ease; }
+  .sb-pa { fill: var(--accent); opacity: 0; }
+  .sb-pb { fill: #22c55e; opacity: 0; }
+
+  /* Who holds the leader role in each stage. */
+  :global(.pattern-scene[data-stage="healthy"]) .sb-a rect:first-of-type,
+  :global(.pattern-scene[data-stage="partition"]) .sb-a rect:first-of-type { stroke: #22c55e; }
+  :global(.pattern-scene[data-stage="partition"]) .sb-b rect:first-of-type,
+  :global(.pattern-scene[data-stage="fenced"]) .sb-b rect:first-of-type,
+  :global(.pattern-scene[data-stage="healed"]) .sb-b rect:first-of-type { stroke: #22c55e; }
+  :global(.pattern-scene[data-stage="fenced"]) .sb-a rect:first-of-type { stroke: #f43f5e; }
+  :global(.pattern-scene[data-stage="healed"]) .sb-a rect:first-of-type { stroke: var(--border); }
+
+  /* The partition wall only exists while the network is split. */
+  :global(.pattern-scene[data-stage="partition"]) .sb-wall { opacity: 1; }
+  :global(.pattern-scene[data-stage="fenced"]) .sb-x { opacity: 1; }
+  :global(.pattern-scene[data-stage="fenced"]) .sb-store rect:first-of-type { stroke: #f43f5e; }
+  :global(.pattern-scene[data-stage="healthy"]) .sb-store rect:first-of-type,
+  :global(.pattern-scene[data-stage="partition"]) .sb-store rect:first-of-type { stroke: #22c55e; }
+
+  /* Writes: node-A's write is refused after the split; node-B's write is accepted. */
+  :global(.pattern-scene.is-playing[data-stage="healthy"]) .sb-pa,
+  :global(.pattern-scene.is-playing[data-stage="fenced"]) .sb-pa { animation: sb-go-a 3s ease-in infinite; }
+  :global(.pattern-scene.is-playing[data-stage="fenced"]) .sb-pa { fill: #f43f5e; }
+  :global(.pattern-scene.is-playing[data-stage="partition"]) .sb-pb { animation: sb-go-b 3s ease-in infinite; }
+
+  @keyframes sb-go-a {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    70% { transform: translate(370px, 0); opacity: 1; }
+    100% { transform: translate(370px, 0); opacity: 0; }
+  }
+  @keyframes sb-go-b {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    70% { transform: translate(200px, 50px); opacity: 1; }
+    100% { transform: translate(200px, 50px); opacity: 0; }
+  }
+</style>

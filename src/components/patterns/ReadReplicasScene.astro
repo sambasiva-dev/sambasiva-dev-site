@@ -1,0 +1,96 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'primary' },
+    labels: { note: 'every read and write goes to the primary' },
+    title: 'Start with one database',
+    text: 'Every read and write hits the primary. Reads compete with writes for the same CPU, connections and locks.'
+  },
+  {
+    attrs: { stage: 'spread' },
+    labels: { note: 'writes → primary · reads → replicas' },
+    title: 'Spread reads across replicas',
+    text: 'Replicas copy the primary’s changes. Read-heavy traffic goes to replicas, so the primary keeps its capacity for writes.'
+  },
+  {
+    attrs: { stage: 'lag' },
+    labels: { lagA: 'lag 1.8 s', note: 'a read right after a write can return the old value' },
+    title: 'Replicas lag behind the primary',
+    text: 'Replication is asynchronous. A user who has just saved a change can read the old value from a replica that is still catching up.'
+  },
+  {
+    attrs: { stage: 'pinned' },
+    labels: { lagA: 'lag 1.8 s', note: 'reads right after a user’s write go to the primary' },
+    title: 'Pin recent writers to the primary',
+    text: 'Send a user’s reads to the primary for a few seconds after they write, or compare the replica’s position with the write. Everyone else keeps reading from replicas.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated read replicas walkthrough">
+  <svg viewBox="0 0 800 290" role="img" aria-labelledby="rr-title">
+    <title id="rr-title">An application sending writes to a primary and reads to two replicas that lag slightly behind</title>
+
+    <rect x="40" y="40" width="130" height="220" rx="16" />
+    <text class="lbl" x="105" y="140">App</text>
+    <text class="sub" x="105" y="164">reads + writes</text>
+
+    <line class="wire" x1="170" y1="70" x2="300" y2="70" />
+    <line class="wire" x1="170" y1="150" x2="300" y2="150" />
+    <line class="wire" x1="170" y1="230" x2="300" y2="230" />
+
+    <rect x="300" y="40" width="200" height="60" rx="12" />
+    <text class="lbl" x="400" y="66">Primary</text>
+    <text class="sub" x="400" y="88">takes all writes</text>
+
+    <g class="rr-rep">
+      <rect x="300" y="120" width="200" height="60" rx="12" />
+      <text class="lbl" x="400" y="146">Replica A</text>
+      <text class="sub" x="400" y="168" data-label="lagA">lag 0.0 s</text>
+    </g>
+    <g class="rr-rep">
+      <rect x="300" y="200" width="200" height="60" rx="12" />
+      <text class="lbl" x="400" y="226">Replica B</text>
+      <text class="sub" x="400" y="248" data-label="lagB">lag 0.1 s</text>
+    </g>
+
+    <text class="mono" x="400" y="284" data-label="note">every read and write goes to the primary</text>
+
+    <circle class="pk rr-w" cx="170" cy="70" r="7" />
+    <circle class="pk rr-pin" cx="170" cy="70" r="7" />
+    <circle class="pk rr-r1" cx="170" cy="150" r="7" />
+    <circle class="pk rr-stale" cx="170" cy="150" r="7" />
+    <circle class="pk rr-r2" cx="170" cy="230" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .rr-rep { transition: opacity .5s ease; }
+  .rr-rep rect { fill: var(--bg); stroke: var(--border); }
+  .rr-w { fill: var(--accent); }
+  .rr-pin { fill: #22c55e; }
+  .rr-r1, .rr-r2 { fill: #22d3ee; }
+  .rr-stale { fill: #f43f5e; }
+
+  :global(.pattern-scene)[data-stage="primary"] .rr-rep { opacity: .35; }
+  :global(.pattern-scene)[data-stage="lag"] .rr-rep:first-of-type rect { stroke: #f59e0b; }
+
+  :global(.pattern-scene.is-playing) .rr-w { animation: rr-go 1.4s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="primary"]) .rr-pin { animation: rr-go 1.4s ease-in-out .7s infinite; }
+  :global(.pattern-scene.is-playing[data-stage="spread"]) .rr-r1,
+  :global(.pattern-scene.is-playing[data-stage="lag"]) .rr-r1 { animation: rr-go 1.4s ease-in-out .5s infinite; }
+  :global(.pattern-scene.is-playing[data-stage="spread"]) .rr-r2,
+  :global(.pattern-scene.is-playing[data-stage="lag"]) .rr-r2,
+  :global(.pattern-scene.is-playing[data-stage="pinned"]) .rr-r2 { animation: rr-go 1.4s ease-in-out .9s infinite; }
+  :global(.pattern-scene.is-playing[data-stage="lag"]) .rr-stale { animation: rr-go 1.4s ease-in-out .3s infinite; }
+  :global(.pattern-scene.is-playing[data-stage="pinned"]) .rr-pin { animation: rr-go 1.4s ease-in-out .7s infinite; }
+
+  @keyframes rr-go {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(130px); opacity: 1; }
+    100% { transform: translateX(130px); opacity: 0; }
+  }
+</style>

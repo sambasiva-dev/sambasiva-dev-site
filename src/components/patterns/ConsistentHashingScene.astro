@@ -1,0 +1,75 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'ring' },
+    labels: { note: 'each key belongs to the next node clockwise', count: '3 nodes · 6 keys' },
+    title: 'Place nodes and keys on a ring',
+    text: 'Each node takes a position on a hash ring, and each key is hashed to a point on the same ring. A key belongs to the first node clockwise from its point.'
+  },
+  {
+    attrs: { stage: 'add' },
+    labels: { note: 'adding node D moves only the keys in its arc', count: '1 of 6 keys moved (K1)' },
+    title: 'Add a node: only one arc moves',
+    text: 'Node D lands between A and B. Only the keys between A and D move to D. Every other key stays where it is, so most of the cache stays warm.'
+  },
+  {
+    attrs: { stage: 'modulo' },
+    labels: { note: 'with hash % N, going from 3 to 4 nodes moves about 5 of 6 keys', count: 'most cached data is lost' },
+    title: 'Compare with hash modulo',
+    text: 'With hash % N, changing N reshuffles almost every key, so most of the cache misses at once. Consistent hashing keeps the damage to one arc.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated consistent hashing walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="ch-title">
+    <title id="ch-title">Nodes and keys placed on a hash ring; adding a node moves only the keys in its arc</title>
+
+    <circle class="ch-ring" cx="250" cy="150" r="110" />
+
+    <text class="lbl" x="250" y="18">A</text>
+    <circle class="ch-node ch-node-a" cx="250" cy="40" r="13" />
+    <text class="lbl" x="345" y="190">B</text>
+    <circle class="ch-node ch-node-b" cx="345" cy="205" r="13" />
+    <text class="lbl" x="155" y="190">C</text>
+    <circle class="ch-node ch-node-c" cx="155" cy="205" r="13" />
+    <text class="lbl ch-node-d-label" x="345" y="84">D</text>
+    <circle class="ch-node ch-node-d" cx="345" cy="95" r="13" />
+
+    <rect class="ch-key ch-owner-b ch-k1" x="282" y="41" width="12" height="12" rx="3" />
+    <rect class="ch-key ch-owner-b ch-k2" x="352" y="125" width="12" height="12" rx="3" />
+    <rect class="ch-key ch-owner-c ch-k3" x="299" y="239" width="12" height="12" rx="3" />
+    <rect class="ch-key ch-owner-c ch-k4" x="206" y="247" width="12" height="12" rx="3" />
+    <rect class="ch-key ch-owner-a ch-k5" x="136" y="125" width="12" height="12" rx="3" />
+    <rect class="ch-key ch-owner-a ch-k6" x="189" y="49" width="12" height="12" rx="3" />
+
+    <text class="sub" x="600" y="130" data-label="note">each key belongs to the next node clockwise</text>
+    <text class="mono" x="600" y="160" data-label="count">3 nodes · 6 keys</text>
+
+    <text class="sub" x="600" y="230">K1–K6 = keys · colour = owning node</text>
+  </svg>
+</PatternScene>
+
+<style>
+  .ch-ring { fill: none; stroke: var(--border); stroke-width: 2; }
+  .ch-node { stroke: var(--bg); stroke-width: 3; transition: opacity .5s ease; }
+  .ch-node-a { fill: #22d3ee; }
+  .ch-node-b { fill: #f59e0b; }
+  .ch-node-c { fill: #22c55e; }
+  .ch-node-d { fill: #a78bfa; opacity: 0; }
+  .ch-node-d-label { opacity: 0; transition: opacity .5s ease; }
+  .ch-key { stroke: none; transition: fill .5s ease, stroke .4s ease; }
+  .ch-owner-a { fill: #22d3ee; }
+  .ch-owner-b { fill: #f59e0b; }
+  .ch-owner-c { fill: #22c55e; }
+
+  :global(.pattern-scene)[data-stage="add"] .ch-node-d,
+  :global(.pattern-scene)[data-stage="modulo"] .ch-node-d,
+  :global(.pattern-scene)[data-stage="add"] .ch-node-d-label,
+  :global(.pattern-scene)[data-stage="modulo"] .ch-node-d-label { opacity: 1; }
+  :global(.pattern-scene)[data-stage="add"] .ch-k1 { fill: #a78bfa; }
+  :global(.pattern-scene)[data-stage="add"] .ch-k1 { stroke: #a78bfa; stroke-width: 2; }
+  :global(.pattern-scene)[data-stage="modulo"] .ch-key { stroke: #f43f5e; stroke-width: 2; }
+</style>

@@ -1,0 +1,124 @@
+---
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'request' },
+    labels: { note: 'one request: GET /order-view/42' },
+    title: 'The client makes one call',
+    text: 'The order page needs the order, the customer and the shipment. Instead of three calls from the browser, the client calls one composition endpoint.'
+  },
+  {
+    attrs: { stage: 'fanout' },
+    labels: { note: 'the composer calls three services in parallel' },
+    title: 'The composer fans out',
+    text: 'The composer calls the customers, orders and shipments services in parallel. Each service keeps its own data and its own API.'
+  },
+  {
+    attrs: { stage: 'merge' },
+    labels: { note: 'merged into one OrderView and returned' },
+    title: 'Merge the answers into one view',
+    text: 'The composer joins the three answers into one response shaped for the page. The join happens in the composer, not in any service’s database.'
+  },
+  {
+    attrs: { stage: 'partial' },
+    labels: { note: 'shipments timed out · view returned with shipping marked unavailable' },
+    title: 'Degrade when one service is slow',
+    text: 'If shipments times out, the composer still returns the order and customer, with shipping marked unavailable. One slow service does not blank the whole page.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated API composition walkthrough">
+  <svg viewBox="0 0 800 300" role="img" aria-labelledby="ac-title">
+    <title id="ac-title">A client calling one composer endpoint that fans out to customers, orders and shipments and merges their answers</title>
+
+    <rect x="40" y="110" width="130" height="80" rx="14" />
+    <text class="lbl" x="105" y="145">Client</text>
+    <text class="sub" x="105" y="168">one call</text>
+    <line class="wire" x1="170" y1="150" x2="230" y2="150" />
+
+    <rect x="230" y="40" width="170" height="220" rx="16" />
+    <text class="lbl" x="315" y="140">API composer</text>
+    <text class="sub" x="315" y="164">fan out · merge</text>
+
+    <line class="wire" x1="400" y1="68" x2="480" y2="68" />
+    <line class="wire" x1="400" y1="150" x2="480" y2="150" />
+    <line class="wire" x1="400" y1="232" x2="480" y2="232" />
+
+    <rect x="480" y="40" width="200" height="56" rx="12" />
+    <text class="lbl" x="580" y="73">Customers</text>
+    <rect x="480" y="122" width="200" height="56" rx="12" />
+    <text class="lbl" x="580" y="155">Orders</text>
+    <g class="ac-ship">
+      <rect x="480" y="204" width="200" height="56" rx="12" />
+      <text class="lbl" x="580" y="237">Shipments</text>
+    </g>
+
+    <text class="mono" x="400" y="290" data-label="note">one request: GET /order-view/42</text>
+
+    <circle class="pk ac-req" cx="170" cy="150" r="7" />
+    <circle class="pk ac-o1" style="--d: 0s" cx="400" cy="68" r="7" />
+    <circle class="pk ac-o2" style="--d: .2s" cx="400" cy="150" r="7" />
+    <circle class="pk ac-o3" style="--d: .4s" cx="400" cy="232" r="7" />
+    <circle class="pk ac-b1" style="--d: 0s" cx="480" cy="68" r="7" />
+    <circle class="pk ac-b2" style="--d: .2s" cx="480" cy="150" r="7" />
+    <circle class="pk ac-b3" style="--d: .4s" cx="480" cy="232" r="7" />
+    <circle class="pk ac-resp" cx="230" cy="150" r="7" />
+  </svg>
+</PatternScene>
+
+<style>
+  .ac-ship rect { transition: stroke .4s ease; }
+  .ac-req, .ac-resp { fill: var(--accent); }
+  .ac-o1, .ac-o2, .ac-o3 { fill: #22d3ee; }
+  .ac-b1, .ac-b2 { fill: #22c55e; }
+  .ac-b3 { fill: #22c55e; }
+  :global(.pattern-scene)[data-stage="partial"] .ac-ship rect { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-stage="partial"] .ac-o3 { fill: #f43f5e; }
+
+  :global(.pattern-scene.is-playing[data-stage="request"]) .ac-req { animation: ac-right60 1.4s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="fanout"]) .ac-o1,
+  :global(.pattern-scene.is-playing[data-stage="fanout"]) .ac-o2,
+  :global(.pattern-scene.is-playing[data-stage="fanout"]) .ac-o3 { animation: ac-right80 1.6s ease-in-out var(--d, 0s) infinite; }
+  :global(.pattern-scene.is-playing[data-stage="merge"]) .ac-b1,
+  :global(.pattern-scene.is-playing[data-stage="merge"]) .ac-b2,
+  :global(.pattern-scene.is-playing[data-stage="merge"]) .ac-b3 { animation: ac-left80 1.6s ease-in-out var(--d, 0s) infinite; }
+  :global(.pattern-scene.is-playing[data-stage="merge"]) .ac-resp { animation: ac-left60 1.4s ease-in-out .9s infinite; }
+  :global(.pattern-scene.is-playing[data-stage="partial"]) .ac-o1,
+  :global(.pattern-scene.is-playing[data-stage="partial"]) .ac-o2 { animation: ac-right80 1.6s ease-in-out var(--d, 0s) infinite; }
+  :global(.pattern-scene.is-playing[data-stage="partial"]) .ac-o3 { animation: ac-bounce 1.6s ease-in-out infinite; }
+
+  @keyframes ac-right60 {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(60px); opacity: 1; }
+    100% { transform: translateX(60px); opacity: 0; }
+  }
+  @keyframes ac-right80 {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(80px); opacity: 1; }
+    100% { transform: translateX(80px); opacity: 0; }
+  }
+  @keyframes ac-left80 {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(-80px); opacity: 1; }
+    100% { transform: translateX(-80px); opacity: 0; }
+  }
+  @keyframes ac-left60 {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(-60px); opacity: 1; }
+    100% { transform: translateX(-60px); opacity: 0; }
+  }
+  @keyframes ac-bounce {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    40% { transform: translateX(30px); opacity: 1; }
+    60% { transform: translateX(0); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+  }
+</style>
