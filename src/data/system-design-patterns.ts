@@ -9,6 +9,7 @@ import { groupDCode } from './pattern-code/group-d';
 import { groupECode } from './pattern-code/group-e';
 import { groupFCode } from './pattern-code/group-f';
 import { springBootCode } from './pattern-code/spring-boot';
+import { cacheStrategyCode } from './pattern-code/cache-strategies';
 
 export type PatternCategory = 'Microservices' | 'Resilience' | 'Data Consistency' | 'Scale & Traffic' | 'Messaging' | 'Observability' | 'Release & Operations';
 
@@ -594,7 +595,7 @@ public class PaymentRequestedListener {
       {
         label: 'Java / Spring Boot',
         language: 'java',
-        code: `@Service
+        code: [`@Service
 public class ProductService {
 
     private final ProductRepository productRepository;
@@ -614,16 +615,78 @@ public class ProductService {
     public Product updateProduct(Product product) {
         return productRepository.save(product);
     }
-}`
-      },
-      {
-        label: 'application.yml',
-        language: 'yaml',
-        code: `spring:
+}`, `# file: application.yml
+spring:
   cache:
     type: redis
     redis:
-      time-to-live: 10m`
+      time-to-live: 10m`, `// file: pom.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>product-catalog</artifactId>
+    <version>1.0.0</version>
+    <name>product-catalog</name>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+        <!-- REST endpoints -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- ProductRepository (JPA) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- @Cacheable and @CacheEvict, backed by Redis -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>`]
       }
     ],
     tradeoffs: [
@@ -634,6 +697,265 @@ public class ProductService {
     avoidWhen: [
       'The data must be read-your-writes consistent, such as a balance the user has just changed.',
       'The database already answers the query in a few milliseconds and the load is low.'
+    ]
+  },
+  {
+    slug: 'caching-techniques',
+    title: 'Caching Techniques Compared',
+    category: 'Scale & Traffic',
+    summary: 'Where a cache sits, who loads it, when the database is written, and what gets evicted. A map of every caching technique and how they differ.',
+    problem: {
+      title: 'Caching works until the cache and the database disagree',
+      scenario:
+        'A catalog team adds Redis to speed up product pages. Reads get faster, then a price change shows the old value for ten minutes, a flash sale floods the database when a hot key expires, and an analytics job fills the cache with rows nobody reads. Each symptom needs a different technique, and most teams pick one without knowing the others exist.',
+      points: [
+        'A cache is a copy. The question is always who keeps the copy correct, and how stale it may be.',
+        'Writes, reads, expiry and memory limits each need a choice, and the choices interact.',
+        'Each technique trades speed, consistency, write cost and failure risk differently.'
+      ]
+    },
+    solution: {
+      intro:
+        'Every caching technique answers the same few questions: where the copy lives, who loads it on a miss, when the database sees a write, and what leaves the cache when it is full or stale. The five read and write policies below each answer those questions in a different way. Each one has its own detailed post, linked in the table in the article.',
+      points: [
+        '**Read and write policies:** cache-aside, read-through, write-through, write-behind and write-around decide who loads the cache and when the database is written.',
+        '**Placement:** in-process, distributed, or at the edge (CDN and HTTP caches) decides how many copies exist and how far they are from the caller.',
+        '**Eviction and expiry:** LRU, LFU, TTL and FIFO decide what leaves the cache, and TTLs bound how stale a value can be.',
+        '**Invalidation and stampedes:** explicit deletes, versioned keys, coalescing and TTL jitter keep the copy correct when many readers hit a key at once.'
+      ]
+    },
+    tradeoffs: [
+      'Faster reads usually mean more staleness, more copies, or more work on writes. You cannot remove all three.',
+      'Each added layer, such as a local cache in front of Redis, adds another copy to keep correct.',
+      'A cache hides slow queries. When the cache is cold or down, the database sees the full load at once.'
+    ],
+    avoidWhen: [
+      'The database already answers in a few milliseconds at your load. Measure first, then cache the hot path only.',
+      'The data must always be exact, such as a balance the user has just changed. Read from the source of truth for those reads.'
+    ],
+    alternatives: {
+      title: 'The rest of the caching toolbox',
+      intro:
+        'The five policies above decide how reads and writes flow. These five topics decide how the cache is sized, shared, refreshed and protected. Most production caches use one policy from the first group and several from this one.',
+      options: [
+        {
+          title: 'Refresh-ahead',
+          body:
+            'The cache reloads a key shortly before it expires, while it is still being read. Readers keep getting hits, and the expiry never lands on a user request. The cost is loads for keys that may not be read again.',
+          fitsWhen: 'A few hot keys are read constantly, and a miss on them would be noticed, such as a home page feed.',
+          watchOut: 'It reloads keys that nobody reads again. Refresh only keys that were read recently.'
+        },
+        {
+          title: 'Eviction policies: LRU, LFU, TTL and FIFO',
+          body:
+            'When the cache is full, something must go. LRU drops the least recently used key and suits most workloads. LFU drops the least frequently used key and suits a stable hot set. TTL drops keys after a fixed age and bounds staleness. FIFO drops the oldest insert and is simple but rarely the best choice.',
+          fitsWhen: 'Memory is limited, and you must decide what to drop. Pick LRU by default, LFU for steady hot sets, and always add a TTL for data that changes.',
+          watchOut: 'A large scan or batch job can push hot keys out under LRU. A TTL bounds age, not memory, so it does not replace a size limit.'
+        },
+        {
+          title: 'Placement: in-process, distributed, CDN and HTTP',
+          body:
+            'An in-process cache such as Caffeine, IMemoryCache or lru-cache has no network hop, but each instance keeps its own copy. A distributed cache such as Redis or Memcached is shared by all instances, at the cost of a network call. A CDN or HTTP cache sits at the edge and serves responses marked with Cache-Control and ETag headers.',
+          fitsWhen: 'Use in-process for small, read-only lookups per instance, distributed for state that all instances must share, and CDN or HTTP for public responses.',
+          watchOut: 'In-process copies drift apart across instances. A distributed cache adds a dependency that can fail, so decide what happens when it is down.'
+        },
+        {
+          title: 'Invalidation: TTL, explicit delete and versioned keys',
+          body:
+            'Invalidation keeps the copy matched to the source. A TTL accepts staleness up to its length. An explicit delete or evict on write removes the key as soon as the data changes. A versioned key puts a version in the name, so a new version is read from the source and the old entries are never read again.',
+          fitsWhen: 'Use an explicit delete when readers must see a change quickly, a TTL when a little staleness is fine, and versioned keys when one change touches many keys.',
+          watchOut: 'A missed delete leaves stale data until the TTL expires. Versioned keys leave old entries behind until they are evicted.'
+        },
+        {
+          title: 'Stampede protection: coalescing, locks and jitter',
+          body:
+            'When a hot key expires, many requests miss at once and all hit the database. Request coalescing lets one loader run per key while the others wait for its result. A per-key lock does the same across instances. TTL jitter adds a small random offset to each expiry, so keys written together do not expire together.',
+          fitsWhen: 'Hot keys with many concurrent readers, such as a product page during a sale.',
+          watchOut: 'Waiting requests add latency. A lock needs a timeout, so a dead loader does not block every reader.'
+        }
+      ],
+      choose: [
+        'Start with cache-aside. It is the simplest policy and works with any cache.',
+        'Move to read-through when every read follows one loading rule and you want that rule in one place.',
+        'Add write-through when readers must see writes at once and you can afford two writes per update.',
+        'Use write-behind for write-heavy counters where a few seconds of loss on a crash is acceptable.',
+        'Use write-around for data that is written in bulk and rarely read back soon.',
+        'Always set a TTL and a size limit, whatever policy you choose.'
+      ],
+      reading: [
+        { href: '/blog/cache-aside/', label: 'Cache-aside' },
+        { href: '/blog/read-through/', label: 'Read-through' },
+        { href: '/blog/write-through/', label: 'Write-through' },
+        { href: '/blog/write-behind/', label: 'Write-behind' },
+        { href: '/blog/write-around/', label: 'Write-around' }
+      ]
+    },
+    related: [
+      { href: '/blog/cache-aside/', label: 'Cache-aside' },
+      { href: '/blog/read-through/', label: 'Read-through' },
+      { href: '/blog/write-through/', label: 'Write-through' },
+      { href: '/blog/write-behind/', label: 'Write-behind' },
+      { href: '/blog/write-around/', label: 'Write-around' }
+    ]
+  },
+  {
+    slug: 'read-through',
+    title: 'Read-Through',
+    category: 'Scale & Traffic',
+    summary: 'The cache owns the loader. Callers ask only the cache, and on a miss the cache loads the value from the database itself.',
+    problem: {
+      title: 'Every service copies the same miss logic',
+      scenario:
+        'Four services read product 42 from PostgreSQL on a cache miss. Each one has its own copy of the miss code. The search service forgets the TTL, so its key never expires, and it keeps serving a price from three weeks ago.',
+      points: [
+        'The loading rule is copied, and the copies drift apart.',
+        'One caller that skips the TTL keeps stale data for good.',
+        'Each caller handles misses its own way, so the database load per miss is not controlled in one place.'
+      ]
+    },
+    solution: {
+      intro:
+        'Give the cache the loader. Callers ask the cache for a key and nothing else. On a miss, the cache runs the loader, stores the value with a TTL, and returns it. The loading rule lives in one place.',
+      points: [
+        '**One loader:** the rule for loading a product is written once, next to the cache.',
+        '**The cache sets the TTL,** so no caller can store a key without one.',
+        '**Every miss takes one path,** which makes misses easy to measure and to protect with request coalescing.'
+      ]
+    },
+    tradeoffs: [
+      'The loader is on the read path. A slow query makes every miss slow.',
+      'The cache needs a way to run a loader. In-process caches have one. Not every Redis client does.',
+      'Concurrent misses for the same key can still reach the database together unless loads are coalesced.'
+    ],
+    avoidWhen: [
+      'Only one service reads the data, and its cache-aside code is short.',
+      'The reads do not follow one lookup rule. Search results and reports have many shapes and do not fit one loader.'
+    ],
+    related: [
+      { href: '/blog/cache-aside/', label: 'Cache-aside' },
+      { href: '/blog/write-through/', label: 'Write-through' },
+      { href: '/blog/write-behind/', label: 'Write-behind' },
+      { href: '/blog/write-around/', label: 'Write-around' }
+    ]
+  },
+  {
+    slug: 'write-through',
+    title: 'Write-Through',
+    category: 'Scale & Traffic',
+    summary: 'Every write updates the database and the cache before it returns, so the cache never lags behind a successful write.',
+    problem: {
+      title: 'A price change reaches the database, but not the cache',
+      scenario:
+        'The pricing team changes product 42 from 19.99 to 14.99. The write goes to PostgreSQL. The cache still holds 19.99, so product pages show the old price for the next 10 minutes. Checkout charges 14.99, and the page and the receipt disagree.',
+      points: [
+        'Readers see the old value until the TTL expires.',
+        'A cache update that runs later, in a separate job, can run late or not at all.',
+        'Two stores written in separate steps can disagree after a partial failure.'
+      ]
+    },
+    solution: {
+      intro:
+        'Update the database and the cache in the same write path, before the write returns. The database is written first. The cache then gets the new value, so the next read sees it without waiting for a TTL.',
+      points: [
+        '**Database first:** the cache is only updated after the database write succeeds.',
+        '**Reads stay simple:** reads hit the cache and find the new value straight away.',
+        '**Bounded failures:** if the cache write fails, the TTL limits how long the old value can live.'
+      ]
+    },
+    tradeoffs: [
+      'Every write pays for two stores, so write latency is the sum of both.',
+      'If the cache write fails after the database commit, the cache holds the old value until the TTL expires.',
+      'Write-through only fills the cache for data that is written. Keys that are read but never written still need a loader.'
+    ],
+    avoidWhen: [
+      'Writes are very frequent. Each one would wait on two stores, so batch them or use write-behind.',
+      'The cache must never be the reason a request fails, and the TTL is too long for the staleness you accept.'
+    ],
+    related: [
+      { href: '/blog/cache-aside/', label: 'Cache-aside' },
+      { href: '/blog/read-through/', label: 'Read-through' },
+      { href: '/blog/write-behind/', label: 'Write-behind' },
+      { href: '/blog/write-around/', label: 'Write-around' }
+    ]
+  },
+  {
+    slug: 'write-behind',
+    title: 'Write-Behind',
+    category: 'Scale & Traffic',
+    summary: 'A write updates the cache and returns at once. A background flush writes the database later, in batches.',
+    problem: {
+      title: 'Counters overload the database one row at a time',
+      scenario:
+        'A product page gets 40,000 views a minute. Each view runs an UPDATE on the same row of product_stats. The row lock queues up, latency climbs, and every other query on that table slows down too.',
+      points: [
+        'A hot row takes one write at a time, so throughput is capped by its lock.',
+        'Most of the work is repeated small updates to the same key.',
+        'The writes compete with reads on the same table, so reads slow down as well.'
+      ]
+    },
+    solution: {
+      intro:
+        'Record each change in memory and return at once. A background job sums the pending changes for each key and writes one update per key every few seconds. Thousands of small writes become one update per key.',
+      points: [
+        '**Write path:** a memory update, with no database call.',
+        '**Flush path:** every 5 seconds, one update per key with the summed change.',
+        '**Failed batches go back** into memory and are retried on the next flush.'
+      ]
+    },
+    tradeoffs: [
+      'Changes that are queued but not flushed are lost if the process crashes. The loss is bounded by the flush interval.',
+      'Readers that go to the database see values that are seconds old.',
+      'A failed batch must be put back, and two flushes must not run at once. Both need care in the code.'
+    ],
+    avoidWhen: [
+      'Each write must be durable before the request returns, such as an order or a payment.',
+      'Users read the value right after writing it, and a delay of a few seconds would be visible.'
+    ],
+    related: [
+      { href: '/blog/cache-aside/', label: 'Cache-aside' },
+      { href: '/blog/read-through/', label: 'Read-through' },
+      { href: '/blog/write-through/', label: 'Write-through' },
+      { href: '/blog/write-around/', label: 'Write-around' }
+    ]
+  },
+  {
+    slug: 'write-around',
+    title: 'Write-Around',
+    category: 'Scale & Traffic',
+    summary: 'A write goes straight to the database and skips the cache. Reads fill the cache only for keys that are actually asked for.',
+    problem: {
+      title: 'Bulk writes push hot keys out of the cache',
+      scenario:
+        'A nightly job archives 2 million order rows, and each write also sets a cache key. The cache fills in minutes, and the hot product keys are evicted to make room. The product pages are slow until morning traffic rebuilds the cache, and nobody reads most of the archived orders.',
+      points: [
+        'Data that is written and never read still takes cache space.',
+        'Eviction removes the keys that users read most, so the cost lands on the busiest reads.',
+        'Caching on write does work that most reads never use.'
+      ]
+    },
+    solution: {
+      intro:
+        'Skip the cache on writes. The write goes to the database only. A key enters the cache when it is first read, as in cache-aside, so the cache holds what people actually use.',
+      points: [
+        '**Write path:** the database only. The cache is not touched.',
+        '**Read path:** a miss loads the row and stores it with a TTL.',
+        '**Updates evict:** a changed row removes its cache key, so readers do not see the old value.'
+      ]
+    },
+    tradeoffs: [
+      'A read right after a write misses the cache and goes to the database, so write-then-read flows are slower.',
+      'If an update forgets to evict its key, readers see the old value until the TTL expires.',
+      'After a deploy or a cache flush, every cold read hits the database at once.'
+    ],
+    avoidWhen: [
+      'Users read the data right after writing it, such as a profile they just edited, and the extra miss would be visible.',
+      'The data is small and hot from the start, so warming the cache on write is what keeps latency low.'
+    ],
+    related: [
+      { href: '/blog/cache-aside/', label: 'Cache-aside' },
+      { href: '/blog/read-through/', label: 'Read-through' },
+      { href: '/blog/write-through/', label: 'Write-through' },
+      { href: '/blog/write-behind/', label: 'Write-behind' }
     ]
   },
   {
@@ -1370,29 +1692,6 @@ public class LoadSheddingFilter extends OncePerRequestFilter {
         '**Roll back by routing:** shifting traffic back takes seconds, with no redeploy.'
       ]
     },
-    code: [
-      {
-        label: 'Istio VirtualService',
-        language: 'yaml',
-        code: `apiVersion: networking.istio.io/v1beta1
-kind: VirtualService
-metadata:
-  name: checkout
-spec:
-  hosts:
-    - checkout
-  http:
-    - route:
-        - destination:
-            host: checkout
-            subset: v1
-          weight: 95
-        - destination:
-            host: checkout
-            subset: v2   # the canary
-          weight: 5`
-      }
-    ],
     tradeoffs: [
       'Canaries need solid metrics, per version, for errors and latency. Without them, a canary is just a slow release.',
       'Both versions must work with the same data and APIs during the overlap, so schema changes need an expand-then-contract plan.',
@@ -2621,7 +2920,8 @@ const extraStackCode: Record<string, PatternCode[]> = {
   ...groupDCode,
   ...groupECode,
   ...groupFCode,
-  ...springBootCode
+  ...springBootCode,
+  ...cacheStrategyCode
 };
 
 for (const pattern of systemPatterns) {

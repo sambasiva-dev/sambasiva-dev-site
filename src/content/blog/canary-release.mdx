@@ -3,7 +3,7 @@ title: "Canary Release"
 description: "Send a small share of real traffic to a new version, compare it with the stable one, and roll back in seconds if it misbehaves."
 pubDate: 2026-11-01
 tags: ["System Design","Distributed Systems","Canary Release"]
-category: ["Design Patterns","Release & Operations"]
+category: ["Architecture", "Microservices", "System Design","Design Patterns","Release & Operations"]
 draft: false
 featured: false
 ---
@@ -11,3 +11,35 @@ featured: false
 import PatternArticle from '../../components/patterns/PatternArticle.astro';
 
 <PatternArticle slug="canary-release" />
+
+## AWS deployment
+
+On AWS, the split happens in the service that already routes traffic to your compute. Choose the row that matches how you run the application.
+
+| Setup | How to split traffic | How to roll back |
+|---|---|---|
+| **Lambda** | Publish a new version, then point an alias at both versions with weighted routing. In AWS SAM, set `DeploymentPreference` to a canary type such as `Canary10Percent5Minutes`, and CodeDeploy shifts the traffic for you. | CodeDeploy rolls back when a CloudWatch alarm listed under `Alarms` fires. You can also set the alias weight for the new version to 0. |
+| **ECS with CodeDeploy** | Use a blue/green deployment with a canary setting such as `CodeDeployDefault.ECSCanary10Percent5Minutes`. The load balancer sends 10% of traffic to the new task set, waits five minutes, then moves the rest. | CodeDeploy switches back to the original task set when an alarm fires. |
+| **Application Load Balancer** | Add a forward action to the listener with two target groups and set their weights, such as 95 and 5. Turn on stickiness for the target group if a user must stay on one version. | Set the new target group's weight to 0. No redeploy is needed. |
+| **API Gateway (REST API)** | Create a canary on a stage and set `percentTraffic` in `canarySettings`. You can also choose whether the canary uses its own stage cache. | Set `percentTraffic` to 0 to send everything back to the stable deployment. Promote the canary once it holds. |
+| **EKS** | Use Argo Rollouts with the AWS Load Balancer Controller. The rollout steps set the weight and run analysis between steps. | Argo Rollouts aborts the rollout and returns traffic to the stable ReplicaSet. |
+
+Compare the two versions with per-version metrics. An ALB publishes 5XX counts and response time for each target group, so set your alarms on the canary's target group against the stable one. For Lambda, use the version dimension on the function metrics.
+
+Avoid Route 53 weighted records for a small canary. DNS answers are cached by clients and resolvers, so a 5% weight can send far more or less traffic than intended. Use DNS weights only for coarse moves, such as between regions.
+
+## Azure deployment
+
+On Azure, the same idea applies, but the split happens in the platform that serves the app. Pick the row that matches your hosting.
+
+| Setup | How to split traffic | How to roll back |
+|---|---|---|
+| **App Service** | Deploy the new version to a deployment slot, then set a routing percentage under **Testing in production**, or run `az webapp traffic-routing set --distribution <slot>=<percent>`. Swap the slot into production when the canary holds. | Run `az webapp traffic-routing clear`, so all traffic returns to production. |
+| **Azure Container Apps** | Turn on multiple-revision mode, deploy the new version as a revision, and set traffic weights across revisions, such as 95 and 5. A revision label gives the canary its own URL for testing before any traffic reaches it. | Set the canary revision's weight to 0, or deactivate the revision. |
+| **AKS with NGINX ingress** | Keep the stable Ingress as is, and add a second Ingress for the canary with the `nginx.ingress.kubernetes.io/canary` annotation set to `"true"` and `canary-weight` set to `"5"`. The canary Ingress can also match a header or cookie, so testers can reach it on purpose. | Set `canary-weight` to 0, or delete the canary Ingress. |
+| **AKS with a service mesh** | Use the Istio-based service mesh add-on and split traffic with weighted routes. Flagger can automate the steps and the metric checks. | Flagger rolls back when its checks fail. Otherwise set the canary weight to 0. |
+| **Azure Front Door** | Put the stable and canary backends in one origin group and give each a weight. This also works across regions. | Set the canary origin's weight to 0. |
+
+Compare the versions with Azure Monitor and Application Insights. Application Insights records an application version for each request, so set it on every release. Then its charts can split failed requests and response times by version. Create alert rules on the canary's numbers, and let the pipeline run the rollback when they fire.
+
+As with Route 53 on AWS, avoid Traffic Manager weighted profiles for a small canary, because DNS caching makes the split rough.

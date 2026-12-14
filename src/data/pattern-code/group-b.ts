@@ -5,7 +5,7 @@ export const groupBCode: Record<string, PatternCode[]> = {
     {
       label: 'Spring WebFlux (Java)',
       language: 'java',
-      code: `@Service
+      code: [`@Service
 public class ProductCacheService {
 
     private static final Duration TTL = Duration.ofMinutes(10);
@@ -34,12 +34,88 @@ public class ProductCacheService {
         return repository.save(product)
                 .flatMap(saved -> redis.delete("product:" + saved.getId()).thenReturn(saved));
     }
-}`
+}`, `# file: application.yml
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/shop
+    username: shop                 # password comes from the environment or a secrets store
+# The 10-minute TTL is set in code (Duration.ofMinutes(10)), not here.`, `// file: pom.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>product-catalog-reactive</artifactId>
+    <version>1.0.0</version>
+    <name>product-catalog-reactive</name>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+        <!-- Non-blocking HTTP -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+
+        <!-- ProductRepository (R2DBC, non-blocking SQL) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-r2dbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>r2dbc-postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ReactiveRedisTemplate -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis-reactive</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.projectreactor</groupId>
+            <artifactId>reactor-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>`]
     },
     {
       label: '.NET (C#)',
       language: 'csharp',
-      code: `public class ProductService(AppDbContext db, IConnectionMultiplexer redis)
+      code: [`public class ProductService(AppDbContext db, IConnectionMultiplexer redis)
 {
     private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(10);
     private readonly IDatabase _cache = redis.GetDatabase();
@@ -64,12 +140,42 @@ public class ProductCacheService {
         await _cache.KeyDeleteAsync("product:" + product.Id);  // the next read reloads it
         return product;
     }
-}`
+}`, `// file: ProductCatalog.csproj
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- EF Core with PostgreSQL, for AppDbContext -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.11" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.11" />
+
+    <!-- IConnectionMultiplexer from StackExchange.Redis -->
+    <PackageReference Include="StackExchange.Redis" Version="2.8.16" />
+  </ItemGroup>
+
+</Project>`, `// file: appsettings.json
+{
+  "ConnectionStrings": {
+    "Postgres": "Host=localhost;Port=5432;Database=shop;Username=shop;Password=set-in-user-secrets",
+    "Redis": "localhost:6379"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}`],
+      notes: ['**Secrets:** keep the database password in user-secrets or environment variables, not in `appsettings.json`.']
     },
     {
       label: 'Node.js (TypeScript)',
       language: 'typescript',
-      code: `import Redis from 'ioredis';
+      code: [`import Redis from 'ioredis';
 import { Pool } from 'pg';
 
 interface Product { id: string; name: string; price: number; }
@@ -98,7 +204,28 @@ export async function updateProduct(product: Product): Promise<void> {
   await db.query('UPDATE products SET name = $2, price = $3 WHERE id = $1',
     [product.id, product.name, product.price]);
   await redis.del('product:' + product.id);  // the next read reloads the new value
-}`
+}`, `// file: package.json
+{
+  "name": "product-cache",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node --env-file=.env dist/product-cache.js"
+  },
+  "dependencies": {
+    "ioredis": "^5.4.1",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.7.2"
+  }
+}`, `# file: .env
+REDIS_URL=redis://localhost:6379
+DATABASE_URL=postgres://shop:change-me@localhost:5432/shop`],
+      notes: ['**Do not commit:** `.env` holds local connection strings. Keep it out of source control.']
     }
   ],
   'rate-limiter': [
