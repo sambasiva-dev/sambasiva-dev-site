@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="ro-title ro-desc">
+  <title id="ro-title">Retrying in place blocks the partition. Retry topics with growing delays keep the main topic moving.</title>
+  <desc id="ro-desc">Top: an in-place retry holds P-7 at the head for three attempts with backoff, so M-8 waits for all of it. Bottom: after P-7 fails, it moves to a retry topic with a 10-second delay, then a 10-minute delay, and then to the dead-letter topic. The main topic keeps moving, so M-8 is not blocked.</desc>
+  <defs>
+    <marker id="ro-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="518" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <!-- Top: in-place retries -->
+  <text x="40" y="52" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Retry in place: the partition waits</text>
+  <g font-family="DM Mono, monospace" font-size="13" text-anchor="middle">
+    <rect x="40" y="72" width="150" height="46" rx="10" fill="rgba(244,63,94,.12)" stroke="#f43f5e" stroke-width="2"/>
+    <text x="115" y="100" fill="#fecdd3">P-7 · try 1</text>
+    <rect x="200" y="72" width="60" height="46" rx="10" fill="rgba(245,158,11,.1)" stroke="#f59e0b" stroke-width="2"/>
+    <text x="230" y="100" fill="#fde68a">1 s</text>
+    <rect x="270" y="72" width="150" height="46" rx="10" fill="rgba(244,63,94,.12)" stroke="#f43f5e" stroke-width="2"/>
+    <text x="345" y="100" fill="#fecdd3">P-7 · try 2</text>
+    <rect x="430" y="72" width="60" height="46" rx="10" fill="rgba(245,158,11,.1)" stroke="#f59e0b" stroke-width="2"/>
+    <text x="460" y="100" fill="#fde68a">1 s</text>
+    <rect x="500" y="72" width="150" height="46" rx="10" fill="rgba(244,63,94,.12)" stroke="#f43f5e" stroke-width="2"/>
+    <text x="575" y="100" fill="#fecdd3">P-7 · try 3</text>
+    <rect x="660" y="72" width="120" height="46" rx="10" fill="#2a0f18" stroke="#f43f5e" stroke-width="2"/>
+    <text x="720" y="100" fill="#fecdd3">park P-7</text>
+    <rect x="790" y="72" width="130" height="46" rx="10" fill="#0c2a3d" stroke="#38bdf8" stroke-width="2"/>
+    <text x="855" y="100" fill="#bae6fd">M-8 finally</text>
+  </g>
+  <text x="40" y="146" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#cbd5e1">M-8 is ready the whole time, but it waits for every retry of P-7. Good for a short transient outage, bad for a long one.</text>
+
+  <!-- Bottom: retry topics -->
+  <text x="40" y="206" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Retry topics: the main topic keeps moving</text>
+  <g font-family="DM Mono, monospace" font-size="13" text-anchor="middle">
+    <rect x="40" y="228" width="190" height="62" rx="12" fill="#0c2a3d" stroke="#38bdf8" stroke-width="2"/>
+    <text x="135" y="254" fill="#bae6fd">orders.events</text>
+    <text x="135" y="276" fill="#94a3b8">M-8 keeps flowing</text>
+
+    <rect x="290" y="228" width="190" height="62" rx="12" fill="rgba(245,158,11,.1)" stroke="#f59e0b" stroke-width="2"/>
+    <text x="385" y="254" fill="#fde68a">…-retry-1</text>
+    <text x="385" y="276" fill="#fde68a">delay 10 s</text>
+
+    <rect x="540" y="228" width="190" height="62" rx="12" fill="rgba(245,158,11,.1)" stroke="#f59e0b" stroke-width="2"/>
+    <text x="635" y="254" fill="#fde68a">…-retry-2</text>
+    <text x="635" y="276" fill="#fde68a">delay 10 min</text>
+
+    <rect x="760" y="228" width="160" height="62" rx="12" fill="rgba(244,63,94,.1)" stroke="#f43f5e" stroke-width="2"/>
+    <text x="840" y="254" fill="#fecdd3">…-dlt</text>
+    <text x="840" y="276" fill="#fecdd3">parked</text>
+  </g>
+  <g stroke="#94a3b8" stroke-width="2" fill="none">
+    <path d="M230 259 H290" marker-end="url(#ro-arrow)"/>
+    <path d="M480 259 H540" marker-end="url(#ro-arrow)"/>
+    <path d="M730 259 H760" marker-end="url(#ro-arrow)"/>
+  </g>
+  <text x="40" y="330" font-family="DM Mono, monospace" font-size="13" fill="#fda4af">P-7 fails on the main topic, is republished to retry-1, and so on</text>
+
+  <text x="40" y="374" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#cbd5e1">The cost: retries leave the original partition, so records of the same key can be applied out of order.</text>
+  <text x="40" y="398" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#cbd5e1">Keep retries in place for short transient faults. Use retry topics when a failure can last minutes.</text>
+  <text x="40" y="440" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#86efac">The examples in this article use in-place retries, so each key stays in order.</text>
+</svg>

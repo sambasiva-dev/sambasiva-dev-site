@@ -1,0 +1,116 @@
+---
+// Animated problem: a large payload cannot go through the broker the same way a small event does.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'small' },
+    labels: { note: 'a 2 KB order event', qlabel: 'message limit 1 MB · accepted' },
+    title: 'Small events fit the broker',
+    text: 'An order event of about 2 KB crosses the broker in one hop and reaches a consumer. Brokers are built for many small messages like this one.'
+  },
+  {
+    attrs: { stage: 'large' },
+    labels: { note: 'the same publish call, now with a 3 MB document inside', qlabel: 'MESSAGE_TOO_LARGE · send rejected' },
+    title: 'A 3 MB document does not fit',
+    text: 'The same call now carries a 3 MB document. Kafka clients refuse records over 1 MB by default, and brokers enforce their own limit too. The event never reaches a consumer.'
+  },
+  {
+    attrs: { stage: 'fanout' },
+    labels: { note: 'three consumers × 3 MB = 9 MB moved for one event', qlabel: 'the topic slows for every consumer' },
+    title: 'Even when it fits, big messages hurt everyone',
+    text: 'Raise the limit and the message gets through, but each consumer receives its own full copy. One event now moves 9 MB, the topic fills disk and replication faster, and small events queue behind large ones.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated problem: a large payload is rejected by the broker and multiplied across consumers">
+  <svg viewBox="0 0 800 320" role="img" aria-labelledby="pl-title">
+    <title id="pl-title">An order service sends a small event that reaches the broker, then a 3 MB message that the broker rejects, then copies of a large message sent to three consumers</title>
+
+    <rect x="40" y="120" width="130" height="80" rx="14" />
+    <text class="lbl" x="105" y="152">Order service</text>
+    <text class="sub" x="105" y="176">publishes events</text>
+
+    <rect class="pl-broker" x="330" y="100" width="170" height="120" rx="14" />
+    <text class="lbl" x="415" y="146">Kafka topic</text>
+    <text class="sub" x="415" y="168">document-events</text>
+    <text class="sub" x="415" y="200" data-label="qlabel">message limit 1 MB · accepted</text>
+
+    <line class="wire" x1="170" y1="160" x2="330" y2="160" />
+    <line class="wire" x1="500" y1="160" x2="620" y2="68" />
+    <line class="wire" x1="500" y1="160" x2="620" y2="160" />
+    <line class="wire" x1="500" y1="160" x2="620" y2="252" />
+
+    <rect x="620" y="40" width="160" height="56" rx="12" />
+    <text class="lbl" x="700" y="64">Consumer A</text>
+    <text class="sub" x="700" y="84">copy of the event</text>
+
+    <rect x="620" y="132" width="160" height="56" rx="12" />
+    <text class="lbl" x="700" y="156">Consumer B</text>
+    <text class="sub" x="700" y="176">copy of the event</text>
+
+    <rect x="620" y="224" width="160" height="56" rx="12" />
+    <text class="lbl" x="700" y="248">Consumer C</text>
+    <text class="sub" x="700" y="268">copy of the event</text>
+
+    <text class="mono" x="400" y="312" data-label="note">a 2 KB order event</text>
+
+    <circle class="pk pl-small" cx="100" cy="160" r="6" />
+    <circle class="pk pl-big" cx="100" cy="160" r="16" />
+    <circle class="pk pl-copy pl-copy-a" cx="500" cy="160" r="9" />
+    <circle class="pk pl-copy pl-copy-b" cx="500" cy="160" r="9" />
+    <circle class="pk pl-copy pl-copy-c" cx="500" cy="160" r="9" />
+  </svg>
+</PatternScene>
+
+<style>
+  .pl-broker { fill: var(--bg); transition: stroke .4s ease; }
+  .pl-small { fill: #22c55e; }
+  .pl-big { fill: #f43f5e; opacity: 0; }
+  .pl-copy { fill: #f59e0b; }
+
+  :global(.pattern-scene)[data-stage="small"] .pl-broker { stroke: #22c55e; }
+  :global(.pattern-scene)[data-stage="large"] .pl-broker { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-stage="fanout"] .pl-broker { stroke: #f59e0b; }
+
+  :global(.pattern-scene.is-playing[data-stage="small"]) .pl-small { animation: pl-small 4s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="large"]) .pl-big { animation: pl-big 2.4s ease-out forwards; }
+  :global(.pattern-scene.is-playing[data-stage="fanout"]) .pl-copy-a { animation: pl-copy-up 2.4s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="fanout"]) .pl-copy-b { animation: pl-copy-mid 2.4s ease-in-out .3s infinite; }
+  :global(.pattern-scene.is-playing[data-stage="fanout"]) .pl-copy-c { animation: pl-copy-down 2.4s ease-in-out .6s infinite; }
+
+  /* Keyframes move each dot along the wire, so the wire it travels is the one that lights up. */
+  @keyframes pl-small {
+    0% { transform: translate(0, 0); opacity: 0; }
+    8% { opacity: 1; }
+    42% { transform: translate(315px, 0); opacity: 1; }
+    80% { transform: translate(600px, 0); opacity: 1; }
+    100% { transform: translate(600px, 0); opacity: 0; }
+  }
+  @keyframes pl-big {
+    0% { transform: translate(0, 0); opacity: 0; }
+    8% { opacity: 1; }
+    55% { transform: translate(205px, 0); opacity: 1; }
+    80% { transform: translate(205px, 0); opacity: 1; }
+    100% { transform: translate(205px, 0); opacity: 0; }
+  }
+  @keyframes pl-copy-up {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    80% { transform: translate(200px, -92px); opacity: 1; }
+    100% { transform: translate(200px, -92px); opacity: 0; }
+  }
+  @keyframes pl-copy-mid {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    80% { transform: translate(200px, 0); opacity: 1; }
+    100% { transform: translate(200px, 0); opacity: 0; }
+  }
+  @keyframes pl-copy-down {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    80% { transform: translate(200px, 92px); opacity: 1; }
+    100% { transform: translate(200px, 92px); opacity: 0; }
+  }
+</style>

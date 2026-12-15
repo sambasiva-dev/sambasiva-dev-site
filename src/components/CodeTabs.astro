@@ -4,7 +4,9 @@ import { Code } from 'astro:components';
 interface Example {
   label: string;
   language: string;
-  code: string | string[]; // a list is joined and split into files like a single string
+  code?: string | string[]; // a list is joined and split into files like a single string
+  // Optional exact file list (for multi-file projects). When set, `code` is ignored and no splitting happens.
+  files?: { name: string; code: string; lang?: string }[];
   notes?: string[]; // optional paragraphs shown inside this tab, below the code
 }
 // syncKey (optional): tab blocks that share a key switch together, and the
@@ -32,7 +34,11 @@ const fileLanguage = (name: string, fallback: string) => {
   return fallback;
 };
 const splitFiles = (example: Example): { name: string; lang: string; code: string }[] => {
-  const source = Array.isArray(example.code) ? example.code.join('\n\n') : example.code;
+  if (example.files) {
+    return example.files.map(file => ({ name: file.name, lang: file.lang ?? fileLanguage(file.name, example.language), code: file.code.trim() }));
+  }
+  const raw = example.code ?? '';
+  const source = Array.isArray(raw) ? raw.join('\n\n') : raw;
   const lines = source.split('\n');
   const chunks: string[][] = [[]];
   lines.forEach((line, i) => {
@@ -78,10 +84,11 @@ const panelFiles = examples.map(example => splitFiles(example));
       <button class:list={['code-tab', index === 0 ? 'selected' : '']} role="tab" aria-selected={index === 0 ? 'true' : 'false'} type="button" data-tab={index}>{example.label}</button>
     ))}
     <span class="code-tabs-spacer"></span>
+    <button class="download-code" type="button" aria-label="Download code" title="Download this language's code">Download</button>
     <button class="copy-code" type="button" aria-label="Copy code" title="Copy code">Copy</button>
   </div>
   {examples.map((example, index) => (
-    <div class="code-panel" data-panel={index} hidden={index !== 0}>
+    <div class="code-panel" data-panel={index} data-files={JSON.stringify(panelFiles[index].map(file => ({ name: file.name, code: file.code })))} hidden={index !== 0}>
       <div class="code-explorer" data-explorer>
         <aside class="code-sidebar">
           <button type="button" class="code-collapse" aria-expanded="true" aria-label="Collapse file list" title="Collapse file list">‹</button>
@@ -105,6 +112,63 @@ const panelFiles = examples.map(example => splitFiles(example));
   ))}
 </div>
 <script>
+  const saveBlob = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  // Minimal ZIP writer (stored entries, no compression) so a multi-file tab downloads as one file.
+  const crcTable = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+  const crc32 = (bytes: Uint8Array) => {
+    let c = 0xffffffff;
+    for (const byte of bytes) c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  // Little-endian header: each field is [value, byteLength].
+  const header = (fields: [number, number][]) => {
+    const view = new DataView(new ArrayBuffer(fields.reduce((sum, [, size]) => sum + size, 0)));
+    let offset = 0;
+    fields.forEach(([value, size]) => {
+      if (size === 4) view.setUint32(offset, value >>> 0, true);
+      else view.setUint16(offset, value, true);
+      offset += size;
+    });
+    return new Uint8Array(view.buffer);
+  };
+  const makeZip = (files: { name: string; code: string }[]): Blob => {
+    const encoder = new TextEncoder();
+    const DOS_DATE = 0x21; // 1980-01-01, a fixed timestamp keeps the archive reproducible
+    const localParts: Uint8Array[] = [];
+    const centralParts: Uint8Array[] = [];
+    let offset = 0;
+    files.forEach((file) => {
+      const name = encoder.encode(file.name);
+      const data = encoder.encode(file.code + '\n');
+      const crc = crc32(data);
+      const local = header([[0x04034b50, 4], [20, 2], [0x0800, 2], [0, 2], [0, 2], [DOS_DATE, 2], [crc, 4], [data.length, 4], [data.length, 4], [name.length, 2], [0, 2]]);
+      localParts.push(local, name, data);
+      centralParts.push(header([[0x02014b50, 4], [20, 2], [20, 2], [0x0800, 2], [0, 2], [0, 2], [DOS_DATE, 2], [crc, 4], [data.length, 4], [data.length, 4], [name.length, 2], [0, 2], [0, 2], [0, 2], [0, 2], [0, 4], [offset, 4]]), name);
+      offset += local.length + name.length + data.length;
+    });
+    const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+    const end = header([[0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [centralSize, 4], [offset, 4], [0, 2]]);
+    return new Blob([...localParts, ...centralParts, end], { type: 'application/zip' });
+  };
+
   // Select the tab whose label matches. Returns false if this block has no such tab.
   const activateLabel = (root: HTMLElement, label: string): boolean => {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
@@ -180,6 +244,22 @@ const panelFiles = examples.map(example => splitFiles(example));
       const remembered = localStorage.getItem(storageKey);
       if (remembered) activateLabel(root, remembered);
     }
+    // Download: the active language's files. One file downloads as-is; several files download as one zip.
+    const download = root.querySelector<HTMLButtonElement>('.download-code');
+    download?.addEventListener('click', () => {
+      const panel = panels.find(item => !item.hidden);
+      if (!panel) return;
+      const files: { name: string; code: string }[] = JSON.parse(panel.dataset.files ?? '[]');
+      if (!files.length) return;
+      const label = tabs[Number(panel.dataset.panel)]?.textContent?.trim() ?? 'code';
+      const base = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'code';
+      if (files.length === 1) {
+        saveBlob(new Blob([files[0].code + '\n'], { type: 'text/plain;charset=utf-8' }), files[0].name);
+      } else {
+        saveBlob(makeZip(files), `${base}-code.zip`);
+      }
+    });
+
     copy?.addEventListener('click', async () => {
       const active = panels.find(panel => !panel.hidden);
       // Code only, not the notes. Blocks in hidden files are skipped.

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="cc-hero-title cc-hero-desc">
+  <title id="cc-hero-title">One topic with three partitions and a consumer group of three</title>
+  <desc id="cc-hero-desc">An order API publishes events keyed by order ID to the orders topic. Each partition holds the events for some orders, in order. Three consumers in one group each own one partition, so each order is handled by one consumer.</desc>
+  <defs>
+    <marker id="cc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1198" height="628" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+  <text x="48" y="64" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="750" fill="#f8fafc">Keys pick partitions. Partitions pick consumers.</text>
+  <text x="48" y="96" font-family="Inter, system-ui, sans-serif" font-size="18" fill="#94a3b8">One topic, one owner per partition, one order per key.</text>
+
+  <!-- producer -->
+  <rect x="48" y="220" width="210" height="170" rx="16" fill="#0d1523" stroke="#38bdf8" stroke-width="2"/>
+  <text x="72" y="260" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700" fill="#38bdf8">Order API</text>
+  <g font-family="DM Mono, monospace" font-size="15" fill="#cbd5e1">
+    <text x="72" y="294">producer</text>
+    <text x="72" y="330">key = orderId</text>
+    <text x="72" y="356">value = event</text>
+  </g>
+
+  <!-- topic -->
+  <rect x="330" y="140" width="500" height="390" rx="18" fill="#0d1523" stroke="#26364c" stroke-width="2"/>
+  <text x="354" y="176" font-family="DM Mono, monospace" font-size="16" fill="#94a3b8">topic: orders · 3 partitions</text>
+
+  <g font-family="DM Mono, monospace" font-size="18" font-weight="600" fill="#f8fafc">
+    <rect x="352" y="200" width="456" height="80" rx="12" fill="#111c2e" stroke="#334155"/>
+    <text x="372" y="246">P0</text>
+    <rect x="352" y="300" width="456" height="80" rx="12" fill="#111c2e" stroke="#334155"/>
+    <text x="372" y="346">P1</text>
+    <rect x="352" y="400" width="456" height="80" rx="12" fill="#111c2e" stroke="#334155"/>
+    <text x="372" y="446">P2</text>
+  </g>
+
+  <!-- P0: order 1002 -->
+  <g font-family="DM Mono, monospace" font-size="13" text-anchor="middle">
+    <rect x="440" y="224" width="66" height="32" rx="8" fill="#0c2a3d" stroke="#38bdf8"/>
+    <text x="473" y="245" fill="#bae6fd">1002 v1</text>
+    <rect x="514" y="224" width="66" height="32" rx="8" fill="#0c2a3d" stroke="#38bdf8"/>
+    <text x="547" y="245" fill="#bae6fd">1002 v2</text>
+  </g>
+  <!-- P1: order 1001 -->
+  <g font-family="DM Mono, monospace" font-size="13" text-anchor="middle">
+    <rect x="440" y="324" width="66" height="32" rx="8" fill="#0f2e1f" stroke="#22c55e"/>
+    <text x="473" y="345" fill="#bbf7d0">1001 v1</text>
+    <rect x="514" y="324" width="66" height="32" rx="8" fill="#0f2e1f" stroke="#22c55e"/>
+    <text x="547" y="345" fill="#bbf7d0">1001 v2</text>
+    <rect x="588" y="324" width="66" height="32" rx="8" fill="#0f2e1f" stroke="#22c55e"/>
+    <text x="621" y="345" fill="#bbf7d0">1001 v3</text>
+  </g>
+  <!-- P2: order 1003 -->
+  <g font-family="DM Mono, monospace" font-size="13" text-anchor="middle">
+    <rect x="440" y="424" width="66" height="32" rx="8" fill="#33230b" stroke="#f59e0b"/>
+    <text x="473" y="445" fill="#fde68a">1003 v1</text>
+    <rect x="514" y="424" width="66" height="32" rx="8" fill="#33230b" stroke="#f59e0b"/>
+    <text x="547" y="445" fill="#fde68a">1003 v2</text>
+  </g>
+
+  <!-- producer to partitions -->
+  <g fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#cc-arrow)">
+    <path d="M258 290 C300 290 306 240 350 240"/>
+    <path d="M258 305 C300 305 306 340 350 340"/>
+    <path d="M258 320 C300 320 306 440 350 440"/>
+  </g>
+
+  <!-- partitions to consumers -->
+  <g fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#cc-arrow)">
+    <path d="M808 240 L922 240"/>
+    <path d="M808 340 L922 340"/>
+    <path d="M808 440 L922 440"/>
+  </g>
+
+  <!-- consumer group -->
+  <rect x="900" y="140" width="252" height="390" rx="18" fill="#0d1523" stroke="#26364c" stroke-width="2"/>
+  <text x="924" y="176" font-family="DM Mono, monospace" font-size="16" fill="#94a3b8">group: order-processors</text>
+  <g font-family="Inter, system-ui, sans-serif">
+    <rect x="924" y="200" width="204" height="80" rx="14" fill="#1a1433" stroke="#a78bfa" stroke-width="2"/>
+    <text x="944" y="232" font-size="18" font-weight="700" fill="#c4b5fd">C1</text>
+    <text x="944" y="258" font-family="DM Mono, monospace" font-size="14" fill="#cbd5e1">owns P0</text>
+    <rect x="924" y="300" width="204" height="80" rx="14" fill="#1a1433" stroke="#a78bfa" stroke-width="2"/>
+    <text x="944" y="332" font-size="18" font-weight="700" fill="#c4b5fd">C2</text>
+    <text x="944" y="358" font-family="DM Mono, monospace" font-size="14" fill="#cbd5e1">owns P1</text>
+    <rect x="924" y="400" width="204" height="80" rx="14" fill="#1a1433" stroke="#a78bfa" stroke-width="2"/>
+    <text x="944" y="432" font-size="18" font-weight="700" fill="#c4b5fd">C3</text>
+    <text x="944" y="458" font-family="DM Mono, monospace" font-size="14" fill="#cbd5e1">owns P2</text>
+  </g>
+
+  <text x="48" y="574" font-family="Inter, system-ui, sans-serif" font-size="18" fill="#cbd5e1">Same key → same partition → same consumer → processed in order.</text>
+</svg>

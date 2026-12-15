@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="pl-title pl-desc">
+  <title id="pl-title">A partition is an ordered, append-only log</title>
+  <desc id="pl-desc">Seven numbered offsets hold order events in write order. Offsets 0 to 3 are processed and committed by the consumer group. Offset 4 is being read now. Offsets 5 and 6 are not read yet. New events are appended at the end.</desc>
+  <rect x="1" y="1" width="958" height="418" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+  <text x="48" y="62" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="750" fill="#f8fafc">A partition is an ordered, append-only log</text>
+  <text x="48" y="92" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#94a3b8">Each event gets the next offset. The group records how far it has read.</text>
+
+  <!-- processed: offsets 0-3 -->
+  <g font-family="DM Mono, monospace" font-size="14" fill="#94a3b8" text-anchor="middle">
+    <text x="116" y="150">0</text><text x="240" y="150">1</text><text x="364" y="150">2</text><text x="488" y="150">3</text>
+    <text x="612" y="150">4</text><text x="736" y="150">5</text><text x="860" y="150">6</text>
+  </g>
+
+  <g font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle">
+    <rect x="60" y="160" width="112" height="84" rx="10" fill="#0f2e1f" stroke="#22c55e" stroke-width="2"/>
+    <text x="116" y="196" font-family="DM Mono, monospace" fill="#f8fafc">order-1001</text><text x="116" y="218" fill="#cbd5e1">OrderPlaced</text>
+
+    <rect x="184" y="160" width="112" height="84" rx="10" fill="#0f2e1f" stroke="#22c55e" stroke-width="2"/>
+    <text x="240" y="196" font-family="DM Mono, monospace" fill="#f8fafc">order-1002</text><text x="240" y="218" fill="#cbd5e1">OrderPlaced</text>
+
+    <rect x="308" y="160" width="112" height="84" rx="10" fill="#0f2e1f" stroke="#22c55e" stroke-width="2"/>
+    <text x="364" y="196" font-family="DM Mono, monospace" fill="#f8fafc">order-1001</text><text x="364" y="218" fill="#cbd5e1">OrderPaid</text>
+
+    <rect x="432" y="160" width="112" height="84" rx="10" fill="#0f2e1f" stroke="#22c55e" stroke-width="2"/>
+    <text x="488" y="196" font-family="DM Mono, monospace" fill="#f8fafc">order-1003</text><text x="488" y="218" fill="#cbd5e1">OrderPlaced</text>
+
+    <rect x="556" y="160" width="112" height="84" rx="10" fill="#33230b" stroke="#f59e0b" stroke-width="2"/>
+    <text x="612" y="196" font-family="DM Mono, monospace" fill="#f8fafc">order-1001</text><text x="612" y="218" fill="#cbd5e1">OrderShipped</text>
+
+    <rect x="680" y="160" width="112" height="84" rx="10" fill="#0d1523" stroke="#475569" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="736" y="196" font-family="DM Mono, monospace" fill="#cbd5e1">order-1002</text><text x="736" y="218" fill="#94a3b8">OrderCancelled</text>
+
+    <rect x="804" y="160" width="112" height="84" rx="10" fill="#0d1523" stroke="#475569" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="860" y="196" font-family="DM Mono, monospace" fill="#cbd5e1">order-1003</text><text x="860" y="218" fill="#94a3b8">OrderPaid</text>
+  </g>
+
+  <!-- brackets -->
+  <line x1="60" y1="272" x2="544" y2="272" stroke="#22c55e" stroke-width="3"/>
+  <text x="302" y="300" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#86efac" text-anchor="middle">processed and committed: offsets 0 to 3</text>
+  <line x1="556" y1="272" x2="668" y2="272" stroke="#f59e0b" stroke-width="3"/>
+  <text x="612" y="300" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#fcd34d" text-anchor="middle">reading now</text>
+  <line x1="680" y1="272" x2="916" y2="272" stroke="#475569" stroke-width="3" stroke-dasharray="6 5"/>
+  <text x="798" y="300" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8" text-anchor="middle">not yet read</text>
+
+  <text x="48" y="362" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#cbd5e1">New events are appended at the end. Events are never changed in place.</text>
+  <text x="48" y="388" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#cbd5e1">Retention, not consumption, decides when an event is deleted.</text>
+</svg>

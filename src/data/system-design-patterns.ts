@@ -1053,22 +1053,6 @@ public class SearchController {
         '**Replay safely:** after a fix, move the messages back to the main topic. Consumers must be idempotent.'
       ]
     },
-    code: [
-      {
-        label: 'Java / Spring Kafka',
-        language: 'java',
-        code: `@Configuration
-public class KafkaErrorConfig {
-
-    @Bean
-    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<Object, Object> template) {
-        // After three retries, send the record to "<topic>-dlt" with error headers.
-        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(template);
-        return new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 3L));
-    }
-}`
-      }
-    ],
     tradeoffs: [
       'Replays change the order. A replayed message can arrive after newer messages for the same key.',
       'The dead-letter queue becomes a dumping ground unless someone watches it. Alert on its depth.',

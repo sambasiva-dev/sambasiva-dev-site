@@ -1,13 +1,247 @@
 ---
-title: "Competing Consumers"
-description: "Run several workers on one queue, so each message is handled by exactly one of them and throughput grows with the number of workers."
+title: "Competing Consumers: Scaling Message Processing with Partitions and Keys"
+description: "How competing consumers scale message processing, how Kafka partitions work, and why the partition key decides ordering, parallelism and hot spots. Diagrams and working examples in Spring Boot, Node.js and .NET."
 pubDate: 2026-11-01
-tags: ["System Design","Distributed Systems","Competing Consumers"]
-category: ["Design Patterns","Messaging"]
+tags: ["System Design","Distributed Systems","Competing Consumers","Kafka"]
+category: ["Architecture", "Microservices", "System Design","Event Driven"]
 draft: false
 featured: false
+readingTime: "20 min read"
 ---
 
-import PatternArticle from '../../components/patterns/PatternArticle.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import { competingConsumersExamples, competingConsumersInfrastructure } from '../../data/competing-consumers-examples';
 
-<PatternArticle slug="competing-consumers" />
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/competing-consumers/hero.svg" alt="Diagram: the Order API publishes events keyed by order ID to a topic with three partitions. P0 holds order 1002, P1 holds order 1001, and P2 holds order 1003. Consumers C1, C2 and C3 in one group each own one partition." width="1200" height="630" />
+  <figcaption>The key picks the partition, and each partition has exactly one consumer in the group.</figcaption>
+</figure>
+
+An order service publishes an event for every change to an order: placed, paid, shipped, cancelled. At 500 events a second, with each event taking 40 ms to handle, one consumer needs 20 seconds of work for every second of traffic. The backlog grows without limit, and customers get their confirmation emails hours late.
+
+Competing consumers fix this by running several consumers against the same stream of messages. Each message goes to one of them, and adding consumers adds throughput. The hard part is not running more consumers. It is deciding which consumer gets which message, because that decision controls the order in which events are processed. In a partitioned log such as Kafka, the **partition key** makes that decision.
+
+This article covers the pattern, how partitions work, why the key matters so much, how to choose one, and working examples in Spring Boot, Node.js and .NET.
+
+## The problem: one consumer is a bottleneck
+
+The number of handlers you need is roughly the arrival rate multiplied by the time each message takes:
+
+```text
+500 events/s × 0.040 s per event = 20 handlers busy at all times
+```
+
+A single consumer, even one with a thread pool, has three limits:
+
+- **Backlog grows.** When events arrive faster than they are handled, the queue lengthens and every event waits longer than the one before it.
+- **A faster machine has a ceiling.** Vertical scaling helps for a while. It does not change the shape of the problem.
+- **One crash stops everything.** The whole flow depends on one process being healthy.
+
+Scaling out means several consumers, each doing part of the work. The question is how to divide the work without breaking the business rules.
+
+## The pattern
+
+In the **competing consumers** pattern, several consumers read from one channel. Each message is delivered to exactly one of them. You add consumers to add throughput, remove them to save cost, and when one fails, its messages go to the others.
+
+Messaging systems implement this in two families:
+
+| | Queue (Amazon SQS, RabbitMQ, Azure Service Bus queues) | Partitioned log (Kafka, Amazon Kinesis, Azure Event Hubs) |
+| --- | --- | --- |
+| How a message leaves | The consumer acknowledges it, and it is deleted | The consumer commits an offset, and the event stays until retention ends |
+| Who gets a message | Any free consumer | One consumer in the group, fixed for each partition |
+| Ordering | None in a standard queue. FIFO queues order messages within a message group | Order within each partition |
+| Parallelism limit | The number of consumers | The number of partitions |
+| Replay | Not normally | Yes: move the offset back and read again |
+
+This article focuses on the partitioned log, because the partition key is where most of the design decisions live. The same reasoning applies to a queue with a message group ID (SQS FIFO) or a session ID (Azure Service Bus) in place of the key.
+
+## How partitions work
+
+A Kafka topic is split into a fixed number of **partitions**. Each partition is an ordered, append-only log.
+
+<figure class="post-figure">
+  <img src="/blog/competing-consumers/partition-log.svg" alt="A row of seven boxes, numbered by offset 0 to 6, holding order events. Offsets 0 to 3 are processed and committed. Offset 4 is being read. Offsets 5 and 6 are not read yet. New events are appended to the right." width="960" height="420" loading="lazy" />
+  <figcaption>Each event gets the next offset. The consumer group records how far it has read, and that position is what survives a restart.</figcaption>
+</figure>
+
+Five rules describe how the pieces fit together.
+
+1. **A partition is ordered.** Each event gets the next offset in its partition. Events are never inserted in the middle or changed in place. Order is guaranteed within a partition, and nowhere else.
+2. **The producer chooses the partition.** It can name one explicitly, hash a key, or send without a key. With no key, the client spreads records across partitions, so related events may end up anywhere. The key is the normal choice, and the rest of this article assumes it.
+3. **Each partition has one owner per group.** A consumer group assigns every partition to exactly one consumer in the group. A consumer can own several partitions, but no two consumers in the same group read the same partition at once. This is the "competing" part: different consumers get different partitions.
+4. **Offsets are tracked per group and per partition.** The group commits "I have finished everything up to offset 41 in partition 2." If the owner crashes, the new owner starts from the last committed offset. Some events may be processed twice, so handlers have to tolerate repeats.
+5. **Membership changes trigger a rebalance.** When a consumer joins, leaves or crashes, Kafka reassigns the partitions. The affected partitions pause while this happens. The cooperative sticky assignor moves only the partitions that must move, which keeps the pause short.
+
+<figure class="post-figure">
+  <img src="/blog/competing-consumers/consumer-group.svg" alt="Two panels. Left: four consumers and three partitions, where C1, C2 and C3 each own one partition and C4 is idle. Right: C2 has crashed, and Kafka assigns its partition P1 to C4." width="960" height="540" loading="lazy" />
+  <figcaption>Parallelism is capped by the partition count. The fourth consumer is idle until a partition frees up, and when C2 fails, C4 takes over its partition.</figcaption>
+</figure>
+
+The consequence is simple. **A topic with three partitions can be processed by at most three consumers in a group at a time.** Adding a fourth consumer does nothing for throughput, and it only becomes useful as a standby.
+
+Plan the partition count for the consumers you expect over the life of the topic, not for today. Partitions can be added later, but they cannot be removed, and adding them changes how keys map to partitions, as described below.
+
+## Why the partition key matters
+
+Kafka guarantees order only within one partition. The partition key decides which events share a partition. So one choice answers two questions at once:
+
+- **Which events must be processed in order?** Events with the same key always share a partition, so they are processed in order.
+- **Which events can run in parallel?** Events with different keys may land on different partitions and run at the same time.
+
+The rule for choosing a key follows from that: **use the identifier of the thing whose state changes and whose events must be applied in order.** For orders, that is the order ID. For bank transactions, the account ID. For sensor readings, the device ID.
+
+<figure class="post-figure">
+  <img src="/blog/competing-consumers/key-routing.svg" alt="Six incoming events for orders 1001, 1002 and 1003 pass through a hash box that takes the key modulo 3. All events for order 1001 go to partition P1, all events for order 1002 go to P0, and all events for order 1003 go to P2." width="960" height="580" loading="lazy" />
+  <figcaption>The client hashes the key and takes it modulo the partition count. The same key always maps to the same partition, so an order's events stay in order.</figcaption>
+</figure>
+
+Follow order 1001 through the diagram. All three of its events land in P1. Only one consumer, C2, reads P1, so C2 applies `OrderPlaced`, then `OrderPaid`, then `OrderShipped`. Meanwhile C1 and C3 process the events for orders 1002 and 1003 at the same time. You get parallelism across orders and order within each order, which is the trade the key buys.
+
+The exact partition is decided by the hash function, not by you. The diagram shows one plausible result. What matters is that the mapping is stable, so every event for an order keeps going to the same place.
+
+### What goes wrong without a key
+
+Here is the failure that the key prevents. Suppose the producer sends events without a key, and the client spreads them across partitions.
+
+<figure class="post-figure">
+  <img src="/blog/competing-consumers/ordering-problem.svg" alt="Top panel: without a key, OrderPlaced goes to P0 and OrderCancelled goes to P1. The consumer on P1 applies the cancellation at 0.5 seconds, and the consumer on P0 applies the placement at 2.0 seconds, so the final state is Placed, which is wrong. Bottom panel: with the order ID as key, both events go to P1, one consumer applies them in order, and the final state is Cancelled, which is correct." width="960" height="520" loading="lazy" />
+  <figcaption>The same two events give different results. The key puts both events on one partition, so one consumer applies them in order.</figcaption>
+</figure>
+
+Nothing errors and no alarm fires. The order simply shows as placed when the customer cancelled it, and the cancellation is gone from the system. This bug only appears under load, when the two consumers run at different speeds, so it is easy to miss in testing.
+
+### Choosing a key
+
+Four criteria matter.
+
+- **Ordering scope.** The key must include everything whose events must stay in order. Key by customer if you need order per customer. Key by order if order per order is enough. A coarser key gives stronger ordering and less parallelism. A finer key gives more parallelism and weaker ordering.
+- **Cardinality.** You need many distinct key values, far more than the partition count. Thousands of order IDs spread evenly over twelve partitions. Three tenant IDs cannot use twelve partitions at all.
+- **Stability.** The key must not change during the life of the entity. Keying by a customer's email breaks the moment the customer changes it, because the old and new events land in different partitions and can be applied out of order.
+- **No random or time-based values.** A random ID or a timestamp per event turns every event into its own key, which is the same as having no key. The ordering is gone.
+
+### Hot partitions
+
+Real keys are rarely evenly spread. If one tenant produces 74% of the events and you key by tenant ID, that tenant's partition gets 74% of the traffic.
+
+<figure class="post-figure">
+  <img src="/blog/competing-consumers/hot-partition.svg" alt="Two bar charts of traffic per partition. Left, keyed by tenant ID: P1 holds 74 percent of events while P0 and P2 hold 12 and 14 percent, and the consumer for P1 falls behind. Right, keyed by order ID: each of the three partitions holds about a third of the events." width="960" height="500" loading="lazy" />
+  <figcaption>Keyed by tenant, one partition and one consumer do most of the work. Keyed by order, the same traffic spreads evenly.</figcaption>
+</figure>
+
+This is the trap of a key with too few values. The consumer for the hot partition falls behind, its lag grows, and adding consumers does not help, because the hot partition still has only one owner.
+
+You have four options, in order of preference.
+
+1. **Use a finer key.** A composite such as `tenantId:orderId` spreads the load while keeping each order in order. This works only when you do not need ordering across the whole tenant.
+2. **Accept the skew if one consumer can handle it.** Measure the rate for the hot key against what one consumer can process, and alert when lag grows.
+3. **Split the work, not the key.** If part of the handler is independent of ordering, such as sending a notification or writing an audit record, move it to a separate topic or a separate consumer group.
+4. **Salt the key.** Add a random suffix to spread one key over several partitions. You lose ordering for that key, and you need a step that merges the results. Use it only when the events really are independent.
+
+### Changing the partition count
+
+Kafka's default partitioner maps a key to `hash(key) mod partitionCount`. If you change the count, most keys change partition. Going from three partitions to four moves about three in four keys.
+
+That breaks ordering during the change. Old events for an order may still be in the old partition, while new events go to the new one, and two consumers may process them at the same time. The safe approach is to choose a generous count up front. If you must change it, either wait until the consumers have drained the old partitions before producing again, or create a new topic with the new count and move producers and consumers over.
+
+### Keys across services
+
+Two details cause problems when several services produce to one topic.
+
+- **Use the same hash everywhere.** The Java client hashes keys with murmur2. Some other clients default to a different hash. The librdkafka library, which sits under Confluent.Kafka for .NET, defaults to a CRC32-based hash. Without a matching setting, a .NET service and a Java service can send the same order ID to different partitions. The .NET example sets `Partitioner.Murmur2Random` for this reason.
+- **Join topics on the same key and count.** To join two topics by key, both need the same key and the same partition count, so that matching keys land in matching partitions.
+
+## Delivery, failures and retries
+
+Partition ownership and offset commits decide what happens when things go wrong.
+
+- **Commit after processing.** Committing before the work is done gives at-most-once delivery: a crash after the commit loses the event. Committing after gives at-least-once delivery: a crash before the commit repeats the event. Choose at-least-once, and make the handler idempotent. The [idempotent consumer article](/blog/idempotent-consumer/) covers how.
+- **A poison message blocks its partition.** An event that always fails stops the offset from moving past it, so every later event on that partition waits. Retry a few times with backoff. After that, move the event to a dead-letter topic so the partition can continue.
+- **Retries can reorder a key.** Moving a failed event to a retry topic lets the later events for the same key run first. If that breaks your rules, hold the whole key until the failed event succeeds, or accept that its later events may be applied first.
+
+## When to use it, and when not to
+
+**Use competing consumers when:**
+
+- One consumer cannot keep up with the arrival rate, or latency grows under load.
+- Messages are independent, or they are ordered by a key you can name.
+- The handler can be made idempotent, so repeated delivery is safe.
+
+**Avoid it when:**
+
+- Every message must be processed in one global order. A single partition and a single consumer are the only safe answer, and you get no parallelism.
+- Work per message is tiny and throughput is not a concern.
+- The key is so skewed that one partition carries most of the traffic, and the work cannot be split.
+
+## The examples
+
+The three examples implement the same design. They publish order events keyed by order ID, consume them as a group of three, and ignore repeated or older versions of an order. They use the same topic, message format and group name, so you can compare them directly. They run against a single-node Kafka broker, started with Docker Compose.
+
+### Start the broker
+
+The example files are in the `examples/competing-consumers` folder of this site's repository. Start the broker from there:
+
+```bash
+docker compose up -d
+```
+
+This starts Kafka 3.9 in KRaft mode, with three partitions as the default for new topics.
+
+<CodeTabs examples={competingConsumersInfrastructure} />
+
+### See partitions and keys in action
+
+Create the topic with three partitions, then send keyed events. Everything before the colon is the key.
+
+```bash
+# 1. Create the topic with three partitions
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server localhost:9092 --create --topic orders --partitions 3 --replication-factor 1
+
+# 2. Produce keyed events. The text before the colon is the key.
+printf '%s\n' \
+  'order-1001:{"type":"OrderPlaced","version":1}' \
+  'order-1002:{"type":"OrderPlaced","version":1}' \
+  'order-1001:{"type":"OrderPaid","version":2}' \
+  | docker compose exec -T kafka /opt/kafka/bin/kafka-console-producer.sh \
+      --bootstrap-server localhost:9092 --topic orders \
+      --property parse.key=true --property key.separator=:
+
+# 3. Read them back, with the partition and offset of each record
+docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:9092 --topic orders --from-beginning --max-messages 3 \
+  --property print.partition=true --property print.offset=true --property print.key=true
+```
+
+The two `order-1001` records print the same partition number. The `order-1002` record may be in another partition, depending on the hash.
+
+Next, run one of the consumers from the tabs below, and in another terminal check how the group shares out the partitions:
+
+```bash
+docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
+  --bootstrap-server localhost:9092 --describe --group order-processors
+```
+
+The output lists each partition with its current offset, its end offset, its lag, and the consumer that owns it. Start a second consumer and run the command again to watch partitions move to it.
+
+### The code, by language
+
+Each tab is a complete project. Pick a language, then a file in the list. All three use the same key, group name and version check.
+
+<CodeTabs examples={competingConsumersExamples} syncKey="competing-consumers-stack" />
+
+## Common mistakes
+
+- **Keying by something random or time-based.** Every event gets its own partition, and the ordering is gone.
+- **Keying by a value that changes.** An email address, a status, or a name can change mid-life, and the events split across partitions.
+- **Adding consumers beyond the partition count and expecting more throughput.** The extra consumers sit idle.
+- **Changing the partition count on a live topic.** Most keys move, and events for one order can be processed out of order during the change.
+- **Mixing hash functions across services.** The same order ID lands in different partitions depending on which service sent it.
+- **Committing before processing.** A crash after the commit loses the event.
+- **No dead-letter path.** One poison message stops its partition for good.
+- **A skewed key with no monitoring.** The hot partition's lag grows quietly until customers notice.
+
+## Summary
+
+Competing consumers scale processing by letting several consumers share one stream. In a partitioned log, the sharing happens by partition, not by message. Each partition has one owner in the group, and each partition is ordered.
+
+That makes the partition key the most important decision in the design. It sets which events are ordered, how much work can run in parallel, and whether one partition becomes a hot spot. Choose the identifier of the entity whose events must stay in order, make sure it is stable and varied, and use the same hash in every producer. Keep the partition count generous, and monitor lag per partition so that a hot key shows up before it hurts.

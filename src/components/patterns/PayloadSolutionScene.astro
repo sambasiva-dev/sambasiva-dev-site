@@ -1,0 +1,141 @@
+---
+// Animated solution: size-based routing. Small events go inline. Large documents go to blob storage,
+// and the broker carries only a claim ticket.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { stage: 'route' },
+    labels: { note: 'at or below 256 KB: the whole event goes inline', routelabel: '256 KB limit' },
+    title: 'Check the size before you publish',
+    text: 'The publisher measures the document. At or below 256 KB the whole event goes inline, as in the first walkthrough. Above that limit it takes the claim-check path.'
+  },
+  {
+    attrs: { stage: 'upload' },
+    labels: { note: 'the 3 MB document is written to blob storage first', routelabel: 'over 256 KB', blobsub: 'stored under a unique key' },
+    title: 'Store the large payload first',
+    text: 'The publisher writes the 3 MB document to blob storage under a unique key and computes its SHA-256 checksum. The blob exists before any message points to it.'
+  },
+  {
+    attrs: { stage: 'ticket' },
+    labels: { note: 'the envelope is about 400 bytes, whatever the document size', blobsub: 'stored under a unique key' },
+    title: 'Publish a small envelope with the claim',
+    text: 'The envelope carries the message ID, event type, size, checksum and blob key. The broker handles a few hundred bytes, so its limits and speed no longer depend on the document size.'
+  },
+  {
+    attrs: { stage: 'fetch' },
+    labels: { note: 'read the envelope, download the blob, verify the checksum', blobsub: 'read by key, checksum verified' },
+    title: 'The consumer redeems the claim',
+    text: 'The consumer downloads the blob with the key from the envelope and checks the SHA-256. Then it processes the document. A blob that is already gone means the message was handled earlier, so the consumer skips it.'
+  },
+  {
+    attrs: { stage: 'cleanup' },
+    labels: { note: 'after success: delete the blob, then commit the offset', blobsub: 'deleted after success' },
+    title: 'Delete the blob, then commit',
+    text: 'Only after the work succeeds does the consumer delete the blob and commit the offset. A one-day lifecycle rule removes blobs that a failed publish left behind, so storage does not grow forever.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated solution: small events go inline, large documents go to blob storage with a claim ticket on the broker">
+  <svg viewBox="0 0 800 320" role="img" aria-labelledby="ps-title">
+    <title id="ps-title">An order service measures the payload. Small events go through the broker inline. Large documents go to blob storage, and the broker carries a claim ticket. The consumer downloads the blob and deletes it after processing.</title>
+
+    <rect x="30" y="120" width="130" height="80" rx="14" />
+    <text class="lbl" x="95" y="152">Order service</text>
+    <text class="sub" x="95" y="176">publishes event</text>
+
+    <rect class="ps-router" x="210" y="120" width="120" height="80" rx="14" />
+    <text class="lbl" x="270" y="152">Size check</text>
+    <text class="sub" x="270" y="176" data-label="routelabel">256 KB limit</text>
+
+    <rect class="ps-kafka" x="390" y="30" width="180" height="80" rx="14" />
+    <text class="lbl" x="480" y="62">Kafka topic</text>
+    <text class="sub" x="480" y="88">envelope only</text>
+
+    <rect class="ps-blob" x="390" y="210" width="180" height="80" rx="14" />
+    <text class="lbl" x="480" y="242">Blob storage</text>
+    <text class="sub" x="480" y="268" data-label="blobsub">payload bytes</text>
+
+    <rect x="620" y="120" width="150" height="80" rx="14" />
+    <text class="lbl" x="695" y="152">Consumer</text>
+    <text class="sub" x="695" y="176">processes document</text>
+
+    <line class="wire ps-w-pr" x1="160" y1="160" x2="210" y2="160" />
+    <line class="wire ps-w-rk" x1="330" y1="150" x2="390" y2="85" />
+    <line class="wire ps-w-rb" x1="330" y1="170" x2="390" y2="245" />
+    <line class="wire ps-w-kc" x1="570" y1="85" x2="620" y2="150" />
+    <line class="wire ps-w-bc" x1="570" y1="245" x2="620" y2="170" />
+
+    <text class="mono" x="400" y="312" data-label="note">at or below 256 KB: the whole event goes inline</text>
+
+    <circle class="pk ps-inline" cx="95" cy="160" r="6" />
+    <circle class="pk ps-big" cx="95" cy="160" r="16" />
+    <circle class="pk ps-ticket" cx="270" cy="160" r="6" />
+    <circle class="pk ps-fetch" cx="480" cy="250" r="8" />
+  </svg>
+</PatternScene>
+
+<style>
+  .ps-router, .ps-kafka, .ps-blob, .ps-w-pr, .ps-w-rk, .ps-w-rb, .ps-w-kc, .ps-w-bc {
+    transition: stroke .4s ease, opacity .4s ease;
+  }
+  .ps-inline, .ps-ticket { fill: #22c55e; }
+  .ps-big, .ps-fetch { fill: #f59e0b; }
+  .ps-big { opacity: 0; }
+
+  /* Route stage: the inline path lights up. */
+  :global(.pattern-scene)[data-stage="route"] .ps-router { stroke: #22c55e; }
+  :global(.pattern-scene)[data-stage="route"] .ps-w-rk,
+  :global(.pattern-scene)[data-stage="route"] .ps-w-kc,
+  :global(.pattern-scene)[data-stage="ticket"] .ps-w-rk,
+  :global(.pattern-scene)[data-stage="ticket"] .ps-w-kc { stroke: #22c55e; }
+
+  /* Upload stage: the blob path lights up. */
+  :global(.pattern-scene)[data-stage="upload"] .ps-router,
+  :global(.pattern-scene)[data-stage="upload"] .ps-blob,
+  :global(.pattern-scene)[data-stage="fetch"] .ps-blob,
+  :global(.pattern-scene)[data-stage="cleanup"] .ps-blob { stroke: #f59e0b; }
+  :global(.pattern-scene)[data-stage="upload"] .ps-w-rb,
+  :global(.pattern-scene)[data-stage="fetch"] .ps-w-rb,
+  :global(.pattern-scene)[data-stage="fetch"] .ps-w-bc,
+  :global(.pattern-scene)[data-stage="cleanup"] .ps-w-bc { stroke: #f59e0b; }
+
+  :global(.pattern-scene)[data-stage="cleanup"] .ps-blob { opacity: .35; stroke-dasharray: 6 5; }
+
+  :global(.pattern-scene.is-playing[data-stage="route"]) .ps-inline { animation: ps-inline 4.2s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="upload"]) .ps-big { animation: ps-big 3.6s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="ticket"]) .ps-ticket { animation: ps-ticket 3.4s ease-in-out infinite; }
+  :global(.pattern-scene.is-playing[data-stage="fetch"]) .ps-fetch { animation: ps-fetch 3.2s ease-in-out infinite; }
+
+  /* Keyframes follow the wires: producer to router, then to Kafka or blob, then to the consumer. */
+  @keyframes ps-inline {
+    0% { transform: translate(0, 0); opacity: 0; }
+    8% { opacity: 1; }
+    30% { transform: translate(175px, 0); opacity: 1; }
+    62% { transform: translate(385px, -90px); opacity: 1; }
+    92% { transform: translate(600px, 0); opacity: 1; }
+    100% { transform: translate(600px, 0); opacity: 0; }
+  }
+  @keyframes ps-big {
+    0% { transform: translate(0, 0); opacity: 0; }
+    8% { opacity: 1; }
+    30% { transform: translate(175px, 0); opacity: 1; }
+    62% { transform: translate(385px, 90px); opacity: 1; }
+    75% { transform: translate(385px, 90px); opacity: 1; }
+    100% { transform: translate(385px, 90px); opacity: 0; }
+  }
+  @keyframes ps-ticket {
+    0% { transform: translate(0, 0); opacity: 0; }
+    8% { opacity: 1; }
+    50% { transform: translate(210px, -90px); opacity: 1; }
+    92% { transform: translate(425px, 0); opacity: 1; }
+    100% { transform: translate(425px, 0); opacity: 0; }
+  }
+  @keyframes ps-fetch {
+    0% { transform: translate(0, 0); opacity: 0; }
+    8% { opacity: 1; }
+    85% { transform: translate(215px, -90px); opacity: 1; }
+    100% { transform: translate(215px, -90px); opacity: 0; }
+  }
+</style>

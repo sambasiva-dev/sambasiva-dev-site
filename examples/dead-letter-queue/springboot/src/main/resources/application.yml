@@ -1,0 +1,26 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: dead-letter-queue
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      # The listener and the replay commit offsets only after a record is applied or parked.
+      enable-auto-commit: false
+
+dlq:
+  orders-topic: ${ORDERS_TOPIC:orders.events}
+  dead-letter-topic: ${DEAD_LETTER_TOPIC:orders.events-dlt}
+  consumer-group: ${CONSUMER_GROUP:order-projector}
+  replay-group: ${REPLAY_GROUP:dead-letter-replay}
+  max-attempts: ${MAX_ATTEMPTS:3}
+  retry-backoff-ms: ${RETRY_BACKOFF_MS:1000}
+  transient-failure-rate: ${TRANSIENT_FAILURE_RATE:0}
+  replay-idle-ms: ${REPLAY_IDLE_MS:10000}
+
+logging:
+  level:
+    com.example.dlq: INFO

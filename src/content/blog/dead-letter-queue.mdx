@@ -1,13 +1,247 @@
 ---
-title: "Dead-Letter Queue"
-description: "Move messages that keep failing out of the main flow into a separate queue, so one bad message cannot block everything behind it."
+title: "Dead-Letter Queues: Park the Poison Message and Keep the Queue Moving"
+description: "What a dead-letter queue is, how to tell a permanent error from a transient one, how bounded retries decide when to park a record, and how to replay safely. Full working examples in Spring Boot, Spring WebFlux, .NET and Node.js."
 pubDate: 2026-11-01
-tags: ["System Design","Distributed Systems","Dead-Letter Queue"]
-category: ["Design Patterns","Messaging"]
+tags: ["System Design","Distributed Systems","Dead-Letter Queue","Kafka","Spring Boot","WebFlux",".NET","Node.js"]
+category: ["Architecture","Design Patterns","Event Driven","Microservices","System Design"]
 draft: false
 featured: false
+readingTime: "25 min read"
 ---
 
-import PatternArticle from '../../components/patterns/PatternArticle.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import DeadLetterBlockedScene from '../../components/patterns/DeadLetterBlockedScene.astro';
+import DeadLetterQueueScene from '../../components/patterns/DeadLetterQueueScene.astro';
+import { deadLetterQueueExamples, deadLetterQueueInfrastructure } from '../../data/dead-letter-queue-examples';
 
-<PatternArticle slug="dead-letter-queue" />
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/dead-letter-queue/hero.svg" alt="Diagram: partition 1 of orders.events holds M-9 and M-8 behind P-7, which cannot be parsed. The consumer tries P-7 three times, then parks it on orders.events-dlt with its error headers. A replay after the fix sends P-7 back to the original topic." width="1200" height="630" />
+  <figcaption>The consumer stops retrying a record it cannot handle, parks it with the evidence, and moves on. The rest of the partition never waits.</figcaption>
+</figure>
+
+An order projector reads `orders.events` and keeps a read model of every order. One producer sends an event whose `amount` is the string `"forty-two"`. The consumer cannot apply it, so the handler throws, and the broker offers the record again. It fails again, and again. Every order event that arrives on that partition waits behind it. Consumer lag climbs from zero to thousands within minutes, and no alert names the cause.
+
+Retrying harder does not fix this. The record is wrong, and it will be wrong on the tenth attempt as on the first. The fix is to stop retrying it, keep it somewhere safe, and let the queue move on. That safe place is a **dead-letter queue** (DLQ). It holds the records a consumer gave up on, together with the error and the number of attempts, so engineers can inspect them, fix the cause and send them back. In Kafka the usual form is a dead-letter topic, and this article uses that name. The idea is the same for every broker.
+
+This article covers why one bad record blocks everything behind it, how to tell a permanent error from a transient one, how bounded retries decide when to park a record, what a parked record should contain, how to replay safely, and what to watch in production. It ends with complete examples in Spring Boot, Spring WebFlux, .NET and Node.js.
+
+## The problem: one bad record blocks its partition
+
+Kafka keeps the records of one partition in order, and a consumer commits an offset only after it has handled the record at that offset. A record that cannot be handled therefore holds up every record behind it in the same partition. The consumer is not idle while this happens. It is retrying.
+
+<figure class="post-figure">
+  <DeadLetterBlockedScene />
+  <figcaption>Press play, or use the step controls. Both lanes get the same poison message P-7. Lane A has no dead-letter topic, so it can only retry, and its lag keeps growing. Lane B parks P-7 and carries on.</figcaption>
+</figure>
+
+Three things go wrong at once when a record is stuck:
+
+- **Retrying forever is a decision to stop.** Once the partition is blocked, the consumer processes nothing new, so every customer waiting on that partition waits too.
+- **Skipping the record quietly loses data.** If the consumer logs the error and moves on, the order never reaches the read model, and nothing marks it as missing.
+- **Scaling out does not help.** A partition has one consumer in each group (see [competing consumers](/blog/competing-consumers/)). A second instance cannot take over a stuck record. It can only wait, so the lag keeps growing.
+
+The dead-letter queue resolves the trade-off. The consumer retries a bounded number of times, then parks the record in a place where it is kept intact, and the partition moves on.
+
+## What a dead-letter queue is
+
+A dead-letter queue is a separate destination for records the main consumer has given up on. It is part of the consumer's error path, not a bin for unwanted data. It does three jobs:
+
+1. **It frees the main flow.** Once a record is parked, the partition continues.
+2. **It keeps the evidence.** The record is stored as it arrived, along with the error, the attempt count and where it came from.
+3. **It makes recovery possible.** Engineers can read the parked records, fix the cause and send the records back.
+
+Managed brokers have this built in. Amazon SQS has a redrive policy that moves a message to a DLQ after `maxReceiveCount` receives, Azure Service Bus has a dead-letter sub-queue after `MaxDeliveryCount`, and RabbitMQ has dead-letter exchanges. Kafka does not, so you build it. The usual pattern is a topic named after the main topic with a `-dlt` or `-dlq` suffix.
+
+<figure class="post-figure">
+  <img src="/blog/dead-letter-queue/anatomy.svg" alt="A dead-letter record. On the left, the original key and the raw value, copied unchanged. On the right, headers: the original topic, partition and offset, the consumer group, the error class and message, the attempt count and the time it was parked." width="960" height="500" loading="lazy" />
+  <figcaption>The parked record keeps the original key and value, byte for byte. The headers say where the record came from and why it was parked.</figcaption>
+</figure>
+
+Two details matter more than they seem.
+
+- **Keep the raw value.** Park the record exactly as the consumer received it, not as a re-serialized object. If the failure happened while parsing, there may be no object to serialize. And a replay can only be trustworthy if it sends back exactly what arrived.
+- **Record the failure with the record.** A line in a log is not enough. Once the log rotates, the reason is gone. The headers keep the error class, the message, the attempt count and the time with the record, so anyone who finds it can see what happened.
+
+## Permanent or transient: decide before you retry
+
+Retries help with one kind of failure and waste time on another. Before you write a retry policy, sort your errors into two groups.
+
+| | Transient | Permanent |
+| --- | --- | --- |
+| What it is | A dependency is slow, busy or briefly down | The record itself is wrong |
+| Examples | Timeouts, connection resets, HTTP 503, a lock or deadlock timeout, a rate limit | Malformed JSON, a missing required field, a value of the wrong type, a schema version the consumer does not know |
+| What to do | Retry a bounded number of times, with a backoff | Park it at once |
+| When it can succeed | When the dependency recovers | Only when someone changes the record or the code |
+
+<figure class="post-figure">
+  <img src="/blog/dead-letter-queue/classify.svg" alt="Decision flow. A record is validated. If it is invalid, it is parked at once. If it is valid, it is applied. A failure is retried after a fixed backoff while attempts remain, and when the attempts run out the record is parked. A successful record commits its offset." width="960" height="560" loading="lazy" />
+  <figcaption>The error type decides the path. A permanent error skips the retries. A transient error gets a bounded number of attempts before it is parked.</figcaption>
+</figure>
+
+Classify errors with types your code throws. Each example defines one error type for permanent failures and another for transient ones, such as `InvalidEventException` and `TransientFailureException` in the .NET and Spring versions. The error handler can then tell them apart without matching on message text, which changes between library versions.
+
+### Bounded means a fixed count
+
+A bounded retry has a fixed number of attempts, and the count includes the first try. The examples use three attempts with a one-second wait between them. That is one try and two retries. The partition is held for about two seconds in the worst case, which is long enough to ride out a brief blip and short enough that the lag does not spike. Choose your numbers from the recovery times of your dependencies, not from a library default.
+
+A fixed backoff is simple and predictable. Exponential backoff with jitter (see [retry with backoff](/blog/retry-with-backoff/)) suits many callers hitting one overloaded service. The attempt count matters later, because it goes into the parked record's headers.
+
+## The lifecycle, step by step
+
+The animation below shows one poison record from start to finish: the bounded attempts, the parking, the queue moving on and the replay after the fix.
+
+<figure class="post-figure">
+  <DeadLetterQueueScene />
+  <figcaption>The lifecycle of one poison record. Press play, or step through it with the controls.</figcaption>
+</figure>
+
+Two rules make the lifecycle safe.
+
+First, **the record is written to the dead-letter topic before its offset is committed.** If the write fails, the consumer must not commit, so the record is read again, and nothing is lost. The examples keep this order, and the error propagates if the write fails.
+
+Second, **replays need idempotent consumers.** A replay can send a record that was already applied, for example when a previous replay crashed before it committed. The handler must give the same result the second time. See [the idempotent consumer](/blog/idempotent-consumer/).
+
+## Retry in place, or retry topics
+
+<figure class="post-figure">
+  <img src="/blog/dead-letter-queue/retry-options.svg" alt="Two approaches. Top: an in-place retry holds P-7 at the head of the partition for three attempts with a one-second wait, so M-8 waits for all of them. Bottom: a retry topic chain. P-7 moves to a retry topic with a 10-second delay, then a 10-minute delay, then the dead-letter topic, while the main topic keeps moving." width="960" height="520" loading="lazy" />
+  <figcaption>In-place retries keep each key in order but hold the partition. Retry topics keep the main topic moving but can reorder the records of a key.</figcaption>
+</figure>
+
+There are two ways to retry, and they trade off differently.
+
+**In-place retries**, as in the examples, hold the partition while the attempts run. The records behind the failing one wait, which keeps the order of every key. This is the right default for short transient faults, such as a dependency that restarts in a few seconds.
+
+**Retry topics** move the failing record out of the main topic, into a topic with a delay. A chain might wait 10 seconds, then 10 minutes, and then land in the dead-letter topic. The main topic keeps moving. Spring Kafka offers this as `@RetryableTopic`. The cost is order: a retried record arrives after newer records with the same key, so the handler must tolerate events that come out of order. Use retry topics when a dependency can stay down for minutes or hours, and in-place retries for everything shorter.
+
+## Replay: fix the cause, then send the records back
+
+A dead-letter topic is useful only if someone can act on it. The usual sequence is:
+
+1. **Look at the parked records, grouped by error.** A spike of one error class is usually one bug.
+2. **Fix the cause.** Deploy a code fix, correct the schema, or ask the producer to fix its output. A record that is still wrong fails again.
+3. **Replay.** Send each parked record back to the topic it came from, with its key and raw value.
+4. **Watch the dead-letter topic.** Records that fail again come back into it. That is a signal the fix is incomplete, not a reason to replay forever.
+
+The replay has one trap. It reads the dead-letter topic, and the consumer writes parked records to that same topic. A replay that reads until the topic is empty would read its own output. Records that still fail would be parked again, read again and sent again, forever.
+
+<figure class="post-figure">
+  <img src="/blog/dead-letter-queue/replay.svg" alt="The dead-letter partition holds records 0 to 7 when the replay starts. The replay records the end offset, 8, and sends records 0 to 7 back to orders.events unchanged, committing each one. Records 8 and 9, parked during the replay, are left for the next replay." width="960" height="520" loading="lazy" />
+  <figcaption>The replay takes a snapshot of the end offset before it starts. It sends only the records before that offset, and records parked during the replay wait for the next run.</figcaption>
+</figure>
+
+The fix is to take a snapshot. When the replay starts, it reads the end offset of each partition of the dead-letter topic, and it processes only the records before those offsets. Records parked during the replay stay where they are. All four examples do this, and each one commits every replayed record after its send succeeds, so a crash in the middle resumes where it stopped.
+
+Replay brings two more consequences.
+
+- **Replayed records can arrive after newer events for the same key.** Suppose `OrderCancelled` was parked, and `OrderShipped` was applied before the replay. Replaying the cancellation now moves the order backwards. The consumer needs a version number or a timestamp, and it must ignore events that would move state backwards. Idempotency stops duplicates, but it does not fix ordering.
+- **Replay is at-least-once too.** If the replay crashes between its send and its commit, the record is sent again. An idempotent handler absorbs that.
+
+## Operating the queue
+
+A dead-letter queue that nobody watches becomes a graveyard, and parking records there only hides the problem. Treat it as a live part of the system.
+
+- **Alert on count and age.** A non-empty queue is an incident. Alert when the count rises, and when the oldest record is older than your response time.
+- **Group by error.** Store the error class and message with each record, so a dashboard can show new error types at a glance.
+- **Give it an owner and a runbook.** The dead-letter topic belongs to the team that owns the consumer. The runbook covers inspect, fix, replay and verify.
+- **Keep it longer than the main topic.** Records may wait days for a fix. Set the retention of the dead-letter topic with that in mind.
+- **Protect the data.** A parked record holds the full payload, which is often personal or financial data. Restrict who can read the dead-letter topic, the same way you restrict the source topic.
+- **Expect duplicates.** Delivery is at-least-once, so a record can be parked twice, for example after a consumer restarts before it commits. Count distinct event IDs, not records.
+
+## When to use it, and when not to
+
+**Use a dead-letter queue** when some records can never succeed, when the consumer must keep moving for everyone else, when someone will act on the parked records, and when the handler is idempotent.
+
+**Avoid it** in three cases:
+
+- **Nobody will look at the queue.** Parking then only hides the failure from the dashboards.
+- **Every failure is transient, and waiting is acceptable.** Retry until it succeeds, and alert on the lag.
+- **A later record must never be applied before an earlier one.** Parking the earlier record breaks that guarantee. Stop the partition and alert instead.
+
+## The examples
+
+The examples are in the `examples/dead-letter-queue` folder of this site's repository. They implement the same consumer in four stacks: Spring Boot with a blocking listener, Spring WebFlux with Reactor Kafka, .NET with Confluent.Kafka, and Node.js with kafkajs. Each one reads `orders.events`, applies events to an in-memory read model, retries transient failures, parks failed records on `orders.events-dlt`, and replays them on `POST /replay`. Every stack uses the same topics, the same `dlq.*` headers and the same settings.
+
+### Start the infrastructure
+
+From the example folder, start Kafka and create the two topics:
+
+```bash
+docker compose up -d --wait
+```
+
+<CodeTabs examples={deadLetterQueueInfrastructure} />
+
+### Try it
+
+Start one of the four apps. Each listens on port 8080 and shares the same consumer group, so run one at a time. Then send two valid events and two invalid ones:
+
+```bash
+docker compose exec -T kafka /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server kafka:29092 --topic orders.events <<'EOF'
+{"eventId":"E-1001-1","orderId":"1001","type":"OrderPlaced","amount":42.5}
+{"eventId":"E-1001-2","orderId":"1001","type":"OrderPaid","amount":42.5}
+{"eventId":"E-1002-1","orderId":"1002","type":"OrderPlaced","amount":"forty-two"}
+{"eventId":"E-1003-1","orderId":
+EOF
+```
+
+The two valid events are applied. The two invalid ones are parked after a single attempt, because neither can succeed on a second try. This is the Node.js log:
+
+```text
+Order 1001 is now OrderPlaced (event E-1001-1)
+Order 1001 is now OrderPaid (event E-1001-2)
+Parking offset 2 after 1 attempt(s): amount must be a number
+Parking offset 3 after 1 attempt(s): payload is not valid JSON
+```
+
+To see transient failures and a replay, start the app with `TRANSIENT_FAILURE_RATE=1`. Every attempt then fails, so three valid events are parked after three attempts:
+
+```text
+Attempt 1 failed (read model timed out for order 3001). Retrying in 200 ms.
+Attempt 2 failed (read model timed out for order 3001). Retrying in 200 ms.
+Parking offset 0 after 3 attempt(s): read model timed out for order 3001
+```
+
+Stop the app and start it again with `TRANSIENT_FAILURE_RATE=0`, then replay:
+
+```bash
+curl -s -X POST localhost:8080/replay
+# {"replayed":3}
+```
+
+The three orders are applied during the replay. The README in the folder lists every setting and the command for each stack.
+
+### The code, by language
+
+Each tab holds one complete project: the build file, the configuration and every source file. Pick a stack, then pick a file in the list.
+
+<CodeTabs examples={deadLetterQueueExamples} syncKey="dead-letter-stack" />
+
+The examples keep the set of applied event IDs in memory, so they forget it on restart. A production consumer stores the IDs in the read model's own database, in the same transaction as the update. Otherwise a restart turns every replay into a second application.
+
+## Common mistakes
+
+- **Retrying a permanent error.** Every retry holds the partition, and the result never changes.
+- **Parking without the raw value or the headers.** The record cannot be replayed faithfully, and nobody can tell why it failed.
+- **Committing before the write to the dead-letter topic.** A crash in between loses the record.
+- **Replaying before the fix.** The records fail again, and the queue grows.
+- **A replay that reads its own output.** Take the snapshot, so the replay ends.
+- **Skipping the alert.** The queue fills for weeks before anyone looks.
+- **Assuming handlers run once.** Redelivery and replay mean they run at least once. Make them idempotent.
+
+## Summary
+
+- A consumer that retries a bad record forever blocks its partition. Scaling out does not help, because each partition has one consumer.
+- Sort errors into permanent and transient before you write a retry policy. Park permanent errors at once, and retry transient ones a fixed number of times.
+- Park the record with its raw value and headers that say what failed. Write it before the offset is committed.
+- Choose in-place retries for short faults and retry topics for long ones. Retry topics can reorder a key's records.
+- Replay after the fix, from a snapshot of the dead-letter topic, so the replay ends and records parked during the run wait for the next one.
+- Alert on the count and the age of the queue, protect its contents, and make every handler idempotent.
+
+## Further reading
+
+- [Idempotent consumer](/blog/idempotent-consumer/): why a replayed record must give the same result.
+- [Retry with backoff](/blog/retry-with-backoff/): how to space the attempts.
+- [Competing consumers](/blog/competing-consumers/): why a partition has one consumer, and what that means for lag.
+- [Event-driven messaging with small and large payloads](/blog/event-driven-small-and-large-payloads/): how to keep large payloads out of the broker, which also keeps them out of the dead-letter topic.

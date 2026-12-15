@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="an-title an-desc">
+  <title id="an-title">Anatomy of a dead-letter record: the original key and raw value, plus headers that explain the failure</title>
+  <desc id="an-desc">A dead-letter record keeps the original key and the raw value, byte for byte. Its headers record the original topic, partition and offset, the consumer group, the error class and message, the number of attempts, and the time it was parked.</desc>
+  <rect x="1" y="1" width="958" height="498" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="40" y="60" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#f8fafc">What a parked record carries</text>
+
+  <rect x="40" y="86" width="880" height="366" rx="18" fill="#0d1523" stroke="#26364c" stroke-width="2"/>
+
+  <!-- Left: key and value, copied unchanged -->
+  <text x="66" y="124" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#fda4af">KEY AND VALUE · copied unchanged</text>
+  <text x="66" y="156" font-family="DM Mono, monospace" font-size="14" fill="#94a3b8">key</text>
+  <rect x="66" y="166" width="300" height="36" rx="8" fill="#111c2e" stroke="#334155" stroke-width="2"/>
+  <text x="82" y="190" font-family="DM Mono, monospace" font-size="14" fill="#f8fafc">1002</text>
+  <text x="66" y="236" font-family="DM Mono, monospace" font-size="14" fill="#94a3b8">value · the raw bytes</text>
+  <rect x="66" y="246" width="300" height="130" rx="8" fill="#111c2e" stroke="#334155" stroke-width="2"/>
+  <g font-family="DM Mono, monospace" font-size="13" fill="#fecdd3">
+    <text x="82" y="274">{"eventId":"E-1002-1",</text>
+    <text x="82" y="298">"orderId":"1002",</text>
+    <text x="82" y="322">"type":"OrderPlaced",</text>
+    <text x="82" y="346">"amount":"forty-two"}</text>
+  </g>
+
+  <!-- Right: headers -->
+  <text x="410" y="124" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#c4b5fd">HEADERS · why it was parked</text>
+  <g font-family="DM Mono, monospace" font-size="14">
+    <rect x="410" y="142" width="490" height="34" rx="6" fill="#111c2e"/>
+    <text x="426" y="164" fill="#94a3b8">dlq.original-topic</text><text x="640" y="164" fill="#f8fafc">orders.events</text>
+    <rect x="410" y="180" width="490" height="34" rx="6" fill="#0d1523"/>
+    <text x="426" y="202" fill="#94a3b8">dlq.original-partition</text><text x="640" y="202" fill="#f8fafc">1</text>
+    <rect x="410" y="218" width="490" height="34" rx="6" fill="#111c2e"/>
+    <text x="426" y="240" fill="#94a3b8">dlq.original-offset</text><text x="640" y="240" fill="#f8fafc">41</text>
+    <rect x="410" y="256" width="490" height="34" rx="6" fill="#0d1523"/>
+    <text x="426" y="278" fill="#94a3b8">dlq.consumer-group</text><text x="640" y="278" fill="#f8fafc">order-projector</text>
+    <rect x="410" y="294" width="490" height="34" rx="6" fill="#111c2e"/>
+    <text x="426" y="316" fill="#94a3b8">dlq.error-class</text><text x="640" y="316" fill="#fecdd3">InvalidEventError</text>
+    <rect x="410" y="332" width="490" height="34" rx="6" fill="#0d1523"/>
+    <text x="426" y="354" fill="#94a3b8">dlq.error-message</text><text x="640" y="354" fill="#fecdd3">amount must be a number</text>
+    <rect x="410" y="370" width="490" height="34" rx="6" fill="#111c2e"/>
+    <text x="426" y="392" fill="#94a3b8">dlq.attempts</text><text x="640" y="392" fill="#f8fafc">1</text>
+  </g>
+  <text x="426" y="436" font-family="DM Mono, monospace" font-size="13" fill="#94a3b8">dlq.failed-at  2026-12-15T00:04:18Z</text>
+
+  <text x="40" y="468" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#cbd5e1">Keep the raw value. A replay then sends back exactly the bytes that arrived, and nothing is lost to a parse step.</text>
+</svg>

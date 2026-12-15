@@ -1,0 +1,227 @@
+---
+title: "Event-Driven Messaging with Small and Large Payloads: Inline Events and the Claim Check"
+description: "Why brokers reject large messages, how size-based routing with a claim check fixes it, and complete runnable examples in Spring Boot WebFlux, .NET and Node.js."
+pubDate: 2026-11-01
+tags: ["Event-Driven", "Claim Check", "Messaging", "Kafka", "Spring Boot", "WebFlux", ".NET", "Node.js", "S3"]
+category: ["Architecture", "Microservices", "System Design","Event Driven"]
+draft: false
+featured: false
+readingTime: "25 min read"
+---
+
+import PayloadProblemScene from '../../components/patterns/PayloadProblemScene.astro';
+import PayloadSolutionScene from '../../components/patterns/PayloadSolutionScene.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import { eventPayloadExamples, eventPayloadInfrastructure } from '../../data/event-payload-examples';
+
+<figure class="post-figure post-figure-hero">
+  <img src="/blog/event-driven-small-and-large-payloads/hero.svg" alt="Diagram: the order service checks the payload size. At or below 256 KB the event goes through Kafka inline. Above that, the document goes to blob storage and Kafka carries a claim ticket. The consumer reads the event or fetches the blob." width="1200" height="630" />
+  <figcaption>One size check picks the path. The broker never carries a large document.</figcaption>
+</figure>
+
+An order service publishes a `document.submitted` event for every order. Most events are about 2 KB. A few carry a document of 3 MB, such as an invoice with scanned attachments. The first time one of those large events is published, the broker refuses it. The publish call fails, the event never reaches a consumer, and downstream services never learn that the order exists.
+
+The fix is not to make the broker accept bigger messages. It is to stop sending the document through the broker. Small events travel inline. Large documents go to blob storage, and the broker carries a small ticket that points to the document. This is the **claim-check** pattern, applied as size-based routing.
+
+This article covers the problem, the solution, the design decisions that make it safe, and complete working examples in Spring Boot WebFlux, .NET and Node.js. Every file of each example appears in a file explorer, and each example runs locally against Kafka and S3-compatible storage.
+
+## The problem: one channel, two very different sizes
+
+A message broker is built for many small messages. For every message it stores the bytes, copies them to replicas, keeps them for the retention period, and hands a copy to each consumer group. Each of those steps gets more expensive as the message gets larger.
+
+<figure class="post-figure">
+  <PayloadProblemScene />
+  <figcaption>Press play, or use the step controls. A small event flows through. The same call with a 3 MB document is rejected, and when the limit is raised, every consumer gets its own copy.</figcaption>
+</figure>
+
+Every broker has a message size limit. Kafka's default is about 1 MB. The producer client refuses records above `max.request.size`, and the broker enforces `message.max.bytes`. Amazon SQS caps messages at 256 KB. Azure Service Bus Standard uses a 256 KB limit too. Limits differ between products and change over time, so check your broker's current documentation before you rely on a number.
+
+Raising the limit only moves the line. A 10 MB limit has the same problems at 10 MB, and managed services fix their limits in any case.
+
+### Why big messages hurt everyone
+
+- **Sends fail before the event exists.** The producer's publish call fails, so nothing downstream can recover the event. The publisher has to handle the error.
+- **Fan-out multiplies the cost.** Three consumer groups mean three copies. One 3 MB event moves 9 MB of delivery traffic.
+- **Storage and replication grow.** Every large message stays on disk for the whole retention window, on every replica.
+- **Small events wait behind large ones.** Consumers fetch in batches. A few large records make each batch slower and add lag for everyone on the partition.
+- **Consumers need memory.** A consumer buffers whole messages, so a few concurrent 3 MB records take a real share of its heap.
+
+## Options when a payload is too big
+
+| Option | The idea | Where it breaks |
+| --- | --- | --- |
+| Raise the broker limit | Accept bigger messages | Every topic slows down, and managed limits are fixed |
+| Compress the payload | Fewer bytes on the wire | Gains are bounded, cost CPU, and some documents do not compress |
+| Split into chunks | Send parts and reassemble them | Reassembly state, ordering and partial failures become your problem |
+| Send a link | The event carries a URL to fetch the data | Consumers depend on the producer's API being up, and the data can change after publish |
+| **Claim check** | Store the payload, send a reference | Needs blob storage, cleanup and a strict write order |
+
+The claim check is the only option that keeps the broker small whatever the document size. It adds a system, so use it selectively. The solution below routes by size, which keeps the simple inline path for the common case.
+
+## The solution: size-based routing with a claim check
+
+The publisher measures the document before it publishes. The rule is short:
+
+- **At or below the inline limit** (256 KB in the examples), the whole document travels in the envelope.
+- **Above the limit**, the publisher stores the document in blob storage under a unique key. The envelope carries a claim: the bucket, the key, the size and a checksum.
+
+<figure class="post-figure">
+  <PayloadSolutionScene />
+  <figcaption>The size check picks a path. The inline path carries the event. The claim-check path stores the document and sends a ticket, and the consumer redeems the ticket and then deletes the blob.</figcaption>
+</figure>
+
+The full sequence looks like this:
+
+```mermaid
+sequenceDiagram
+  participant P as Publisher
+  participant S as Blob storage
+  participant K as Kafka topic
+  participant C as Consumer
+  P->>P: measure the payload and compute SHA-256
+  alt payload at or below 256 KB
+    P->>K: envelope with the payload inline
+  else payload above 256 KB
+    P->>S: put claims/id.json
+    P->>K: envelope with claimCheck (bucket, key)
+  end
+  K->>C: envelope
+  alt mode is claim-check
+    C->>S: get claims/id.json
+    C->>C: verify SHA-256 and process the document
+    C->>S: delete the blob
+  end
+  C->>K: commit the offset
+```
+
+Three details in that sequence matter a lot.
+
+1. **The blob is written before the event is published.** If the publish fails afterward, the result is an orphaned blob, and a lifecycle rule removes it. The reverse order would leave an event that points to a blob that does not exist. Every redelivery would then fail.
+2. **The consumer deletes the blob only after the work succeeds.** If the consumer crashes first, the message is redelivered and the blob is still there.
+3. **The checksum travels in the envelope.** The consumer checks the downloaded bytes against it, so a truncated or replaced blob is detected and not processed.
+
+<figure class="post-figure">
+  <img src="/blog/event-driven-small-and-large-payloads/lifecycle.svg" alt="Two rows. On the happy path the blob is written, the event is published, the consumer works, and the blob is deleted. When the publish fails, the blob becomes an orphan and the one-day lifecycle rule removes it." width="960" height="470" loading="lazy" />
+  <figcaption>The happy path deletes the blob itself. A failed publish leaves an orphan that the lifecycle rule must clean up.</figcaption>
+</figure>
+
+## Design decisions
+
+### Choose the threshold from your data
+
+256 KB is a sensible starting point. It leaves room under the 1 MB broker default for the envelope, and it fits the 256 KB limit of services such as SQS, so the same routing works on other brokers. Measure your real payload sizes (the 99th percentile and the maximum) before you pick a number. If most events take the claim path, the inline path is not doing its job, and the threshold is probably too low.
+
+### The envelope is the contract
+
+Every consumer reads the same envelope. Keep it small and explicit: `messageId`, `eventType`, `mode`, `payloadBytes`, `sha256`, and either `payload` or `claimCheck`. Add a version field when you change it. The examples use the message ID as the record key for simplicity. If consumers need ordering per order, key the record by the order ID instead.
+
+<figure class="post-figure">
+  <img src="/blog/event-driven-small-and-large-payloads/envelope.svg" alt="Two JSON envelopes side by side. The inline envelope carries the whole document in a payload field. The claim-check envelope carries a claimCheck object with the bucket and key of the stored document. Both share the same message ID, mode, size and checksum." width="960" height="560" loading="lazy" />
+  <figcaption>Both shapes share the header fields. The claim check replaces the document with a pointer.</figcaption>
+</figure>
+
+
+### Delivery is at least once
+
+Brokers redeliver after a crash or a rebalance, so a consumer can see the same claim twice. The examples handle this in two ways. A missing blob means the work was already done, so the consumer skips the message. The lifecycle rule also has to be longer than the longest time a message can wait in the topic and still be redelivered. If the rule is shorter, a redelivered message finds its blob gone and is skipped, even though its work was never done. Real handlers should also record processed message IDs, or make the work idempotent.
+
+### Two writes, two systems
+
+Storing the blob and publishing the event is a dual write. If the event must agree with a database change, use the transactional outbox pattern. Write the envelope to an outbox table in the same transaction, and let a relay publish it. The [transactional outbox article](/blog/transactional-outbox-pattern/) explains how. The examples publish directly to keep the code short.
+
+### Security and data handling
+
+- Restrict read and delete access to the bucket with IAM policies, and enable encryption at rest (for S3, SSE-KMS).
+- When a consumer outside your services needs the blob, give it a short-lived presigned URL instead of bucket credentials.
+- Keep personal data out of logs. The examples log message IDs and sizes, never document contents.
+
+### Observability
+
+Log `messageId`, `mode`, `payloadBytes` and the blob key on every message. Track three numbers: the share of messages on the claim path, blob download latency, and the count of orphaned blobs (blobs older than your publish timeout).
+
+## When to use it, and when not to
+
+**Use the claim check when:**
+
+- Some documents exceed the broker limit, or are large enough to hurt throughput.
+- Many consumers need only a few fields of a large document.
+- You already run object storage, or can run it.
+
+**Avoid it when:**
+
+- Every payload is small. The inline path is simpler and faster.
+- A consumer needs the data within milliseconds, and a blob round trip is too slow.
+- Blobs cannot be kept as long as the broker can redeliver a message.
+
+## The examples
+
+The three examples implement the same design, expose the same API and use the same message format, so you can read them side by side. Each one covers the same four steps: decide by size, store and publish in order, consume and resolve, then delete and commit. The infrastructure is Kafka and MinIO, started with Docker Compose.
+
+### Start the infrastructure
+
+The example files are in the `examples/event-driven-payloads` folder of this site's repository. Start the infrastructure from there:
+
+```bash
+docker compose up -d --wait
+```
+
+This starts Kafka, creates the `document-events` topic, starts MinIO, and creates the `payload-store` bucket with a one-day lifecycle rule.
+
+<CodeTabs examples={eventPayloadInfrastructure} />
+
+### Try it
+
+Every example answers the same requests on port 8080. Create a 3 MB test file once, then send three requests:
+
+```bash
+# A 2 KB order event: goes inline
+curl -s -X POST localhost:8080/publish -H 'content-type: application/json' \
+  -d '{"id":"order-1001","total":42.5,"currency":"EUR"}'
+# {"messageId":"7889d2ea-...","mode":"inline","payloadBytes":49}
+
+# The same shape with a 3 MB document: goes through the claim check
+printf '{"id":"doc-2001","body":"%s"}' "$(head -c 3000000 /dev/zero | tr '\0' 'x')" > /tmp/large.json
+curl -s -X POST localhost:8080/publish -H 'content-type: application/json' --data-binary @/tmp/large.json
+# {"messageId":"94cbcee3-...","mode":"claim-check","payloadBytes":3000027}
+
+# The same 3 MB document forced inline: the broker path refuses it
+curl -s -w ' HTTP %{http_code}' -X POST 'localhost:8080/publish?forceInline=true' \
+  -H 'content-type: application/json' --data-binary @/tmp/large.json
+# HTTP 413, error body names MESSAGE_TOO_LARGE
+```
+
+The consumer log shows what happened to each message:
+
+```text
+Inline message 7889d2ea-... (49 bytes)
+Processed document for message 7889d2ea-... (3 top-level fields)
+Processed document for message 94cbcee3-... (2 top-level fields)
+```
+
+For the claim-check message, the consumer downloaded the blob, verified its SHA-256, processed it and deleted it. The `payload-store` bucket is empty again.
+
+### The code, by language
+
+Each tab holds one complete project: the build file, configuration and every source file. Pick a language, then pick a file in the list.
+
+<CodeTabs examples={eventPayloadExamples} syncKey="event-payload-stack" />
+
+## For very large documents, do not pass the bytes through the service
+
+The examples accept the document in the request body, which is fine up to a few megabytes. For larger files, let the client upload straight to object storage with a presigned URL. The client then calls the publish endpoint with the object key, and the service publishes the claim without ever holding the bytes. This removes the body limit problem entirely, and it keeps the service's memory use flat.
+
+## Common mistakes
+
+- **Publishing before the blob exists.** A consumer then gets a reference to nothing.
+- **Deleting the blob before processing succeeds.** A crash in the handler loses the document.
+- **Forgetting the framework's body limit.** Spring WebFlux allows 256 KB by default, and Express allows 100 KB.
+- **A lifecycle rule shorter than the redelivery window.** Blobs disappear while their messages are still waiting.
+- **Treating a missing blob as a poison message.** Retrying forever blocks the partition. Decide what "missing" means, and skip or dead-letter it.
+- **Logging the document.** The envelope and the logs must never carry the full payload or personal data.
+- **Skipping the checksum.** Without it, a corrupted or replaced blob is processed as if it were valid.
+
+## Summary
+
+Use the broker for what it is good at: many small events. Route by size. Keep the inline path for small events, so most traffic stays simple. For large documents, store the bytes in blob storage first, publish a small envelope with a checksummed claim, and let the consumer redeem the claim and delete the blob only after it has done the work.
+
+Production hardening still means a dead-letter topic for records that keep failing, the outbox pattern when the database and the event must agree, and monitoring of the claim-path share and orphaned blobs. The examples show the core design in three stacks, with every file in the explorers above.

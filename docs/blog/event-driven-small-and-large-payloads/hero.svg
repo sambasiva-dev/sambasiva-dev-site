@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">Small events travel inline, large documents go to blob storage</title>
+  <desc id="hero-desc">The order service checks the payload size. At or below 256 KB the event goes through Kafka inline. Above that, the document is stored in blob storage and Kafka carries a claim ticket. The consumer reads the event or fetches the blob.</desc>
+  <defs>
+    <radialGradient id="hero-glow" cx="18%" cy="18%" r="65%">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="hero-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+    <marker id="hero-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#22c55e"/>
+    </marker>
+    <marker id="hero-arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1198" height="628" rx="28" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+  <rect x="1" y="1" width="1198" height="628" rx="28" fill="url(#hero-glow)"/>
+
+  <text x="60" y="84" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="36" font-weight="750" fill="#f8fafc">One size check, two paths</text>
+  <text x="60" y="124" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="19" fill="#91a2ba">The broker carries the event or a small ticket. A large document never travels through it.</text>
+
+  <rect x="60" y="260" width="200" height="110" rx="18" fill="#131f31" stroke="#26364c" stroke-width="2"/>
+  <text x="160" y="300" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Order service</text>
+  <text x="160" y="332" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#91a2ba">publishes event</text>
+  <line x1="260" y1="315" x2="340" y2="315" stroke="#64748b" stroke-width="3" marker-end="url(#hero-arrow)"/>
+
+  <rect x="340" y="260" width="200" height="110" rx="18" fill="#131f31" stroke="#22d3ee" stroke-width="2.5"/>
+  <text x="440" y="300" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Size check</text>
+  <text x="440" y="332" text-anchor="middle" font-family="DM Mono, monospace" font-size="15" fill="#22d3ee">256 KB limit</text>
+
+  <path d="M540 300 C 600 300, 620 200, 700 200" fill="none" stroke="#22c55e" stroke-width="3" marker-end="url(#hero-arrow-green)"/>
+  <text x="520" y="186" font-family="DM Mono, monospace" font-size="15" fill="#22c55e">at or below: inline</text>
+  <path d="M540 330 C 600 330, 620 440, 700 440" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#hero-arrow-amber)"/>
+  <text x="470" y="492" font-family="DM Mono, monospace" font-size="15" fill="#f59e0b">above: claim check</text>
+
+  <rect x="700" y="140" width="200" height="110" rx="18" fill="#131f31" stroke="#26364c" stroke-width="2"/>
+  <text x="800" y="180" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Kafka topic</text>
+  <text x="800" y="212" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#91a2ba">event or ticket</text>
+
+  <rect x="700" y="390" width="200" height="110" rx="18" fill="#131f31" stroke="#f59e0b" stroke-width="2.5"/>
+  <text x="800" y="430" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Blob storage</text>
+  <text x="800" y="462" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#91a2ba">3 MB document</text>
+
+  <rect x="960" y="260" width="200" height="110" rx="18" fill="#131f31" stroke="#26364c" stroke-width="2"/>
+  <text x="1060" y="300" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Consumer</text>
+  <text x="1060" y="332" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#91a2ba">verify, process</text>
+
+  <path d="M900 200 C 930 220, 940 280, 960 300" fill="none" stroke="#22c55e" stroke-width="3" marker-end="url(#hero-arrow-green)"/>
+  <path d="M900 445 C 930 430, 940 360, 960 340" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#hero-arrow-amber)"/>
+  <text x="966" y="398" font-family="DM Mono, monospace" font-size="14" fill="#f59e0b">fetch by key</text>
+</svg>

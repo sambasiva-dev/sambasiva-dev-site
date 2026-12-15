@@ -1,0 +1,27 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: payload-claim-check
+  codec:
+    # WebFlux buffers request bodies in memory. The default limit is 256 KB,
+    # which is too small for the 3 MB demo document.
+    max-in-memory-size: 16MB
+
+payloads:
+  bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
+  topic: ${KAFKA_TOPIC:document-events}
+  consumer-group: ${CONSUMER_GROUP:document-processor}
+  # Payloads at or below this size travel inline. Larger ones use the claim-check path.
+  inline-limit-bytes: ${INLINE_LIMIT_BYTES:262144}
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    region: ${S3_REGION:us-east-1}
+    access-key: ${S3_ACCESS_KEY:minioadmin}
+    secret-key: ${S3_SECRET_KEY:minioadmin}
+    bucket: ${S3_BUCKET:payload-store}
+
+logging:
+  level:
+    com.example.payloads: INFO

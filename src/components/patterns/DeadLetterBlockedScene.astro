@@ -1,0 +1,147 @@
+---
+// Dead-letter queue, side by side: the same poison message in a partition with and without a dead-letter topic.
+import PatternScene from './PatternScene.astro';
+import type { SceneStep } from './stepper';
+
+const steps: SceneStep[] = [
+  {
+    attrs: { a: 'flow', b: 'flow', move: 'no' },
+    labels: { 'status-a': 'processing · ok', 'lag-a': 'lag 0', 'status-b': 'processing · ok', 'lag-b': 'lag 0' },
+    title: 'Both partitions are healthy',
+    text: 'Each consumer reads its partition in order. Messages M-6 and M-7 are handled and the lag stays at zero.'
+  },
+  {
+    attrs: { a: 'poison', b: 'poison' },
+    labels: { 'status-a': 'attempt 1 · parse error', 'lag-a': 'lag 1 · growing', 'status-b': 'attempt 1 · parse error', 'lag-b': 'lag 1 · growing' },
+    title: 'P-7 reaches the head of the partition',
+    text: 'P-7 has a payload the consumer cannot parse. Its attempt fails, and the messages behind it start to wait.'
+  },
+  {
+    attrs: { a: 'stuck', b: 'retry' },
+    labels: { 'status-a': 'attempt 3 · still stuck', 'lag-a': 'lag 2 · growing', 'status-b': 'attempt 3 · giving up', 'lag-b': 'lag 2 · growing' },
+    title: 'Retries cannot fix a permanent error',
+    text: 'Both consumers retry a fixed number of times, and every retry fails the same way. Waiting longer will not change the result.'
+  },
+  {
+    attrs: { a: 'stuck', b: 'parked', move: 'yes' },
+    labels: { 'status-b': 'P-7 parked · the partition moves on', 'lag-b': 'lag 0 · dead-letter topic holds 1' },
+    title: 'Lane B parks P-7 and moves on',
+    text: 'The consumer writes P-7 to the dead-letter topic with its error and attempt count, then processes M-8 and M-9.'
+  },
+  {
+    attrs: { a: 'stuck', b: 'parked', move: 'no' },
+    labels: { 'status-a': 'stuck on P-7', 'lag-a': 'lag 40 · still growing' },
+    title: 'Lane A falls further behind',
+    text: 'New orders keep arriving behind P-7. Adding consumers does not help, because the partition still has one owner.'
+  },
+  {
+    attrs: { a: 'recovered', b: 'replayed', move: 'no' },
+    labels: { 'status-a': 'fixed and restarted · backlog drains', 'lag-a': 'lag 0 after a restart', 'status-b': 'P-7 replayed and processed', 'lag-b': 'lag 0 · dead-letter topic empty' },
+    title: 'Fix the cause, then replay',
+    text: 'After the fix, lane B replays P-7 and the record leaves the dead-letter topic. Lane A recovers only after someone fixes the code and restarts the consumer.'
+  }
+];
+---
+<PatternScene steps={steps} label="Animated comparison: a poison message blocks a partition without a dead-letter queue, and lane B parks it and keeps going">
+  <svg viewBox="0 0 800 320" role="img" aria-labelledby="dlb-title">
+    <title id="dlb-title">Two partitions with the same poison message. Without a dead-letter topic, lane A is stuck and its lag grows. With one, lane B parks P-7 and keeps processing, then replays it after the fix.</title>
+
+    <!-- Lane A: no dead-letter topic -->
+    <text class="lbl" x="180" y="24">Without a dead-letter queue</text>
+    <rect x="30" y="36" width="300" height="100" rx="14" />
+    <rect class="chip" x="40" y="60" width="50" height="36" rx="8" /><text class="mono" x="65" y="83">M-6</text>
+    <rect class="chip" x="96" y="60" width="50" height="36" rx="8" /><text class="mono" x="121" y="83">M-7</text>
+    <g class="p7-a"><rect class="chip" x="152" y="60" width="50" height="36" rx="8" /><text class="mono" x="177" y="83">P-7</text></g>
+    <g class="m-a"><rect class="chip" x="208" y="60" width="50" height="36" rx="8" /><text class="mono" x="233" y="83">M-8</text></g>
+    <g class="m-a"><rect class="chip" x="264" y="60" width="50" height="36" rx="8" /><text class="mono" x="289" y="83">M-9</text></g>
+    <line class="wire" x1="330" y1="86" x2="380" y2="86" />
+    <rect class="consumer consumer-a" x="380" y="36" width="170" height="100" rx="14" />
+    <text class="lbl" x="465" y="60">Consumer</text>
+    <text class="sub" x="465" y="88" data-label="status-a">processing · ok</text>
+    <text class="sub" x="465" y="118" data-label="lag-a">lag 0</text>
+    <circle class="pk pk-a" cx="332" cy="86" r="7" />
+
+    <!-- Lane B: with a dead-letter topic -->
+    <text class="lbl" x="180" y="174">With a dead-letter queue</text>
+    <rect x="30" y="186" width="300" height="100" rx="14" />
+    <rect class="chip" x="40" y="210" width="50" height="36" rx="8" /><text class="mono" x="65" y="233">M-6</text>
+    <rect class="chip" x="96" y="210" width="50" height="36" rx="8" /><text class="mono" x="121" y="233">M-7</text>
+    <g class="p7-b"><rect class="chip" x="152" y="210" width="50" height="36" rx="8" /><text class="mono" x="177" y="233">P-7</text></g>
+    <g class="m-b"><rect class="chip" x="208" y="210" width="50" height="36" rx="8" /><text class="mono" x="233" y="233">M-8</text></g>
+    <g class="m-b"><rect class="chip" x="264" y="210" width="50" height="36" rx="8" /><text class="mono" x="289" y="233">M-9</text></g>
+    <line class="wire" x1="330" y1="236" x2="380" y2="236" />
+    <rect class="consumer consumer-b" x="380" y="186" width="170" height="100" rx="14" />
+    <text class="lbl" x="465" y="210">Consumer</text>
+    <text class="sub" x="465" y="238" data-label="status-b">processing · ok</text>
+    <text class="sub" x="465" y="268" data-label="lag-b">lag 0</text>
+    <circle class="pk pk-b" cx="332" cy="236" r="7" />
+    <line class="wire dlt-wire" x1="550" y1="236" x2="600" y2="236" />
+
+    <!-- Dead-letter topic for lane B -->
+    <rect class="dlt-box" x="600" y="186" width="180" height="100" rx="14" />
+    <text class="lbl" x="690" y="210">Dead-letter topic</text>
+    <text class="sub" x="690" y="228">orders.events-dlt</text>
+    <g class="dlt-chip"><rect class="dlt-item" x="620" y="240" width="140" height="32" rx="8" /><text class="mono" x="690" y="261">P-7 + headers</text></g>
+
+    <!-- P-7 leaving lane B for the dead-letter topic -->
+    <g class="ghost-b"><rect class="chip ghost-chip" x="152" y="210" width="50" height="36" rx="8" /><text class="mono" x="177" y="233">P-7</text></g>
+  </svg>
+</PatternScene>
+
+<style>
+  .chip { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease, fill .4s ease, opacity .4s ease; }
+  .consumer { fill: var(--bg); stroke: var(--border); transition: stroke .4s ease; }
+  .dlt-box { fill: var(--bg); stroke: var(--border); }
+  .dlt-item { fill: rgba(244, 63, 94, .1); stroke: #f43f5e; }
+  .dlt-wire { opacity: .45; }
+  .p7-a, .p7-b { transition: opacity .4s ease; }
+  .dlt-chip { opacity: 0; transition: opacity .4s ease; }
+  .ghost-b { opacity: 0; }
+  .ghost-chip { fill: rgba(244, 63, 94, .15); stroke: #f43f5e; }
+  .pk-a, .pk-b { fill: var(--accent); opacity: 0; }
+
+  /* Lane A: the poison chip is red from the moment it reaches the head, and the consumer stays on it. */
+  :global(.pattern-scene)[data-a="poison"] .p7-a .chip,
+  :global(.pattern-scene)[data-a="stuck"] .p7-a .chip { stroke: #f43f5e; fill: rgba(244, 63, 94, .12); }
+  :global(.pattern-scene)[data-a="stuck"] .consumer-a { stroke: #f43f5e; }
+  :global(.pattern-scene)[data-a="stuck"] .m-a { opacity: .45; }
+  :global(.pattern-scene)[data-a="recovered"] .consumer-a { stroke: #22c55e; }
+
+  /* Lane B: the poison chip turns red, moves out and the dead-letter topic fills. */
+  :global(.pattern-scene)[data-b="poison"] .p7-b .chip,
+  :global(.pattern-scene)[data-b="retry"] .p7-b .chip { stroke: #f43f5e; fill: rgba(244, 63, 94, .12); }
+  :global(.pattern-scene)[data-b="retry"] .consumer-b { stroke: #f59e0b; }
+  :global(.pattern-scene)[data-b="parked"] .p7-b,
+  :global(.pattern-scene)[data-b="replayed"] .p7-b { opacity: 0; }
+  :global(.pattern-scene)[data-b="parked"] .dlt-chip { opacity: 1; }
+  :global(.pattern-scene)[data-b="parked"] .consumer-b { stroke: #22c55e; }
+  :global(.pattern-scene)[data-b="replayed"] .p7-b { opacity: 1; }
+  :global(.pattern-scene)[data-b="replayed"] .p7-b .chip { stroke: #22c55e; fill: rgba(34, 197, 94, .12); }
+  :global(.pattern-scene)[data-b="replayed"] .consumer-b { stroke: #22c55e; }
+
+  :global(.pattern-scene).is-playing[data-a="flow"] .pk-a,
+  :global(.pattern-scene).is-playing[data-a="recovered"] .pk-a { animation: dlb-flow 2s ease-in-out infinite; }
+  :global(.pattern-scene).is-playing[data-b="flow"] .pk-b,
+  :global(.pattern-scene).is-playing[data-b="parked"] .pk-b,
+  :global(.pattern-scene).is-playing[data-b="replayed"] .pk-b { animation: dlb-flow 2s ease-in-out infinite; }
+  :global(.pattern-scene).is-playing[data-move="yes"] .ghost-b { animation: dlb-ghost 1.8s ease-in-out forwards; }
+
+  @keyframes dlb-flow {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    85% { transform: translateX(48px); opacity: 1; }
+    100% { transform: translateX(48px); opacity: 0; }
+  }
+  @keyframes dlb-ghost {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { transform: translate(468px, 26px); opacity: 1; }
+    100% { transform: translate(468px, 26px); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.pattern-scene) .pk-a,
+    :global(.pattern-scene) .pk-b,
+    :global(.pattern-scene) .ghost-b { animation: none !important; }
+  }
+</style>

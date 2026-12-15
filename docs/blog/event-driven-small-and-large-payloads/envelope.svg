@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="env-title env-desc">
+  <title id="env-title">The same envelope in two shapes</title>
+  <desc id="env-desc">An inline envelope carries the whole document in a payload field. A claim-check envelope carries a claimCheck object with a bucket and key that point to the stored document. Both share the same message ID, mode, size and checksum fields.</desc>
+  <rect x="1" y="1" width="958" height="558" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+  <text x="48" y="62" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" font-weight="750" fill="#f8fafc">Same envelope, two shapes</text>
+
+  <rect x="40" y="100" width="420" height="360" rx="18" fill="#0d1523" stroke="#22c55e" stroke-width="2"/>
+  <text x="64" y="140" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="750" fill="#22c55e">INLINE  ·  small payload</text>
+  <g font-family="DM Mono, monospace" font-size="15" fill="#cbd5e1">
+    <text x="64" y="184">{</text>
+    <text x="84" y="210">"messageId": "7889d2ea-…",</text>
+    <text x="84" y="236">"mode": "inline",</text>
+    <text x="84" y="262">"payloadBytes": 49,</text>
+    <text x="84" y="288">"sha256": "9f2c…e41a",</text>
+    <text x="84" y="314" fill="#22c55e">"payload": { "id": "order-1001", … }</text>
+    <text x="64" y="340">}</text>
+  </g>
+  <text x="64" y="408" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#91a2ba">The document travels in the message.</text>
+
+  <rect x="500" y="100" width="420" height="360" rx="18" fill="#0d1523" stroke="#f59e0b" stroke-width="2"/>
+  <text x="524" y="140" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="750" fill="#f59e0b">CLAIM CHECK  ·  large payload</text>
+  <g font-family="DM Mono, monospace" font-size="15" fill="#cbd5e1">
+    <text x="524" y="184">{</text>
+    <text x="544" y="210">"messageId": "94cbcee3-…",</text>
+    <text x="544" y="236">"mode": "claim-check",</text>
+    <text x="544" y="262">"payloadBytes": 3000027,</text>
+    <text x="544" y="288">"sha256": "5b1a…07cd",</text>
+    <text x="544" y="314" fill="#f59e0b">"claimCheck": {</text>
+    <text x="564" y="340" fill="#f59e0b">"bucket": "payload-store",</text>
+    <text x="564" y="366" fill="#f59e0b">"key": "claims/94cbcee3-….json"</text>
+    <text x="544" y="392" fill="#f59e0b">}</text>
+    <text x="524" y="418">}</text>
+  </g>
+
+  <text x="48" y="508" font-family="Inter, system-ui, sans-serif" font-size="19" fill="#f8fafc">Both shapes keep the same header fields. Only the body differs.</text>
+  <text x="48" y="538" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#91a2ba">A claim-check envelope is a few hundred bytes, whatever the size of the document.</text>
+</svg>

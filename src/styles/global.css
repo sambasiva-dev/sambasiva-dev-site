@@ -186,10 +186,10 @@ p { margin-top: 0; }
 .code-block { background: #0d1523; }
 .code-block + .code-block { border-top: 1px solid #26364c; }
 .code-tabs-bar { display: flex; align-items: center; gap: 4px; padding: 7px; border-bottom: 1px solid #26364c; background: #131f31; }
-.code-tab, .copy-code { border: 1px solid transparent; background: transparent; padding: 7px 10px; color: #91a2ba; font-size: 11px; border-radius: 7px; cursor: pointer; }
+.code-tab, .copy-code, .download-code { border: 1px solid transparent; background: transparent; padding: 7px 10px; color: #91a2ba; font-size: 11px; border-radius: 7px; cursor: pointer; }
 .code-tab.selected { color: #a5f3fc; background: #164e63; border-color: #155e75; }
 .code-tabs-spacer { flex: 1; }
-.copy-code { border-color: #34445a; color: #dbeafe; }
+.copy-code, .download-code { border-color: #34445a; color: #dbeafe; }
 .code-panel { margin: 0; }
 .code-panel[hidden] { display: none; }
 .code-panel pre { padding: 17px; margin: 0; overflow-x: auto; background: transparent !important; font: 12px/1.8 "DM Mono", monospace; }

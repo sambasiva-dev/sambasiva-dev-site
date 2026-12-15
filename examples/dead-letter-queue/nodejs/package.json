@@ -1,0 +1,16 @@
+{
+  "name": "dead-letter-queue-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bounded retries, a dead-letter topic and replay with kafkajs",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "kafkajs": "^2.2.4"
+  }
+}

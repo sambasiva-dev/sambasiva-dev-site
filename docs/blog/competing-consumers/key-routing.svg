@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="kr-title kr-desc">
+  <title id="kr-title">The key decides the partition</title>
+  <desc id="kr-desc">Six incoming events carry keys for orders 1001, 1002 and 1003. The hash of each key, taken modulo three, sends every event for an order to the same partition. Partition P0 holds order 1002, P1 holds order 1001 in version order, and P2 holds order 1003.</desc>
+  <rect x="1" y="1" width="958" height="578" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+  <text x="48" y="62" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="750" fill="#f8fafc">The key decides the partition</text>
+  <text x="48" y="92" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#94a3b8">partition = hash(key) mod partitionCount. Same key, same partition, while the count stays the same.</text>
+
+  <text x="48" y="138" font-family="DM Mono, monospace" font-size="14" fill="#94a3b8">incoming events</text>
+
+  <!-- incoming chips -->
+  <g font-family="DM Mono, monospace" font-size="14">
+    <rect x="48" y="150" width="230" height="40" rx="10" fill="#0f2e1f" stroke="#22c55e"/>
+    <text x="64" y="175" fill="#bbf7d0">order-1001 · v1</text>
+    <rect x="48" y="208" width="230" height="40" rx="10" fill="#0c2a3d" stroke="#38bdf8"/>
+    <text x="64" y="233" fill="#bae6fd">order-1002 · v1</text>
+    <rect x="48" y="266" width="230" height="40" rx="10" fill="#0f2e1f" stroke="#22c55e"/>
+    <text x="64" y="291" fill="#bbf7d0">order-1001 · v2</text>
+    <rect x="48" y="324" width="230" height="40" rx="10" fill="#33230b" stroke="#f59e0b"/>
+    <text x="64" y="349" fill="#fde68a">order-1003 · v1</text>
+    <rect x="48" y="382" width="230" height="40" rx="10" fill="#0c2a3d" stroke="#38bdf8"/>
+    <text x="64" y="407" fill="#bae6fd">order-1002 · v2</text>
+    <rect x="48" y="440" width="230" height="40" rx="10" fill="#0f2e1f" stroke="#22c55e"/>
+    <text x="64" y="465" fill="#bbf7d0">order-1001 · v3</text>
+  </g>
+
+  <!-- chips into hash funnel -->
+  <g fill="none" stroke-width="2">
+    <path d="M278 170 C320 170 318 300 360 310" stroke="#22c55e"/>
+    <path d="M278 228 C320 228 318 300 360 310" stroke="#38bdf8"/>
+    <path d="M278 286 C320 286 318 300 360 310" stroke="#22c55e"/>
+    <path d="M278 344 C320 344 318 320 360 310" stroke="#f59e0b"/>
+    <path d="M278 402 C320 402 318 320 360 310" stroke="#38bdf8"/>
+    <path d="M278 460 C320 460 318 320 360 310" stroke="#22c55e"/>
+  </g>
+
+  <!-- hash box -->
+  <rect x="360" y="170" width="180" height="280" rx="16" fill="#0d1523" stroke="#a78bfa" stroke-width="2"/>
+  <g font-family="DM Mono, monospace" font-size="16" fill="#c4b5fd" text-anchor="middle">
+    <text x="450" y="218" font-weight="600">hash(key)</text>
+    <text x="450" y="244">mod 3</text>
+  </g>
+  <g font-family="DM Mono, monospace" font-size="13" fill="#cbd5e1" text-anchor="middle">
+    <text x="450" y="298">order-1001 → P1</text>
+    <text x="450" y="324">order-1002 → P0</text>
+    <text x="450" y="350">order-1003 → P2</text>
+  </g>
+
+  <!-- funnel to partitions -->
+  <g fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#kr-arrow)">
+    <path d="M540 310 C590 310 592 210 638 210"/>
+    <path d="M540 310 L638 350"/>
+    <path d="M540 310 C590 310 592 490 638 490"/>
+  </g>
+  <defs>
+    <marker id="kr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- partitions -->
+  <g font-family="DM Mono, monospace" font-size="14">
+    <rect x="640" y="150" width="272" height="120" rx="14" fill="#111c2e" stroke="#334155" stroke-width="2"/>
+    <text x="660" y="184" font-size="18" font-weight="600" fill="#f8fafc">P0</text>
+    <text x="660" y="214" fill="#bae6fd">order-1002 · v1</text>
+    <text x="660" y="236" fill="#bae6fd">order-1002 · v2</text>
+
+    <rect x="640" y="290" width="272" height="120" rx="14" fill="#111c2e" stroke="#334155" stroke-width="2"/>
+    <text x="660" y="324" font-size="18" font-weight="600" fill="#f8fafc">P1</text>
+    <text x="660" y="354" fill="#bbf7d0">order-1001 · v1</text>
+    <text x="660" y="376" fill="#bbf7d0">order-1001 · v2</text>
+    <text x="660" y="398" fill="#bbf7d0">order-1001 · v3</text>
+
+    <rect x="640" y="430" width="272" height="120" rx="14" fill="#111c2e" stroke="#334155" stroke-width="2"/>
+    <text x="660" y="464" font-size="18" font-weight="600" fill="#f8fafc">P2</text>
+    <text x="660" y="494" fill="#fde68a">order-1003 · v1</text>
+  </g>
+
+  <text x="48" y="552" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#cbd5e1">Within P1, order-1001 v1, v2 and v3 stay in that order. Other partitions run at the same time.</text>
+</svg>

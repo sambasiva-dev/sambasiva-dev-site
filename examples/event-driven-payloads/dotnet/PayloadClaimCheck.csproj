@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PayloadClaimCheck</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Kafka producer and consumer. -->
+    <PackageReference Include="Confluent.Kafka" Version="2.16.0" />
+    <!-- S3 client. Works with AWS S3 and with MinIO through ServiceURL. -->
+    <PackageReference Include="AWSSDK.S3" Version="3.7.511" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">A poison message is parked in a dead-letter topic, and the partition moves on</title>
+  <desc id="hero-desc">Partition 1 of orders.events holds M-9 and M-8 waiting behind P-7, which cannot be parsed. The consumer tries P-7 three times, then parks it on orders.events-dlt with its error headers. The consumer keeps going, and a replay after the fix sends P-7 back to orders.events.</desc>
+  <defs>
+    <marker id="hero-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1198" height="628" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <text x="60" y="84" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="700" fill="#f8fafc">One bad message, parked. The partition keeps moving.</text>
+
+  <!-- Source partition -->
+  <rect x="60" y="130" width="440" height="300" rx="18" fill="#0d1523" stroke="#26364c" stroke-width="2"/>
+  <text x="84" y="168" font-family="DM Mono, monospace" font-size="15" fill="#94a3b8">orders.events · partition 1</text>
+  <g font-family="DM Mono, monospace" font-size="15" font-weight="600">
+    <rect x="84" y="200" width="120" height="50" rx="10" fill="#0c2a3d" stroke="#38bdf8" stroke-width="2"/>
+    <text x="144" y="231" text-anchor="middle" fill="#bae6fd">M-9 · ok</text>
+    <rect x="224" y="200" width="120" height="50" rx="10" fill="#0c2a3d" stroke="#38bdf8" stroke-width="2"/>
+    <text x="284" y="231" text-anchor="middle" fill="#bae6fd">M-8 · ok</text>
+    <rect x="364" y="200" width="120" height="50" rx="10" fill="#2a0f18" stroke="#f43f5e" stroke-width="2"/>
+    <text x="424" y="231" text-anchor="middle" fill="#fecdd3">P-7 · bad</text>
+  </g>
+  <text x="84" y="290" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#cbd5e1">P-7 is at the head. M-8 and M-9 wait behind it.</text>
+  <text x="84" y="316" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#cbd5e1">Without a dead-letter topic, the wait never ends.</text>
+
+  <!-- Consumer -->
+  <line x1="500" y1="225" x2="560" y2="225" stroke="#94a3b8" stroke-width="3" marker-end="url(#hero-arrow)"/>
+  <rect x="560" y="170" width="180" height="150" rx="18" fill="#1a1433" stroke="#a78bfa" stroke-width="2"/>
+  <text x="650" y="206" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="19" font-weight="700" fill="#c4b5fd">Consumer</text>
+  <text x="650" y="236" text-anchor="middle" font-family="DM Mono, monospace" font-size="13" fill="#cbd5e1">3 attempts</text>
+  <text x="650" y="260" text-anchor="middle" font-family="DM Mono, monospace" font-size="13" fill="#cbd5e1">fixed backoff</text>
+  <text x="650" y="292" text-anchor="middle" font-family="DM Mono, monospace" font-size="13" fill="#fde68a">then park</text>
+
+  <!-- Dead-letter topic -->
+  <line x1="740" y1="225" x2="800" y2="225" stroke="#f43f5e" stroke-width="3" marker-end="url(#hero-arrow)"/>
+  <rect x="800" y="130" width="340" height="300" rx="18" fill="rgba(244,63,94,.06)" stroke="#f43f5e" stroke-width="2"/>
+  <text x="824" y="168" font-family="DM Mono, monospace" font-size="15" fill="#fda4af">orders.events-dlt</text>
+  <text x="824" y="196" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">Dead-letter topic</text>
+  <rect x="824" y="214" width="292" height="50" rx="10" fill="#2a0f18" stroke="#f43f5e" stroke-width="2"/>
+  <text x="970" y="244" text-anchor="middle" font-family="DM Mono, monospace" font-size="15" fill="#fecdd3">P-7 + error headers</text>
+  <g font-family="DM Mono, monospace" font-size="13" fill="#cbd5e1">
+    <text x="824" y="302">dlq.error-message  not valid JSON</text>
+    <text x="824" y="324">dlq.attempts       3</text>
+    <text x="824" y="346">dlq.original-offset 41</text>
+    <text x="824" y="368">dlq.original-topic  orders.events</text>
+  </g>
+
+  <!-- Replay path -->
+  <path d="M970 430 V500 H230 V430" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#hero-arrow)"/>
+  <text x="600" y="536" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="17" fill="#94a3b8">replay after the fix · the record goes back to its original topic unchanged</text>
+
+  <text x="60" y="590" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#cbd5e1">Retries are bounded, so a permanent error is parked quickly. Everything behind it keeps flowing.</text>
+</svg>

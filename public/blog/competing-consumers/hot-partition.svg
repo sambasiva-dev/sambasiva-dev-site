@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="hp-title hp-desc">
+  <title id="hp-title">A skewed key creates a hot partition</title>
+  <desc id="hp-desc">Left: keyed by tenant ID, one tenant produces 74 percent of events, so partition P1 holds most of the traffic and its consumer falls behind. Right: keyed by order ID, the three partitions each hold about a third of the traffic.</desc>
+  <rect x="1" y="1" width="958" height="498" rx="24" fill="#0b1120" stroke="#26364c" stroke-width="2"/>
+
+  <!-- left panel -->
+  <rect x="40" y="40" width="430" height="420" rx="18" fill="#0d1523" stroke="#26364c" stroke-width="2"/>
+  <text x="64" y="82" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">key = tenantId</text>
+  <text x="64" y="106" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">One tenant sends 74% of all events.</text>
+  <line x1="64" y1="400" x2="446" y2="400" stroke="#334155" stroke-width="2"/>
+  <rect x="120" y="369" width="90" height="31" rx="6" fill="#334155"/>
+  <rect x="230" y="208" width="90" height="192" rx="6" fill="#ef4444"/>
+  <rect x="340" y="364" width="90" height="36" rx="6" fill="#334155"/>
+  <g font-family="DM Mono, monospace" font-size="15" fill="#f8fafc" text-anchor="middle">
+    <text x="165" y="360">12%</text>
+    <text x="275" y="199">74%</text>
+    <text x="385" y="356">14%</text>
+  </g>
+  <g font-family="DM Mono, monospace" font-size="15" font-weight="600" fill="#cbd5e1" text-anchor="middle">
+    <text x="165" y="424">P0</text>
+    <text x="275" y="424">P1</text>
+    <text x="385" y="424">P2</text>
+  </g>
+  <g font-family="Inter, system-ui, sans-serif" font-size="13" fill="#94a3b8" text-anchor="middle">
+    <text x="165" y="446">C1</text>
+    <text x="275" y="446" fill="#fca5a5">C2 falls behind</text>
+    <text x="385" y="446">C3</text>
+  </g>
+  <text x="275" y="170" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" fill="#fca5a5" text-anchor="middle">hot partition</text>
+
+  <!-- right panel -->
+  <rect x="490" y="40" width="430" height="420" rx="18" fill="#0d1523" stroke="#26364c" stroke-width="2"/>
+  <text x="514" y="82" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700" fill="#f8fafc">key = orderId</text>
+  <text x="514" y="106" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#94a3b8">Many orders, each small: traffic spreads evenly.</text>
+  <line x1="514" y1="400" x2="896" y2="400" stroke="#334155" stroke-width="2"/>
+  <rect x="570" y="314" width="90" height="86" rx="6" fill="#22c55e"/>
+  <rect x="680" y="312" width="90" height="88" rx="6" fill="#22c55e"/>
+  <rect x="790" y="314" width="90" height="86" rx="6" fill="#22c55e"/>
+  <g font-family="DM Mono, monospace" font-size="15" fill="#f8fafc" text-anchor="middle">
+    <text x="615" y="306">33%</text>
+    <text x="725" y="304">34%</text>
+    <text x="835" y="306">33%</text>
+  </g>
+  <g font-family="DM Mono, monospace" font-size="15" font-weight="600" fill="#cbd5e1" text-anchor="middle">
+    <text x="615" y="424">P0</text>
+    <text x="725" y="424">P1</text>
+    <text x="835" y="424">P2</text>
+  </g>
+  <g font-family="Inter, system-ui, sans-serif" font-size="13" fill="#86efac" text-anchor="middle">
+    <text x="615" y="446">C1</text>
+    <text x="725" y="446">C2</text>
+    <text x="835" y="446">C3</text>
+  </g>
+</svg>
