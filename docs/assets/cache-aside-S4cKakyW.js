@@ -1,0 +1,42 @@
+import { l as createVNode, F as Fragment, _ as __astro_tag_component__ } from './astro/server-BgoR1PYK.js';
+import { $ as $$PatternArticle } from './PatternArticle-B6hKCiiE.js';
+import 'clsx';
+
+const frontmatter = {
+  "title": "Cache-Aside",
+  "description": "Read from the cache first, load from the database on a miss, and delete the cache key on every write.",
+  "pubDate": "2026-11-01T00:00:00.000Z",
+  "tags": ["Design Patterns", "System Design", "Distributed Systems", "Cache-Aside", "Caching"],
+  "category": ["Architecture", "Microservices", "Design Patterns", "System Design", "Scale & Traffic"],
+  "draft": false,
+  "featured": false
+};
+function getHeadings() {
+  return [];
+}
+function _createMdxContent(props) {
+  return createVNode($$PatternArticle, {
+    slug: "cache-aside"
+  });
+}
+function MDXContent(props = {}) {
+  const {wrapper: MDXLayout} = props.components || ({});
+  return MDXLayout ? createVNode(MDXLayout, {
+    ...props,
+    children: createVNode(_createMdxContent, {
+      ...props
+    })
+  }) : _createMdxContent();
+}
+const url = "src/content/blog/cache-aside.mdx";
+const file = "/Users/sambasiva.reddy/personal/sammbasiva-dev-site/src/content/blog/cache-aside.mdx";
+const Content = (props = {}) => MDXContent({
+  ...props,
+  components: { Fragment: Fragment, ...props.components, },
+});
+Content[Symbol.for('mdx-component')] = true;
+Content[Symbol.for('astro.needsHeadRendering')] = !Boolean(frontmatter.layout);
+Content.moduleId = "/Users/sambasiva.reddy/personal/sammbasiva-dev-site/src/content/blog/cache-aside.mdx";
+__astro_tag_component__(Content, 'astro:jsx');
+
+export { Content, Content as default, file, frontmatter, getHeadings, url };

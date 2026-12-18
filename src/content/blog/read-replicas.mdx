@@ -1,13 +1,205 @@
 ---
-title: "Read Replicas"
-description: "Copy the primary database to replicas and send read-heavy traffic to them, while writes stay on the primary."
+title: "Read Replicas: Send Reads to a Copy and Writes to the Primary"
+description: "How streaming replicas scale read traffic, why replication lag breaks read-your-writes, and complete runnable examples in Spring Boot WebFlux, .NET and Node.js."
 pubDate: 2026-11-01
-tags: ["System Design","Distributed Systems","Read Replicas"]
-category: ["Design Patterns","Scale & Traffic"]
+tags: ["System Design","Distributed Systems","Scale & Traffic","Read Replicas"]
+category: ["Architecture", "Microservices", "System Design","Scale & Traffic"]
 draft: false
 featured: false
+readingTime: "22 min read"
 ---
 
-import PatternArticle from '../../components/patterns/PatternArticle.astro';
+import ReadReplicasScene from '../../components/patterns/ReadReplicasScene.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import { readReplicaExamples, readReplicaInfrastructure } from '../../data/read-replica-examples';
 
-<PatternArticle slug="read-replicas" />
+An orders service handles a few hundred writes a minute and tens of thousands of reads. Most reads are customers opening their order history, support agents searching for a customer, and a dashboard that refreshes every ten seconds. All of them hit one PostgreSQL primary. During a sale the primary's CPU reaches 90 percent, the connection pool runs out, and checkout slows down because it shares the same database with the reads.
+
+A bigger machine buys a few months. A **read replica** fixes the shape of the problem. The primary keeps taking writes. One or more copies of it follow the primary's changes and serve the reads. The primary no longer spends its capacity on work that a copy can do.
+
+The fix has a price, and most of this article is about it. A replica is a copy that is always a little behind. A customer who places an order and then reloads the page can see the old state. This article covers how replication works, which reads are safe to send to a replica, how to make the unsafe ones correct, and complete working examples in Spring Boot WebFlux, .NET and Node.js. Each example runs locally against a real primary and replica.
+
+<ReadReplicasScene />
+
+## The problem: one database does two jobs
+
+In a single database, every query competes for the same resources. Reads use CPU, memory for the buffer cache, disk I/O and connections. Writes need the same things, plus the log that makes them durable. A report that scans a million rows can slow down the checkout that is trying to insert one. PostgreSQL's MVCC means readers do not block writers, but they still take their share of everything else.
+
+Scaling up helps only until the largest machine you can buy is full. Caching helps for data that changes rarely. Neither helps when the read traffic is large, varied and needs current data.
+
+## The solution: a copy that follows the primary
+
+A replica is a second database server that applies the primary's changes. PostgreSQL does this with **streaming replication**. Every committed change is written to the write-ahead log (WAL). The replica connects to the primary, receives the WAL, and replays it in the same order. After a short delay the replica holds the same data.
+
+Routing is then simple. Writes go to the primary. Reads go to a replica. The primary keeps its capacity for writes, and read capacity grows by adding replicas.
+
+The replica is a **standby**. It rejects writes, because it only replays changes from the primary. You cannot use it to scale writes. For that you need partitioning, which is covered in [sharding](/blog/sharding/).
+
+## Replication lag: the price of a copy
+
+Streaming replication is asynchronous by default. The primary commits a transaction, returns success to the client, and sends the change to the replica afterwards. The client does not wait for the replica. That is why replicas are fast to add and do not slow down writes. It is also why a read from a replica can return data from before the write.
+
+Here is one order, from the moment it is placed:
+
+```text
+t = 0 ms     POST /orders         → primary commits the order, returns 201
+t = 4 ms     GET /orders/{id}     → replica, has not replayed the commit yet → 404
+t = 90 ms    GET /orders/{id}     → replica has replayed the commit          → 200
+```
+
+The gap between the commit on the primary and the replay on the replica is the **replication lag**. On a healthy network with light load it is usually a few milliseconds. Under heavy write load, a large transaction, a slow disk or a network problem it can grow to seconds or minutes.
+
+Lag produces three anomalies that users notice:
+
+- **Read-your-writes.** A customer places an order and the order history does not show it. The customer places it again.
+- **Monotonic reads.** A page load goes to replica A, which is caught up, and the next request goes to replica B, which is 20 seconds behind. The list goes backwards, and the order the customer just saw disappears.
+- **Stale decisions.** A check reads the replica to see whether a coupon was already used, or whether stock is available, and acts on data that changed a moment ago.
+
+None of these is a bug in the replica. They are what asynchronous replication means. The design question is which reads can accept them.
+
+## Design decisions
+
+### Decide, read by read, what is safe on a replica
+
+Most read traffic is safe on a replica. Some is not. A simple rule works well:
+
+| Read | Replica? | Why |
+| --- | --- | --- |
+| Product pages, catalogue, search index | Yes | Changes rarely, and a few seconds of staleness is invisible |
+| Order history, customer list (after the customer has moved on) | Yes | Stale by seconds is acceptable |
+| Dashboards, reports, exports | Yes | Built for aggregates, not for the latest row |
+| The page a customer loads right after they changed something | No, or wait for the replica | Read-your-writes breaks |
+| Stock, balance, coupon or quota checks before a write | No | Decisions must use the data the write will change |
+| Uniqueness checks (username, email) | No | A stale read can allow a duplicate |
+
+Put the decision in the code that makes the read, not in a global setting. A repository that serves "order history" can be on the replica, while the repository that checks stock stays on the primary.
+
+### Route explicitly, one client per database
+
+There are two common ways to send a query to a replica. One is automatic routing: a data source inspects the transaction and sends read-only transactions to the replica. The other is explicit: the code asks for the replica client by name.
+
+Automatic routing sounds convenient, but it hides the decision. A read-only transaction that later needs a fresh value looks the same as one that does not. The examples use explicit clients. `PrimaryOrderStore` and `ReplicaOrderStore` are separate classes, and each one is bound to one database when the application starts. A reviewer can see from a single file where a query runs.
+
+The replica connection also turns on a safety net. In the .NET example the replica session sets `default_transaction_read_only=on`, so a write sent to the replica by mistake fails with an error at the database. Without it, the mistake shows up only when the standby rejects the write.
+
+### Give the client a way to ask for fresh data
+
+The simplest fix for read-your-writes is to read from the primary for a short time after a write. The examples do this on demand: a request with the header `X-Consistency: strong` reads from the primary. The web client can send the header on the page that follows a write, and every other read stays on the replica.
+
+A more precise version uses the WAL position. After a write, the primary returns the position of its last commit (`pg_current_wal_lsn()`). The client sends that position with its next read. The replica serves the read only once it has replayed past that position (`pg_last_wal_replay_lsn()`), and otherwise falls back to the primary. This gives read-your-writes without sending every read to the primary. It needs a small protocol between client and server, so the examples keep the simpler header.
+
+### Measure lag in bytes, not only in seconds
+
+The examples report lag as seconds since the last replayed commit. That number has a flaw. On an idle primary no commits arrive, so the value keeps growing even when the replica has replayed everything. The examples label it with that caveat.
+
+For an alert, ask the primary how far each replica is behind in bytes and in time:
+
+```sql
+-- Run on the primary.
+SELECT application_name,
+       pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn) AS replay_lag_bytes,
+       replay_lag                                          AS replay_lag_time
+FROM pg_stat_replication;
+```
+
+A replica with zero bytes behind is caught up, whatever the time column says.
+
+### Size the pools per database
+
+Each database has its own connection pool. The examples give the primary and the replica separate pools, each with its own limit. Remember the total. If ten application instances each open 10 connections to the replica, the replica sees 100. Check that total against the replica's `max_connections`, and do not copy the primary's pool size without thinking about it.
+
+### Plan for a replica that falls behind or disappears
+
+A replica can fail or fall behind. If you use a physical replication slot, the primary keeps WAL until the replica has consumed it. A replica that stays down then makes WAL pile up on the primary's disk until the disk is full. Set `max_slot_wal_keep_size` to cap that, and alert on lag. The examples do not create a slot, so a replica that falls too far behind would need a new base backup instead. Long queries on a replica can also hold up replay, because replay must not remove rows that a running query still needs. `max_standby_streaming_delay` sets how long replay waits before it cancels that query.
+
+When the replica is unreachable, decide in advance what the read path does. Failing the read is usually better than serving data that is minutes old without anyone knowing.
+
+### A replica is not a backup
+
+Replication copies everything, including a `DELETE` run by mistake or a bad migration. Keep point-in-time backups in addition to replicas.
+
+## When to use it, and when not to
+
+Use read replicas when:
+
+- Reads are much larger than writes, and the read load is what slows the primary down.
+- Most reads can tolerate staleness of a few seconds.
+- You have a clear list of reads that must stay on the primary.
+
+Skip them, or fix something else first, when:
+
+- The bottleneck is writes. Replicas do not add write capacity. Look at indexing, batching, or [sharding](/blog/sharding/).
+- The reads are slow because of a missing index or an expensive query. Fix the query first.
+- Most of the traffic repeats the same few reads. A [cache](/blog/cache-aside/) may be cheaper than another database server.
+- Every read in the application needs the latest value. Then a replica buys you little.
+
+## The examples
+
+The examples share one set of infrastructure: a PostgreSQL 17 primary on `localhost:15432` and a streaming replica on `localhost:15433`. Docker Compose builds the replica from a base backup of the primary, and the schema reaches the replica through replication. Nothing is created by hand on the replica.
+
+### Start the databases
+
+<CodeTabs examples={readReplicaInfrastructure} syncKey="read-replicas-infra" />
+
+### Try it
+
+Start the databases, check that replication is streaming, then run one of the APIs. The commands below use the Node.js example on port 3000. The other two use ports 8080 and 5000. Details are in the example README, `examples/read-replicas/README.md`.
+
+```bash
+docker compose up -d --wait
+docker exec read-replicas-primary-1 psql -U postgres -d orders \
+  -c "select application_name, state from pg_stat_replication;"
+docker exec read-replicas-replica-1 psql -U postgres -d orders -tAc "select pg_is_in_recovery();"   # t
+```
+
+Next, reproduce the stale read. Pause replay on the replica, create an order, and read it from both places:
+
+```bash
+docker exec read-replicas-replica-1 psql -U postgres -d orders -c "select pg_wal_replay_pause();"
+
+ID=$(curl -s -X POST localhost:3000/orders -H 'content-type: application/json' \
+  -d '{"customerId":"c-2","totalCents":2500}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).id')
+
+curl -s -o /dev/null -w '%{http_code}\n' localhost:3000/orders/$ID                           # 404, from the replica
+curl -s -o /dev/null -w '%{http_code}\n' -H 'X-Consistency: strong' localhost:3000/orders/$ID   # 200, from the primary
+curl -s localhost:3000/replication/lag                                                        # keeps growing while paused
+
+docker exec read-replicas-replica-1 psql -U postgres -d orders -c "select pg_wal_replay_resume();"
+```
+
+The 404 is the anomaly from the lag section, produced on demand. Resume replay, and the same read returns 200 from the replica within a moment.
+
+### The code, by language
+
+Each tab is a complete project. The code is the same in all three: two stores, one bound to each database, plus a controller or route file for the four endpoints below.
+
+| Method | Path | Served by | Notes |
+| --- | --- | --- | --- |
+| `POST` | `/orders` | Primary | Body `{"customerId", "totalCents"}`. Returns `201` and a `Location` header |
+| `GET` | `/orders/{id}` | Replica by default | `X-Consistency: strong` reads from the primary. Response has `X-Served-By` |
+| `GET` | `/orders?customerId=…&limit=…` | Replica | Newest first, limit capped at 100 |
+| `GET` | `/replication/lag` | Replica | Seconds since the last replayed commit, `-1` if none yet |
+
+<CodeTabs examples={readReplicaExamples} syncKey="read-replicas-stack" />
+
+## Common mistakes
+
+**Reading from the replica right after a write.** This is the most common bug. The fix is a strong read after the write, or the WAL-position check described above, on the pages that follow a change.
+
+**Putting a decision on the replica.** A stock check or a coupon check on a stale copy lets two customers buy the last item. Move the check to the primary and keep the stale-tolerant reads on the replica.
+
+**Trusting a time-based lag metric.** The example's `replicaLagSeconds` grows on an idle primary. Alert on the byte lag from `pg_stat_replication`.
+
+**Forgetting that the replica rejects writes.** A repository that is wired to the wrong client fails with an error only when it writes. Explicit clients and the read-only session setting make the mistake visible in code review and at runtime.
+
+**Sizing pools by hand and forgetting the instances.** Ten instances with ten connections each is one hundred connections, and that total is what the database sees.
+
+**Leaving a dead replica attached to a slot.** With a replication slot, the primary keeps WAL for it and the disk fills. Set `max_slot_wal_keep_size`, and drop slots for replicas that are no longer used.
+
+**Treating replicas as backups.** A bad `DELETE` is replicated within milliseconds. Keep backups.
+
+## Summary
+
+A read replica is a standby copy of the primary that serves reads. It lets read traffic grow without loading the primary, at the cost of replication lag. Decide which reads can tolerate that lag, and send the others to the primary. Use explicit clients so the decision is visible in code. Give the client a way to ask for fresh data after a write. Watch the byte lag, bound the WAL a dead replica can hold, and keep backups, because a replica copies mistakes as faithfully as it copies data.
+
+The examples in Spring Boot WebFlux, .NET and Node.js run the same API against the same two databases. Start with the Node.js example if you want the shortest path, and compare the others to see the same design in each stack.

@@ -330,208 +330,6 @@ async function fetchPrice(base: string, sku: string, signal: AbortSignal): Promi
 }`
     }
   ],
-  'health-checks': [
-    {
-      label: 'Spring WebFlux (Java)',
-      language: 'java',
-      code: `@Component("database")
-public class DatabaseReadinessIndicator implements ReactiveHealthIndicator {
-
-    private final DatabaseClient db;
-
-    public DatabaseReadinessIndicator(DatabaseClient db) {
-        this.db = db;
-    }
-
-    @Override
-    public Mono<Health> health() {
-        // A bounded probe: a slow database is reported as down instead of hanging the endpoint.
-        return db.sql("SELECT 1")
-                .fetch()
-                .one()
-                .then(Mono.just(Health.up().build()))
-                .timeout(Duration.ofMillis(500))
-                .onErrorResume(ex -> Mono.just(Health.down().withException(ex).build()));
-    }
-}
-
-// application.yml: include the indicator in readiness only, never in liveness.
-// management.endpoint.health.group.readiness.include: readinessState,database`
-    },
-    {
-      label: '.NET (C#)',
-      language: 'csharp',
-      code: `public sealed class WarmCacheHealthCheck(ProductCache cache) : IHealthCheck
-{
-    public Task<HealthCheckResult> CheckHealthAsync(
-        HealthCheckContext context, CancellationToken ct = default)
-    {
-        return Task.FromResult(cache.IsWarm
-            ? HealthCheckResult.Healthy("cache warm")
-            : HealthCheckResult.Unhealthy("cache warming"));
-    }
-}
-
-var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddHealthChecks()
-    .AddCheck<WarmCacheHealthCheck>("warm-cache", tags: new[] { "ready" }, timeout: TimeSpan.FromSeconds(2));
-
-var app = builder.Build();
-
-// Liveness: no checks run, so a response at all means the process is alive.
-app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
-
-// Readiness: only checks tagged "ready" decide whether traffic is routed here.
-app.MapHealthChecks("/health/ready", new HealthCheckOptions
-{
-    Predicate = check => check.Tags.Contains("ready")
-});`
-    },
-    {
-      label: 'Node.js (TypeScript)',
-      language: 'typescript',
-      code: `import Fastify from 'fastify';
-import { Pool } from 'pg';
-
-const app = Fastify();
-const pool = new Pool();
-let cacheWarm = false;
-let draining = false;
-
-// Fails the check if the work takes longer than the limit.
-async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
-  let timer: NodeJS.Timeout | undefined;
-  const limit = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error('health check timed out')), ms);
-  });
-  try {
-    return await Promise.race([work, limit]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-// Liveness: no dependencies, so a database outage never restarts the process.
-app.get('/health/live', async () => ({ status: 'alive' }));
-
-// Readiness: fails during warm-up and shutdown, so traffic moves to other instances.
-app.get('/health/ready', async (_req, reply) => {
-  try {
-    await withTimeout(pool.query('SELECT 1'), 500);
-    if (!cacheWarm || draining) throw new Error('not accepting traffic');
-    return { status: 'ready' };
-  } catch (err) {
-    return reply.code(503).send({ status: 'not ready', reason: (err as Error).message });
-  }
-});
-
-process.on('SIGTERM', () => { draining = true; });
-void app.listen({ port: 8080, host: '0.0.0.0' });`
-    }
-  ],
-  'distributed-tracing': [
-    {
-      label: 'Spring WebFlux (Java)',
-      language: 'java',
-      code: `@Component
-public class TraceContextFilter implements WebFilter {
-
-    @Override
-    public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
-        // Reuse the caller's trace ID, or start a new trace at the edge.
-        String incoming = exchange.getRequest().getHeaders().getFirst("traceparent");
-        String traceparent = incoming != null ? incoming : newTraceparent();
-        return chain.filter(exchange).contextWrite(Context.of("traceparent", traceparent));
-    }
-
-    private static String newTraceparent() {
-        String id = UUID.randomUUID().toString().replace("-", "");
-        return "00-" + id + "-" + id.substring(0, 16) + "-01";
-    }
-}
-
-@Configuration
-public class PaymentsClientConfig {
-
-    @Bean
-    WebClient paymentsClient(WebClient.Builder builder) {
-        // Copies the trace context from the reactive subscriber into every outgoing call.
-        return builder.baseUrl("http://payments:8080")
-                .filter((request, next) -> Mono.deferContextual(ctx -> next.exchange(
-                        ClientRequest.from(request)
-                                .header("traceparent", ctx.getOrDefault("traceparent", ""))
-                                .build())))
-                .build();
-    }
-}`
-    },
-    {
-      label: '.NET (C#)',
-      language: 'csharp',
-      code: `// Program.cs: ASP.NET Core and HttpClient spans, exported over OTLP.
-builder.Services.AddOpenTelemetry()
-    .WithTracing(tracing => tracing
-        .AddSource("Checkout.Payments")
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter());
-
-// PaymentClient.cs: a named span around the outgoing call.
-public sealed class PaymentClient(IHttpClientFactory factory)
-{
-    private static readonly ActivitySource Source = new("Checkout.Payments");
-
-    public async Task<PaymentResponse?> ChargeAsync(PaymentRequest request, CancellationToken ct)
-    {
-        // The HttpClient instrumentation adds the traceparent header to this request.
-        using var span = Source.StartActivity("charge-payment", ActivityKind.Client);
-        span?.SetTag("payment.amount", request.Amount);
-
-        var client = factory.CreateClient("payments");
-        using var response = await client.PostAsJsonAsync("/payments", request, ct);
-        span?.SetTag("http.response.status_code", (int)response.StatusCode);
-
-        return await response.Content.ReadFromJsonAsync<PaymentResponse>(ct);
-    }
-}`
-    },
-    {
-      label: 'Node.js (TypeScript)',
-      language: 'typescript',
-      code: `// Load the OpenTelemetry SDK with auto-instrumentation before the app code, so fetch
-// calls get a traceparent header and incoming requests join the caller's trace.
-import { trace, SpanStatusCode } from '@opentelemetry/api';
-
-const tracer = trace.getTracer('checkout-service');
-
-export async function chargePayment(request: PaymentRequest): Promise<PaymentResponse> {
-  return tracer.startActiveSpan('charge-payment', async (span) => {
-    try {
-      span.setAttribute('payment.amount', request.amount);
-      const res = await fetch('http://payments:8080/payments', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(request)
-      });
-      span.setAttribute('http.response.status_code', res.status);
-      if (!res.ok) throw new Error('payment failed: ' + res.status);
-      return (await res.json()) as PaymentResponse;
-    } catch (err) {
-      span.recordException(err as Error);
-      span.setStatus({ code: SpanStatusCode.ERROR });
-      throw err;
-    } finally {
-      span.end();
-    }
-  });
-}
-
-// Put the trace ID in logs so they can be searched alongside the trace.
-export function traceId(): string | undefined {
-  return trace.getActiveSpan()?.spanContext().traceId;
-}`
-    }
-  ],
   'feature-toggles': [
     {
       label: 'Spring Boot (Java)',
@@ -661,16 +459,43 @@ export async function checkout(cart: Cart, userId: string): Promise<Receipt> {
     {
       label: 'Spring Boot (Java)',
       language: 'java',
-      code: `@Configuration
+      notes: [
+        '**How the leader is picked:** every instance runs a `LockRegistryLeaderInitiator` that keeps trying to take the lock for this role. The database grants the lock to one instance, and Spring publishes `OnGrantedEvent` on that instance only. The others stay followers and keep retrying in the background.',
+        '**Who runs the job:** the scheduled method runs on every node at 02:00, but it returns at once unless this node holds the leader flag.',
+        '**Failover:** if the leader crashes, its lock is released and another instance is granted leadership. A leader that loses the lock while still running gets `OnRevokedEvent`. The timing depends on the lock repository settings.',
+        '**Not guaranteed:** a leader paused for longer than the lock allows can still act after another node has taken over. Use a fencing token on the writes if that can happen.'
+      ],
+      code: `// pom.xml: spring-boot-starter-jdbc, spring-integration-jdbc, spring-integration-core
+// Create the INT_LOCK table once. spring-integration-jdbc ships the DDL for your database.
+
+package com.example.billing;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+import javax.sql.DataSource;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.event.EventListener;
+import org.springframework.integration.jdbc.lock.DefaultLockRepository;
+import org.springframework.integration.jdbc.lock.JdbcLockRegistry;
+import org.springframework.integration.leader.event.OnGrantedEvent;
+import org.springframework.integration.leader.event.OnRevokedEvent;
+import org.springframework.integration.support.leader.LockRegistryLeaderInitiator;
+import org.springframework.integration.support.locks.LockRegistry;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+@Configuration
 @EnableScheduling
 public class LeaderConfig {
 
+    // The lock lives in the INT_LOCK table, so every instance that shares the database competes for it.
     @Bean
     LockRegistry lockRegistry(DataSource dataSource) {
         return new JdbcLockRegistry(new DefaultLockRepository(dataSource));
     }
 
-    // Competes for the lock. Spring publishes OnGrantedEvent and OnRevokedEvent as leadership changes.
+    // Starts the election. Spring publishes OnGrantedEvent and OnRevokedEvent as leadership changes.
     @Bean
     LockRegistryLeaderInitiator leaderInitiator(LockRegistry lockRegistry) {
         return new LockRegistryLeaderInitiator(lockRegistry);
@@ -697,24 +522,57 @@ public class NightlyInvoiceJob {
         leader.set(false);
     }
 
+    // Every instance fires at 02:00. Only the current leader does the work.
+    // If the leader dies, its lock is released and another instance is granted leadership.
     @Scheduled(cron = "0 0 2 * * *")
     public void run() {
-        // Followers skip the run. A crashed leader's lock is released so another node takes over.
-        if (leader.get()) {
-            invoices.runNightly();
+        if (!leader.get()) {
+            return;
         }
+        invoices.runNightly();
     }
 }`
     },
     {
       label: 'Spring WebFlux (Java)',
       language: 'java',
-      code: `@Component
+      notes: [
+        '**How the leader is picked:** every instance runs `tryLead()` every 5 seconds. Each call sends `SET leader:billing-nightly <own UUID> NX PX 15000`. Redis accepts only one, so the first instance to succeed is the leader.',
+        '**Followers:** when `SET NX` fails, the instance runs the Lua renew script. The script extends the key only if the stored value is its own ID, so followers stay followers.',
+        '**The leader keeps the role:** it renews every 5 seconds, which keeps the 15-second lease alive. The role is not handed back when the old leader returns.',
+        '**Failover:** if the leader stops renewing, the key expires after 15 seconds and the next successful `SET NX` wins. The winner is whichever instance reaches Redis first, not the one that has waited longest.',
+        '**Errors step the node down:** a Redis error sets the flag to false, so a node that cannot reach Redis does not run the job.',
+        '**Not guaranteed:** a paused leader can keep its flag until its next renewal, and Redis is a single point of failure for this election.'
+      ],
+      code: `// build.gradle: spring-boot-starter-webflux, spring-boot-starter-data-redis-reactive
+// The lease lives in Redis. Each instance renews it, and the lease expires if the leader stops renewing.
+
+package com.example.billing;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.core.script.RedisScript;
+import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+@Component
 public class ReactiveLeaderElector {
 
     private static final String KEY = "leader:billing-nightly";
     private static final Duration LEASE = Duration.ofSeconds(15);
     private static final Duration RENEW_EVERY = Duration.ofSeconds(5);
+
+    // Extend the lease only if this instance still owns it. One script keeps the check and the write atomic.
+    private static final RedisScript<Long> RENEW = new DefaultRedisScript<>(
+            "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('pexpire', KEYS[1], ARGV[2]) else return 0 end",
+            Long.class);
 
     private final ReactiveStringRedisTemplate redis;
     private final String instanceId = UUID.randomUUID().toString();
@@ -724,38 +582,104 @@ public class ReactiveLeaderElector {
         this.redis = redis;
     }
 
-    // Acquire the lease if it is free, or renew it if this instance already holds it.
-    public Mono<Boolean> heartbeat() {
-        return redis.opsForValue().setIfAbsent(KEY, instanceId, LEASE)
-                .flatMap(acquired -> Boolean.TRUE.equals(acquired)
-                        ? Mono.just(true)
-                        : redis.opsForValue().get(KEY)
-                                .filter(instanceId::equals)
-                                .flatMap(owner -> redis.expire(KEY, LEASE)));
-    }
-
     @EventListener(ApplicationReadyEvent.class)
     public void start() {
         Flux.interval(RENEW_EVERY)
-                .concatMap(tick -> heartbeat().defaultIfEmpty(false).onErrorReturn(false))
-                .subscribe(leader::set);   // a Redis error steps this instance down
+                .concatMap(tick -> tryLead()
+                        .defaultIfEmpty(false)
+                        .onErrorReturn(false))      // a Redis error makes this instance step down
+                .subscribe(leader::set);
     }
 
     public boolean isLeader() {
         return leader.get();
+    }
+
+    // Take the lease if it is free. Otherwise renew it when this instance already holds it.
+    private Mono<Boolean> tryLead() {
+        return redis.opsForValue().setIfAbsent(KEY, instanceId, LEASE)
+                .flatMap(acquired -> Boolean.TRUE.equals(acquired)
+                        ? Mono.just(true)
+                        : renew());
+    }
+
+    private Mono<Boolean> renew() {
+        return redis.execute(RENEW, List.of(KEY), List.of(instanceId, String.valueOf(LEASE.toMillis())))
+                .next()
+                .map(result -> result == 1L);
+    }
+}
+
+@Component
+public class NightlyInvoiceJob {
+
+    private final ReactiveLeaderElector elector;
+    private final InvoiceService invoices;
+
+    public NightlyInvoiceJob(ReactiveLeaderElector elector, InvoiceService invoices) {
+        this.elector = elector;
+        this.invoices = invoices;
+    }
+
+    // Requires @EnableScheduling on the application class. Only the leader runs the job.
+    @Scheduled(cron = "0 0 2 * * *")
+    public void run() {
+        if (elector.isLeader()) {
+            invoices.runNightly();
+        }
     }
 }`
     },
     {
       label: '.NET (C#)',
       language: 'csharp',
-      code: `public sealed class LeaderElectionService(IConnectionMultiplexer redis, ILogger<LeaderElectionService> log)
+      notes: [
+        '**How the leader is picked:** each instance runs `ExecuteAsync` and, every 5 seconds, runs one `INSERT ... ON CONFLICT` statement against the `leader_lease` table. It takes the lease if no unexpired owner exists, or renews it if this instance owns it. A row that comes back with its own ID means `IsLeader` is true.',
+        '**Followers:** each instance has its own ID (machine name plus a GUID). While another unexpired owner holds the lease, the statement returns no row, so `IsLeader` stays false.',
+        '**The leader keeps the role:** it renews every 5 seconds. If it stops, `expires_at` passes and the next instance to run the statement takes over. Expiry is checked against the database clock (`now()`), not each machine clock.',
+        '**Who runs the job:** `NightlyInvoiceJob` checks `IsLeader` every minute and runs the job once a day, in the 02:00 hour, on whichever instance is leader at that time.',
+        '**Errors step the node down:** an `NpgsqlException` sets `IsLeader` to false.',
+        '**Not guaranteed:** a paused leader can keep `IsLeader` true until its next renewal. Fence the writes if that matters.'
+      ],
+      code: `// NuGet: Npgsql, Microsoft.Extensions.Hosting
+// Table, run once:
+//   CREATE TABLE leader_lease (name text PRIMARY KEY, owner text NOT NULL, expires_at timestamptz NOT NULL);
+
+// Program.cs
+using Npgsql;
+
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(builder.Configuration.GetConnectionString("Postgres")!));
+builder.Services.AddSingleton<LeaderElectionService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<LeaderElectionService>());
+builder.Services.AddHostedService<NightlyInvoiceJob>();
+builder.Services.AddSingleton<InvoiceService>();
+builder.Build().Run();
+
+// LeaderElectionService.cs
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Npgsql;
+
+public sealed class LeaderElectionService(NpgsqlDataSource db, ILogger<LeaderElectionService> log)
     : BackgroundService
 {
-    private const string Key = "leader:billing-nightly";
-    private const string RenewScript =
-        "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('pexpire', KEYS[1], ARGV[2]) else return 0 end";
-    private static readonly TimeSpan Lease = TimeSpan.FromSeconds(15);
+    private const string LeaseName = "billing-nightly";
+    private const int LeaseSeconds = 15;
+
+    // One atomic statement: take the lease if it is free or expired, or renew it if this instance owns it.
+    // A row comes back only when this instance wrote it.
+    private const string ElectSql = """
+        INSERT INTO leader_lease (name, owner, expires_at)
+        VALUES (@name, @owner, now() + make_interval(secs => @secs))
+        ON CONFLICT (name) DO UPDATE
+          SET owner = EXCLUDED.owner,
+              expires_at = EXCLUDED.expires_at
+          WHERE leader_lease.expires_at < now()
+             OR leader_lease.owner = EXCLUDED.owner
+        RETURNING owner
+        """;
+
     private readonly string _id = Environment.MachineName + ":" + Guid.NewGuid();
     private volatile bool _isLeader;
 
@@ -763,24 +687,53 @@ public class ReactiveLeaderElector {
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var db = redis.GetDatabase();
-        using var timer = new PeriodicTimer(Lease / 3);
-
+        // Renew three times per lease, so one slow query does not drop leadership.
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(LeaseSeconds / 3));
         while (await timer.WaitForNextTickAsync(stoppingToken))
         {
             try
             {
-                // Take the lease if it is free. Otherwise renew it only when this instance holds it.
-                _isLeader = await db.StringSetAsync(Key, _id, Lease, When.NotExists)
-                    || (long)await db.ScriptEvaluateAsync(RenewScript,
-                        new RedisKey[] { Key },
-                        new RedisValue[] { _id, (long)Lease.TotalMilliseconds }) == 1;
+                await using var cmd = db.CreateCommand(ElectSql);
+                cmd.Parameters.AddWithValue("name", LeaseName);
+                cmd.Parameters.AddWithValue("owner", _id);
+                cmd.Parameters.AddWithValue("secs", LeaseSeconds);
+
+                // No row means another unexpired owner holds the lease.
+                var owner = await cmd.ExecuteScalarAsync(stoppingToken) as string;
+                _isLeader = owner == _id;
             }
-            catch (RedisException ex)
+            catch (NpgsqlException ex)
             {
-                _isLeader = false;   // step down when the store is unreachable
+                _isLeader = false;   // database unreachable: no leadership
                 log.LogWarning(ex, "Leader lease check failed");
             }
+        }
+    }
+}
+
+// NightlyInvoiceJob.cs
+using Microsoft.Extensions.Hosting;
+
+public sealed class NightlyInvoiceJob(LeaderElectionService election, InvoiceService invoices)
+    : BackgroundService
+{
+    private DateOnly _lastRun;
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        // Every instance checks each minute. Only the leader runs the job, once a day, during the 02:00 hour.
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            var now = DateTime.Now;
+            var today = DateOnly.FromDateTime(now);
+            if (now.Hour != 2 || today == _lastRun || !election.IsLeader)
+            {
+                continue;
+            }
+
+            _lastRun = today;
+            await invoices.RunNightlyAsync(stoppingToken);
         }
     }
 }`
@@ -788,40 +741,66 @@ public class ReactiveLeaderElector {
     {
       label: 'Node.js (TypeScript)',
       language: 'typescript',
-      code: `import Redis from 'ioredis';
+      notes: [
+        '**How the leader is picked:** each process has a random `instanceId`. `electOnce()` runs at startup and then every 5 seconds. One atomic `INSERT ... ON CONFLICT` statement either takes the lease (free or expired) or renews it (owned by this process). The row it returns tells the process whether it is leader.',
+        '**Followers:** the other processes run the same statement, find the lease held by an unexpired owner, get no row back, and set `leader` to false.',
+        '**The leader keeps the role:** it renews every 5 seconds. If it dies, `expires_at` passes and the next process to run the statement takes over. Expiry is checked against the database clock (`now()`), so process clocks do not matter.',
+        '**Who runs the job:** the 02:00 cron callback runs `generateInvoices()` only when `leader` is true on that process.',
+        '**Errors step the node down:** a database error sets `leader` to false.',
+        '**Not guaranteed:** a paused leader can keep `leader = true` until its next renewal. Fence the writes if duplicates matter.'
+      ],
+      code: `// npm install pg node-cron
+// Table, run once:
+//   CREATE TABLE leader_lease (name text PRIMARY KEY, owner text NOT NULL, expires_at timestamptz NOT NULL);
+import cron from 'node-cron';
+import { Pool } from 'pg';
 import { randomUUID } from 'node:crypto';
 
-const KEY = 'leader:billing-nightly';
-const LEASE_MS = 15000;
+const LEASE_NAME = 'billing-nightly';
+const LEASE_SECONDS = 15;
+const RENEW_EVERY_MS = 5000;   // renew three times per lease
 const instanceId = randomUUID();
-const redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379');
-const RENEW = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('pexpire', KEYS[1], ARGV[2]) else return 0 end";
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+// One atomic statement: take the lease if it is free or expired, or renew it if this instance owns it.
+// A row comes back only when this instance wrote it.
+const ELECT_SQL = [
+  'INSERT INTO leader_lease (name, owner, expires_at)',
+  'VALUES ($1, $2, now() + make_interval(secs => $3))',
+  'ON CONFLICT (name) DO UPDATE',
+  '  SET owner = EXCLUDED.owner,',
+  '      expires_at = EXCLUDED.expires_at',
+  '  WHERE leader_lease.expires_at < now()',
+  '     OR leader_lease.owner = EXCLUDED.owner',
+  'RETURNING owner'
+].join('\\n');
 
 let leader = false;
 
 async function electOnce(): Promise<void> {
   try {
-    // SET with NX succeeds only when no leader holds the key. PX makes the lease expire.
-    const acquired = await redis.set(KEY, instanceId, 'PX', LEASE_MS, 'NX');
-    if (acquired === 'OK') {
-      leader = true;
-      return;
-    }
-    // Renew only if this instance is still the owner.
-    leader = (await redis.eval(RENEW, 1, KEY, instanceId, LEASE_MS)) === 1;
-  } catch {
-    leader = false; // an unreachable store means no leadership
+    const { rows } = await pool.query(ELECT_SQL, [LEASE_NAME, instanceId, LEASE_SECONDS]);
+    // No row means another unexpired owner holds the lease.
+    leader = rows.length === 1 && rows[0].owner === instanceId;
+  } catch (err) {
+    leader = false;   // database unreachable: no leadership
+    console.error('leader election failed', err);
   }
 }
 
-// Renew several times per lease, so one missed tick does not lose leadership.
-void electOnce();
-setInterval(() => void electOnce(), LEASE_MS / 3);
+async function generateInvoices(): Promise<void> {
+  // billing work goes here
+}
 
-export async function runNightlyIfLeader(): Promise<void> {
+// Run once at startup, then renew on a timer.
+void electOnce();
+setInterval(() => void electOnce(), RENEW_EVERY_MS);
+
+// Every instance is scheduled at 02:00. Only the leader does the work.
+cron.schedule('0 2 * * *', async () => {
   if (!leader) return;
   await generateInvoices();
-}`
+});`
     }
   ]
 };

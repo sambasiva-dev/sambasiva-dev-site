@@ -1,0 +1,17 @@
+{
+  "name": "read-replicas-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read replicas with Express: writes to the primary, reads to the replica (Node.js)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.0"
+  }
+}

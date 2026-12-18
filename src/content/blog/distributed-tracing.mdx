@@ -2,8 +2,8 @@
 title: "Distributed Tracing and Correlation IDs"
 description: "Pass one trace ID through every service call, and record each hop as a span, so a slow request can be followed end to end."
 pubDate: 2026-11-01
-tags: ["System Design","Distributed Systems","Distributed Tracing and Correlation IDs"]
-category: ["Design Patterns","Observability"]
+tags: ["System Design","Distributed Systems","Observability","Distributed Tracing and Correlation IDs"]
+category: ["Architecture", "Microservices", "System Design","Design Patterns","Observability"]
 draft: false
 featured: false
 ---
@@ -11,3 +11,14 @@ featured: false
 import PatternArticle from '../../components/patterns/PatternArticle.astro';
 
 <PatternArticle slug="distributed-tracing" />
+
+import CodeTabs from '../../components/CodeTabs.astro';
+import { distributedTracingLoggingExamples } from '../../data/distributed-tracing-logging-examples';
+
+## Logging from handlers and services
+
+Most of the time you do not pass the trace ID anywhere. The framework keeps it attached to the request, so any logger in any class writes it on every line. The handler and the service below log the same trace without receiving an ID as an argument.
+
+Pass something explicitly only where the framework's context does not reach: a task on another thread, a queued job, or a background worker. The notes under each tab show those cases.
+
+<CodeTabs examples={distributedTracingLoggingExamples} />

@@ -1,80 +1,117 @@
 ---
-// Saga: forward steps across three services, then compensations in reverse when shipping fails.
+// Saga: checkout starts the orchestrator, forward steps run across three services, then compensations run in reverse when shipping fails.
 import PatternScene from './PatternScene.astro';
 import type { SceneStep } from './stepper';
 
 const steps: SceneStep[] = [
   {
+    attrs: { co: 'clicked' },
+    labels: { checkout: 'customer clicks Place order', outcome: 'the website starts checkout' },
+    title: 'The customer places an order on the website',
+    text: 'The customer clicks Place order on the checkout page. The website sends the order to the checkout API, which is the code that starts the saga.'
+  },
+  {
+    attrs: { co: 'started', orch: 'running' },
+    labels: { checkout: 'checkout API → OrderSaga.execute(order)', orch: 'Saga orchestrator · OrderSaga · running', outcome: 'the orchestrator now owns the sequence' },
+    title: 'Checkout hands the order to the orchestrator',
+    text: 'The checkout API calls the orchestrator with the order. The orchestrator keeps only the saga’s progress in its own small store. It does not hold inventory, payment or shipping data.'
+  },
+  {
     attrs: { s1: 'idle', s2: 'idle', s3: 'idle', dir: 'none' },
-    labels: { st1: 'waiting', st2: 'waiting', st3: 'waiting', outcome: 'order saga started' },
-    title: 'A saga is a chain of local steps',
-    text: 'Each service commits its own change. There is no transaction across services, so the saga needs a way to undo finished steps.'
+    labels: { st1: 'waiting', st2: 'waiting', st3: 'waiting', outcome: 'each service commits in its own database' },
+    title: 'Each service owns its own database',
+    text: 'Inventory, Payment and Shipping each have a separate database, and only that service writes to it. There is no transaction across them, so the saga needs a way to undo finished steps.'
   },
   {
     attrs: { s1: 'done', dir: 'fwd' },
     labels: { st1: 'stock reserved', outcome: 'step 1 committed' },
     title: 'Step 1: reserve stock',
-    text: 'Inventory holds the items in its own database and commits.'
+    text: 'The orchestrator sends Inventory a reserve command. Inventory writes the reservation to its own database and commits.'
   },
   {
     attrs: { s2: 'done' },
     labels: { st2: 'payment captured', outcome: 'step 2 committed' },
     title: 'Step 2: charge payment',
-    text: 'The card is charged and the payment service commits. Money has moved, so this step now needs an undo.'
+    text: 'The orchestrator sends Payment a charge command. Payment writes the charge to its own database and commits. Money has moved, so this step now needs an undo.'
   },
   {
     attrs: { s3: 'failed', dir: 'none' },
     labels: { st3: 'address invalid', outcome: 'step 3 failed → start compensations' },
     title: 'Step 3 fails',
-    text: 'Shipping rejects the address. The order cannot complete, so the saga runs the compensations for the completed steps.'
+    text: 'Shipping rejects the address. The order cannot complete, so the orchestrator runs the compensations for the completed steps.'
   },
   {
     attrs: { s2: 'undone', dir: 'back' },
     labels: { st2: 'refund issued', outcome: 'compensate in reverse: refund first' },
     title: 'Compensate: refund the payment',
-    text: 'The payment service refunds the charge. The refund is a new business action, not a database rollback.'
+    text: 'The orchestrator sends Payment a refund command. The refund is a new business action, not a database rollback.'
   },
   {
-    attrs: { s1: 'undone' },
-    labels: { st1: 'stock released', outcome: 'consistent: no stock held, no money taken' },
+    attrs: { s1: 'undone', orch: 'done' },
+    labels: { st1: 'stock released', orch: 'Saga orchestrator · OrderSaga · compensated', outcome: 'consistent: no stock held, no money taken' },
     title: 'Compensate: release the stock',
-    text: 'Inventory releases the reservation. The system ends in a consistent state, and the order is marked as failed.'
+    text: 'The orchestrator sends Inventory a release command. The system ends in a consistent state, and the order is marked as failed.'
   }
 ];
 ---
-<PatternScene steps={steps} label="Animated saga walkthrough with compensations">
-  <svg viewBox="0 0 800 300" role="img" aria-labelledby="sg-title">
-    <title id="sg-title">Saga with inventory, payment and shipping steps, and compensations run in reverse</title>
+<PatternScene steps={steps} label="Animated saga walkthrough: checkout starts the orchestrator, which runs steps and compensations">
+  <svg viewBox="0 0 800 400" role="img" aria-labelledby="sg-title">
+    <title id="sg-title">A customer places an order on the website. Checkout starts the saga orchestrator, which runs inventory, payment and shipping steps, each with its own database, and runs compensations in reverse when shipping fails</title>
 
-    <rect class="sg-orch" x="40" y="24" width="720" height="40" rx="12" />
-    <text class="lbl" x="400" y="50">Saga orchestrator · OrderSaga</text>
+    <rect class="sg-checkout" x="40" y="8" width="300" height="50" rx="12" />
+    <text class="lbl" x="190" y="30">Website checkout · Place order</text>
+    <text class="sub sg-status" x="190" y="48" data-label="checkout">waiting for the customer</text>
 
-    <rect class="sg-box sg-1" x="40" y="110" width="190" height="110" rx="14" />
-    <text class="lbl" x="135" y="152">Inventory</text>
-    <text class="sub" x="135" y="176">reserve / release</text>
-    <text class="sub sg-status" x="135" y="250" data-label="st1">waiting</text>
+    <line class="sg-start" x1="190" y1="58" x2="190" y2="92" />
 
-    <rect class="sg-box sg-2" x="305" y="110" width="190" height="110" rx="14" />
-    <text class="lbl" x="400" y="152">Payment</text>
-    <text class="sub" x="400" y="176">charge / refund</text>
-    <text class="sub sg-status" x="400" y="250" data-label="st2">waiting</text>
+    <rect class="sg-orch" x="40" y="92" width="720" height="40" rx="12" />
+    <text class="lbl" x="400" y="118" data-label="orch">Saga orchestrator · OrderSaga</text>
+    <text class="sub" x="400" y="150">orchestrator store: saga progress only, no business data</text>
 
-    <rect class="sg-box sg-3" x="570" y="110" width="190" height="110" rx="14" />
-    <text class="lbl" x="665" y="152">Shipping</text>
-    <text class="sub" x="665" y="176">schedule / cancel</text>
-    <text class="sub sg-status" x="665" y="250" data-label="st3">waiting</text>
+    <rect class="sg-box sg-1" x="40" y="168" width="190" height="88" rx="14" />
+    <text class="lbl" x="135" y="196">Inventory</text>
+    <text class="sub sg-status" x="135" y="220" data-label="st1">waiting</text>
 
-    <line class="sg-link sg-link-1" x1="230" y1="165" x2="305" y2="165" />
-    <line class="sg-link sg-link-2" x1="495" y1="165" x2="570" y2="165" />
+    <rect class="sg-box sg-2" x="305" y="168" width="190" height="88" rx="14" />
+    <text class="lbl" x="400" y="196">Payment</text>
+    <text class="sub sg-status" x="400" y="220" data-label="st2">waiting</text>
 
-    <text class="lbl sg-outcome" x="400" y="290" data-label="outcome">order saga started</text>
+    <rect class="sg-box sg-3" x="570" y="168" width="190" height="88" rx="14" />
+    <text class="lbl" x="665" y="196">Shipping</text>
+    <text class="sub sg-status" x="665" y="220" data-label="st3">waiting</text>
+
+    <line class="sg-link sg-link-1" x1="230" y1="212" x2="305" y2="212" />
+    <line class="sg-link sg-link-2" x1="495" y1="212" x2="570" y2="212" />
+
+    <line class="sg-own" x1="135" y1="256" x2="135" y2="284" />
+    <line class="sg-own" x1="400" y1="256" x2="400" y2="284" />
+    <line class="sg-own" x1="665" y1="256" x2="665" y2="284" />
+
+    <rect class="sg-db" x="40" y="284" width="190" height="40" rx="10" />
+    <text class="sub" x="135" y="308">Inventory database</text>
+    <rect class="sg-db" x="305" y="284" width="190" height="40" rx="10" />
+    <text class="sub" x="400" y="308">Payment database</text>
+    <rect class="sg-db" x="570" y="284" width="190" height="40" rx="10" />
+    <text class="sub" x="665" y="308">Shipping database</text>
+
+    <text class="lbl sg-outcome" x="400" y="370" data-label="outcome">the website starts checkout</text>
   </svg>
 </PatternScene>
 
 <style>
+  .sg-checkout { fill: var(--surface, transparent); stroke: var(--border); stroke-width: 2; }
   .sg-orch { fill: var(--accent-soft); stroke: var(--accent); }
   .sg-status { font-weight: 600; }
   .sg-outcome { font-size: 15px; }
+  .sg-db { fill: none; stroke: var(--border); stroke-width: 2; stroke-dasharray: 4 4; }
+  .sg-own { stroke: var(--border); stroke-width: 2; }
+
+  .sg-start { stroke: var(--border); stroke-width: 3; transition: stroke .4s ease; }
+  :global(.pattern-scene)[data-co="clicked"] .sg-checkout { stroke: var(--accent); }
+  :global(.pattern-scene)[data-co="started"] .sg-checkout { stroke: #22c55e; }
+  :global(.pattern-scene)[data-co="started"] .sg-start { stroke: #22c55e; }
+  :global(.pattern-scene)[data-orch="running"] .sg-orch { stroke: var(--accent); stroke-width: 3; }
+  :global(.pattern-scene)[data-orch="done"] .sg-orch { stroke: #f59e0b; stroke-dasharray: 8 6; }
 
   :global(.pattern-scene)[data-s1="done"] .sg-1 { stroke: #22c55e; }
   :global(.pattern-scene)[data-s1="failed"] .sg-1 { stroke: #f43f5e; }

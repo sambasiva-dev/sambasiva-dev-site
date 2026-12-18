@@ -1,0 +1,15 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: read-replicas
+
+app:
+  database:
+    # The primary takes every write. The replica is a streaming standby and serves reads.
+    # Credentials and host come from the environment when the app runs outside Docker.
+    primary-url: ${PRIMARY_DATABASE_URL:r2dbc:postgresql://postgres:postgres@localhost:15432/orders}
+    replica-url: ${REPLICA_DATABASE_URL:r2dbc:postgresql://postgres:postgres@localhost:15433/orders}
+    # Connections per pool. Each database has its own pool, so the two limits are independent.
+    pool-size: ${POOL_SIZE:10}

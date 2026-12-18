@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Temporal .NET SDK: client, workflows, activities and worker. Pin the version you tested with. -->
+    <PackageReference Include="Temporalio" Version="1.*" />
+  </ItemGroup>
+
+</Project>

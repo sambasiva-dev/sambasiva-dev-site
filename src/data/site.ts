@@ -17,12 +17,12 @@ export const site = {
   ],
   skills: {
     'Domains': ['Banking', 'Insurance', 'eCommerce', 'Retail', 'Supply Chain'],
-    'Backend': ['Java', 'Spring Boot', '.NET', 'Node.js', 'Microservices'],
+    'Backend': ['Java', 'Spring Boot', '.NET', 'Node.js', 'Python', 'Microservices'],
     'Frontend': ['JavaScript', 'React', 'Angular', 'Vue', 'Webpack', 'Vite'],
     'Cloud & DevOps': ['AWS', 'Azure', 'Jenkins', 'Azure DevOps', 'GitHub Actions', 'Kubernetes', 'Docker'],
-    'Databases': ['MSSQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Elasticsearch', 'MongoDB', 'Oracle'],
+    'Databases': ['MSSQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Elasticsearch', 'Oracle'],
     'AI & Data': ['LangChain', 'OpenAI API', 'Claude API', 'RAG', 'Vector Databases', 'Claude code', 'Apache Druid', 'Cassandra', 'StarRocks', 'Azure Data Lake', 'Apache NiFi'],
-    'Testing & QA': ['JUnit', 'Selenium', 'Cypress', 'Jest', 'Mocha'],
+    'Testing & QA': ['JUnit', 'Selenium', 'Cypress', 'Jest', 'Mocha', 'K6'],
     'Other Tools': ['Git', 'Terraform', 'Ansible', 'Prometheus', 'Grafana']
   }
 };

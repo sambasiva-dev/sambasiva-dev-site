@@ -1,13 +1,175 @@
 ---
-title: "CQRS"
-description: "Split writes and reads into separate models, so commands can enforce rules while queries get a shape built for the screen."
+title: "CQRS: Separate Reads from Writes, and Live with Eventual Consistency"
+description: "What CQRS is, how its read models stay in step with writes, what eventual consistency costs and how to handle it, whether CQRS needs two microservices, and why a read replica is not CQRS."
 pubDate: 2026-11-01
-tags: ["System Design","Distributed Systems","CQRS"]
-category: ["Design Patterns","Data Consistency"]
+tags: ["System Design","Distributed Systems","Data Consistency","CQRS"]
+category: ["Architecture", "Microservices", "System Design","Data Consistency"]
 draft: false
 featured: false
+readingTime: "20 min read"
 ---
 
 import PatternArticle from '../../components/patterns/PatternArticle.astro';
 
+Once you learn CQRS, three questions come up quickly. If the read side is built from events, the data on screen is out of date. Does CQRS mean two microservices, one for writes and one for reads? Cannot a read replica do the same job more simply?
+
+This article starts with the pattern itself, then answers those questions in order. The first is about **eventual consistency**, because CQRS read models almost always rely on it. The second is about how CQRS can be deployed. The third explains why a read replica, useful as it is, does not separate the read model from the write model.
+
 <PatternArticle slug="cqrs" />
+
+## What eventual consistency means
+
+A system is **eventually consistent** when, after writes stop, every copy of the data converges to the same value. Until then, two readers can get different answers. The guarantee is about the end state. It does not promise a time limit, although in a healthy system the window is usually milliseconds to a few seconds.
+
+Compare it with **strong consistency**. Under strong consistency, once a write returns success, every later read sees that write. Under eventual consistency, a read that happens shortly after the write may still see the old value. Nothing is broken. The copy has not caught up yet.
+
+Here is one order, from the moment the customer pays:
+
+```text
+t = 0 ms     POST /orders/42/pay    → write model commits "PAID", event saved to outbox
+t = 8 ms     GET  /orders/42        → read model still says "PENDING"   (stale, not wrong)
+t = 35 ms    event published to the broker
+t = 60 ms    projector updates the order view to "PAID"
+t = 61 ms    GET  /orders/42        → "PAID"                            (converged)
+```
+
+The read at 8 ms does not return an error. It returns the state the read model had when it last applied an event. From the customer's point of view, the page simply has not refreshed yet.
+
+### Where the window comes from
+
+Each step between the write and the read model adds delay:
+
+- **The outbox relay** polls for new rows, or waits for a change-data-capture stream to deliver them.
+- **The broker** holds the event until a consumer takes it.
+- **The projector** does the work of updating the view, often with other events queued in front of it.
+- **Retries and failures** add time. A message that fails and is retried can sit behind its successors, or be parked in a dead-letter queue until someone fixes it.
+- **Load** makes every step slower. A backlog during a sale can turn a 50 ms window into a 30 second one.
+
+Two properties matter when you build on top of this:
+
+- **Ordering.** Events for the same order should be applied in order. If `OrderShipped` is applied before `OrderPaid`, the view can show a shipped order that was never paid. Brokers usually guarantee order only within a partition, so partition by the aggregate ID.
+- **Duplicates.** Most brokers deliver at least once. A projector will sometimes see the same event twice. It must produce the same result when it does, which means it has to be idempotent. The [idempotent consumer](/blog/idempotent-consumer/) pattern covers this in detail.
+
+A projector can enforce both properties in one statement. It keeps a version on each row and applies an event only if the event is newer than what the row already holds:
+
+```sql
+-- Apply an OrderPaid event to the order view.
+-- A duplicate or an older event matches no rows and changes nothing.
+INSERT INTO order_view (order_id, status, version)
+VALUES ($1, 'PAID', $2)
+ON CONFLICT (order_id) DO UPDATE
+  SET status  = EXCLUDED.status,
+      version = EXCLUDED.version
+  WHERE order_view.version < EXCLUDED.version;
+```
+
+The version comes from the write model. Each change to an order increments it, and the event carries the new value.
+
+## Why accept eventual consistency
+
+Strong consistency across a write model and its read models means one of two things. Either both are updated in the same transaction, which couples them, or every read waits on the write path. Both costs grow with the system. Eventual consistency buys three things:
+
+- **Independent scaling.** The read side can grow with read traffic while the write side stays small. A spike in dashboard queries does not slow checkout.
+- **Availability.** If the write side is busy or briefly down, the read side keeps serving the last good state. If the read side is down, writes still succeed and the events wait in the broker.
+- **Shape for the screen.** A read model can hold exactly the fields one screen needs, already joined and sorted. No query has to join five tables at request time.
+
+The cost is that the UI and the business must be designed to show a state that is a little behind.
+
+## When to use it, and when not to
+
+**Accept eventual consistency when:**
+
+- A few seconds of staleness is invisible to the user. Examples are order history, search results, a dashboard, a customer's list of past invoices, a notification feed, and a product catalogue.
+- The view is read far more often than the data changes, and reads and writes have very different load.
+- The same data is needed in several shapes or places, such as a search index, a report and a mobile API.
+- Data comes from more than one service, and you do not want to join across service boundaries at request time.
+
+**Do not accept it when:**
+
+- The decision uses the value you are about to change. A stock check before a sale, a balance check before a withdrawal, a seat check before a booking and a uniqueness check for a username all need the current value. A stale read lets two customers buy the last item or register the same name.
+- The user must see their own change immediately, and the UI has no way to hide the gap. Without a design for it, the customer will press "save" again and again.
+- The rule is an invariant that spans several aggregates and must never be seen half-done. That belongs in one transaction, or in a [saga](/blog/saga/) that models the intermediate states on purpose.
+
+The useful question is not "is my data eventually consistent?" It is "which reads can show a past state, and which decisions must use the current one?" Answer that per read, not for the whole system.
+
+## Living with the window
+
+Eventual consistency is easier to build on when you handle the gap on purpose:
+
+- **Return the new state, or a version, from the write.** A command that succeeds can return the updated resource or its version. The client can show that value right away and does not need to re-read.
+- **Use `202 Accepted` where the work is async.** Return a status URL, and let the client poll it, or receive a push when the view is ready.
+- **Model the intermediate states.** "Payment received, confirming" is a real state, and the UI can show it. Hiding the gap behind a spinner that never ends is worse than a visible "processing".
+- **Wait for the version when the user needs their own write.** After a write, the client can ask the read side to serve only once it has reached the version the write produced. If it has not, the client waits briefly or falls back to the write side for that one read. This gives read-your-writes without making every read strong.
+- **Monitor the lag in seconds.** Measure the age of the newest event the projector has applied, and alert when it grows. A lag that is steady at 50 ms is normal. A lag that climbs is an incident.
+- **Plan for rebuilds.** If the read model is derived from events, you should be able to drop it and rebuild it from the log. Keep the events long enough for that, and make the projector idempotent so a replay is safe.
+- **Reconcile money and counts.** Where a total must be exact, run a periodic job that compares the read model with the write model and corrects drift. Eventual consistency converges only if every event is applied, so a reconciliation job catches the cases where one was lost.
+
+## Does CQRS need two microservices?
+
+No. This is the most common misreading of CQRS. CQRS separates the **model** used to change data from the **model** used to read it. It does not say where those models run. You can deploy them in one process, in one database, or in two services. The choice depends on what you need to scale, who owns each part, and how much operational work you can carry.
+
+There are four common shapes, from simplest to most separated:
+
+1. **Separate handlers, same database.** One service has a command handler that writes normalised tables and a query handler that reads them, or reads a database view. The read side is not separate storage, but the code is separate. Consistency is immediate.
+2. **Separate read tables, same transaction.** The command handler updates the write tables and a denormalised read table in one database transaction. The read model is consistent as soon as the write commits. The cost is a slower write, and the read table must be kept in step with the write code.
+3. **Separate read store, fed asynchronously.** The service writes to its database, publishes an event through the [transactional outbox](/blog/transactional-outbox-pattern/), and a projector in the same service updates a different store, such as a search index or a cache. This is where eventual consistency starts.
+4. **Two services.** A write service owns the write database and publishes events. A read service owns its own read store, and its projector builds the views from those events. Each side can be deployed, scaled and owned on its own.
+
+```mermaid
+flowchart LR
+  client["Client"] -->|"commands"| cmd["Order write service"]
+  cmd --> wdb[("Write DB")]
+  cmd -->|"outbox → broker"| bus{{"Events"}}
+  bus --> proj["Order read service<br/>projector"]
+  proj --> rdb[("Read store")]
+  client -->|"queries"| qry["Order read service"]
+  qry --> rdb
+```
+
+Events are the usual way to keep the read side in step, but they are not required. Shapes 1 and 2 sync inside one transaction, and shape 3 can use change-data-capture instead of an application-level event. What CQRS requires is that the read side is built for reading, and that it is derived from the write side in a way you can name and reason about.
+
+Two services are worth the cost when one of these is true:
+
+- The read and write sides need very different scaling, and one of them cannot share the other's runtime.
+- Different teams own the two sides and need to release independently.
+- The read side needs a different technology, such as a search engine, a graph store or a cache, that the write side should not depend on.
+
+Otherwise, start with shape 1 or 2. You can move a read model out later, once the boundaries are clear. Splitting into two services first, before you know the boundaries, usually means carrying the cost of eventual consistency and distributed deployment without the benefit.
+
+## Can a read replica solve CQRS?
+
+A read replica solves a real problem, but it is not CQRS. It scales the reads of one model. CQRS gives the reads a different model. Here is why a replica cannot do that.
+
+A **streaming replica** is a byte-for-byte copy of the primary. It has the same tables, the same columns, the same indexes and the same normalised shape. Its job is to replay the primary's write-ahead log, so a query on the replica sees the same data in the same structure. You cannot tell it to add a denormalised table, a different index, or a different column layout. The replica must match the primary exactly.
+
+That is the first gap. The core of CQRS is that the read side has a shape built for the screen. A replica offers the write model's shape, with its joins and its normalisation, to every reader.
+
+The second gap is the transformation. In CQRS, a projector reads events and derives a new view. Work happens between the write and the read. A replica has no such step. It copies data as it is, without transforming it.
+
+The third gap is the store. A replica is always the same kind of database as the primary. CQRS allows the read side to be a different kind of store, such as a search index, a document database or a cache. A replica cannot be any of these.
+
+The fourth gap is ownership. A replica belongs to the same database, the same schema, the same team and the same deployment. Changing the read shape still means changing the write model. CQRS lets the read side change without touching the write side.
+
+| | Read replica | CQRS read model |
+| --- | --- | --- |
+| Schema | Identical to the primary | Designed for one query or screen |
+| Store | Same database engine | Can be any store |
+| How it is built | Byte-level copy of the write-ahead log | A projector transforms events |
+| Staleness comes from | Replication transport and load | A designed pipeline, visible in versions and lag metrics |
+| Adds read capacity | Yes | Yes |
+| Changes the read shape without the write model | No | Yes |
+| Can be owned separately | No | Yes, if it is a separate service |
+
+The replica and the CQRS read model both add read capacity, which is why people confuse them. They solve different problems. A replica is the right answer when the problem is "too many reads hit one model". CQRS is the right answer when the problem is "the reads need a different model than the writes".
+
+There is one place where the line blurs. **Logical replication**, or change-data-capture, can stream changes from the primary to a database with a different schema. If you use it to build a table shaped for a screen, you have built a projection. At that point you are doing CQRS, with the replication stream as the event source. The difference is in intent. A replica copies the write model. A projection builds a read model.
+
+The [read replicas](/blog/read-replicas/) post covers how to use a physical replica well, including the lag it introduces and how to route reads safely. Use it when the write model is fine and the reads simply overwhelm it.
+
+## Summary
+
+CQRS separates the model that changes data from the model that reads it. Read models are built from the write side after the fact, so they rely on eventual consistency: copies converge after a short delay, and readers may see the older state until they do. Accept that for views where a few seconds of staleness is invisible. Do not accept it for decisions that must use the value being changed. Handle the gap on purpose: return versions from writes, model the intermediate states, and monitor the lag.
+
+CQRS does not require two microservices. It separates models, not deployments. Start with separate handlers or separate read tables in the same database, and split into services when scaling, ownership or technology give you a concrete reason.
+
+A read replica is not CQRS. It is a byte-level copy of the same model, so it can add read capacity but cannot change the shape of the reads, transform the data, or use a different store. If the reads need a different model, build a projection. If the reads only need more capacity, add a replica.

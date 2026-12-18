@@ -1,7 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { site } from '../data/site';
-import { techLogos, domainIcons } from '../data/techLogos';
+import { techLogos, customLogos, domainIcons } from '../data/techLogos';
 import { Landmark, ShieldCheck, ShoppingCart, Store, Truck } from 'lucide-astro';
 
 const domainComponents = { Landmark, ShieldCheck, ShoppingCart, Store, Truck };
@@ -35,14 +35,17 @@ const monogram = (name: string) => {
         <div class="tag-list">{skills.map(skill => {
           if (group === 'Domains') {
             const Icon = domainComponents[domainIcons[skill]];
-            return <span class="tag skill-chip"><Icon size={15} color="#3e9392" /> {skill}</span>;
+            return <span class="tag skill-chip"><span class="logo-tile"><Icon size={16} color="#22d3ee" /></span> {skill}</span>;
           }
           const logo = techLogos[skill];
+          const custom = customLogos[skill];
           return (
             <span class="tag skill-chip">
-              {logo
-                ? <svg class="skill-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill={logoFill(logo.hex)} d={logo.path} /></svg>
-                : <span class="skill-monogram" aria-hidden="true">{monogram(skill)}</span>}
+              {custom
+                ? <span class="logo-tile"><img src={custom} alt="" loading="lazy" /></span>
+                : logo
+                ? <span class="logo-tile"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill={logoFill(logo.hex)} d={logo.path} /></svg></span>
+                : <span class="logo-tile logo-tile-text" aria-hidden="true">{monogram(skill)}</span>}
               {skill}
             </span>
           );
@@ -52,3 +55,11 @@ const monogram = (name: string) => {
     <div class="callout"><strong>My approach</strong><p>Choose technology based on system constraints, team capability, operational needs, and long-term maintainability—not novelty alone.</p></div>
   </section>
 </SiteLayout>
+
+<style>
+  /* Logo representation only: each logo sits in its own square tile, larger than the old 15px glyph. */
+  .skill-chip { gap: 9px; padding: 6px 12px 6px 6px; font-size: 12px; }
+  .logo-tile { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 7px; background: var(--surface-3); border: 1px solid var(--border); }
+  .logo-tile svg, .logo-tile img { width: 17px; height: 17px; object-fit: contain; }
+  .logo-tile-text { color: var(--accent); font: 600 9px "DM Mono", monospace; letter-spacing: .02em; }
+</style>

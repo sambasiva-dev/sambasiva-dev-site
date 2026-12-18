@@ -2,12 +2,51 @@
 title: "Saga"
 description: "Run a business process as a chain of local transactions, and undo the finished steps with compensating actions when a later step fails."
 pubDate: 2026-11-01
-tags: ["System Design","Distributed Systems","Saga"]
-category: ["Design Patterns","Data Consistency"]
+tags: ["System Design","Distributed Systems","Data Consistency","Saga"]
+category: ["Architecture", "Microservices", "System Design","Data Consistency"]
 draft: false
 featured: false
 ---
 
 import PatternArticle from '../../components/patterns/PatternArticle.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import { sagaTemporalExamples } from '../../data/saga-examples';
 
 <PatternArticle slug="saga" />
+
+## Frameworks that support sagas
+
+Some frameworks provide saga support out of the box, with saved saga state and compensation handling. Others run the saga as a durable workflow, where you write the compensations yourself.
+
+**Recommended pick: Temporal.** It is the best default when you have many long-running sagas or several languages. Temporal stores the workflow state, so retries, timeouts and crash recovery come built in, and you write only the steps and their compensations. Its SDKs cover most mainstream languages. The trade-off is running the Temporal server, or using Temporal Cloud. For a small system in one framework, a library such as MassTransit (.NET) or Eventuate Tram Saga (Java) keeps infrastructure smaller.
+
+### Saga libraries
+
+| Framework | Saga support | Languages |
+|---|---|---|
+| Eventuate Tram Saga | Orchestrated sagas with a saga definition, persisted state, and compensating commands over messaging | Java (Spring Boot) |
+| Axon Framework | `@Saga` classes that handle events and call compensations, with saga state stored by the framework | Java, Kotlin |
+| MassTransit | Saga state machines with persistence (EF Core, MongoDB, Redis and others) | C# / .NET (F# works too) |
+| NServiceBus | Saga feature with persisted state and timeouts | C# / .NET |
+| Apache Camel | Saga EIP with compensation steps in routes | Java (Java DSL, XML or YAML routes) |
+| Seata | Saga mode using a JSON state-machine definition, plus AT and TCC modes | Java, with other languages via its server and client setup |
+
+### Workflow engines
+
+| Framework | Languages |
+|---|---|
+| Temporal | Go, Java, TypeScript, Python, .NET (C#), and a PHP community SDK |
+| Camunda 8 (Zeebe) | Java, plus client SDKs for Go, JavaScript/TypeScript, C#, Python and others |
+| Dapr Workflow | .NET, Java, Go, Python, JavaScript/TypeScript |
+| Restate | TypeScript, Java/Kotlin, Go, Python |
+| Netflix Conductor | Java server, with client SDKs for Python, Go, JavaScript and C# |
+
+## Temporal examples
+
+The examples run the same order saga in four stacks: reserve stock, charge payment and schedule shipping, with compensations in reverse order if a step fails. Each checkout starts one workflow, and the Temporal worker runs the steps as activities.
+
+<CodeTabs examples={sagaTemporalExamples} syncKey="saga-temporal-stack" />
+
+- **Workflow code must be deterministic.** It should only call activities and read workflow state. Anything that touches the network, clock or randomness belongs in an activity.
+- **Activities and compensations must be idempotent.** Temporal retries them, so the same refund or release can run more than once.
+- **Keep the workflow ID tied to the business key**, such as `order-{id}`. A duplicate checkout then reuses the same workflow instead of starting a second saga.

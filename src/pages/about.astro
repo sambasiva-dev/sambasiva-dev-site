@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { site } from '../data/site';
+import { siClaude, siOpenjdk } from 'simple-icons';
 import {
   Landmark,
   ShieldCheck,
@@ -8,6 +9,14 @@ import {
   Store,
   Truck,
 } from 'lucide-astro';
+
+// Issuer logos: Simple Icons where a brand exists, otherwise a letter tile (IBM, The Open Group have no entry).
+const certifications = [
+  { name: 'Sun Certified Enterprise Architect', logo: siOpenjdk, mono: '' },
+  { name: 'TOGAF 10 Foundation', logo: null, mono: 'TOGAF' },
+  { name: 'IBM RAG and Agentic AI', logo: null, mono: 'IBM' },
+  { name: 'Claude Certified Architect – Foundations', logo: siClaude, mono: '' },
+];
 ---
 <SiteLayout title="About — sambasiva.dev" description="Career journey, engineering philosophy, and technology leadership." currentPath="/about/">
   <section class="page-hero container">
@@ -37,8 +46,20 @@ import {
           <span class="tag"><Truck size={17} color="#3e9392"/> Supply Chain</span>
         </div>
       </div>
-      <div class="profile-card"><p class="eyebrow">CERTIFICATIONS</p><div class="tag-list">{['Sun Certified Enterprise Architect','TOGAF 10 Foundation','IBM RAG and Agentic AI','Claude Certified Architect – Foundations'].map(item => <span class="tag">{item}</span>)}</div></div>
+      <div class="profile-card"><p class="eyebrow">CERTIFICATIONS</p><div class="tag-list">{certifications.map(cert => <span class="tag cert-chip">
+        {cert.logo
+          ? <span class="logo-tile"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill={`#${cert.logo.hex}`} d={cert.logo.path} /></svg></span>
+          : <span class="logo-tile logo-tile-text" aria-hidden="true">{cert.mono}</span>}
+        {cert.name}
+      </span>)}</div></div>
       <div class="profile-card"><p class="eyebrow">CONNECT</p><a class="card-link" href={site.github} target="_blank" rel="noreferrer">GitHub ↗</a><a class="card-link" href={site.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a><a class="card-link" href={`mailto:${site.email}`}>Email ↗</a></div>
     </aside>
   </section>
 </SiteLayout>
+
+<style>
+  .cert-chip { gap: 9px; padding: 6px 12px 6px 6px; font-size: 12px; }
+  .logo-tile { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 7px; background: var(--surface-3); border: 1px solid var(--border); }
+  .logo-tile svg { width: 17px; height: 17px; }
+  .logo-tile-text { color: var(--accent); font: 600 9px "DM Mono", monospace; letter-spacing: .02em; }
+</style>

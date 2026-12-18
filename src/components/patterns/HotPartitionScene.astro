@@ -2,53 +2,97 @@
 import PatternScene from './PatternScene.astro';
 import type { SceneStep } from './stepper';
 
+// Scale: 1px of bar = 60 writes per second. Four partitions, 10,000 writes/s in total.
+// Even: 2,500/s each (42px). Hot: post 42 sends 6,000/s to one key, so partition 2 takes about 7,000/s (117px).
+// Salted: post 42 splits into 16 sub-keys, four per partition, so each takes about 2,500/s again.
 const steps: SceneStep[] = [
   {
     attrs: { stage: 'even' },
-    labels: { note: 'Requests spread across four partitions', key: 'keys hash evenly' },
+    labels: {
+      key: '10,000 writes/s · keys hash evenly',
+      note: 'Four partitions, about 2,500 writes/s each',
+      'load-0': '≈ 2,500/s',
+      'load-1': '≈ 2,500/s',
+      'load-2': '≈ 2,500/s',
+      'load-3': '≈ 2,500/s'
+    },
     title: 'Load is spread across partitions',
-    text: 'Each partition holds a share of the keys. Requests land on different partitions, so no single node is busier than the others.'
+    text: 'The cluster takes 10,000 writes per second, and each of the four partitions holds a share of the keys. Each partition handles about 2,500 writes per second, so no node is busier than the others.'
   },
   {
     attrs: { stage: 'hot' },
-    labels: { note: 'One celebrity key sends most traffic to partition 2', key: 'user:42 gets 60% of writes' },
+    labels: {
+      key: 'post 42 gets 6,000 of the 10,000 writes/s',
+      note: 'All 6,000 hash to one key, so they hit partition 2',
+      'load-0': '≈ 1,000/s',
+      'load-1': '≈ 1,000/s',
+      'load-2': '≈ 7,000/s',
+      'load-3': '≈ 1,000/s'
+    },
     title: 'One key overloads its partition',
-    text: 'A single key, such as a viral post or a popular account, receives most of the traffic. Its partition saturates while the others sit idle. Adding more partitions does not help, because the whole load still lands on one key.'
+    text: 'Post 42 receives 6,000 likes per second, and every one of them hashes to the same key. Partition 2 takes about 7,000 writes per second while the others take about 1,000 each. Adding a fifth partition would not help, because the hot key still maps to one partition.'
   },
   {
     attrs: { stage: 'salted' },
-    labels: { note: 'The key is split into sub-keys that hash to different partitions', key: 'user:42#0 … user:42#3' },
-    title: 'Split the hot key into sub-keys',
-    text: 'The hot key is salted with a bucket suffix, so its writes spread across several partitions. Reads for that key must now collect all of its sub-keys and merge the results.'
+    labels: {
+      key: 'likes:post42#0 … likes:post42#15',
+      note: 'The 16 sub-keys hash to all four partitions',
+      'load-0': '≈ 2,500/s',
+      'load-1': '≈ 2,500/s',
+      'load-2': '≈ 2,500/s',
+      'load-3': '≈ 2,500/s'
+    },
+    title: 'Split the hot key into 16 sub-keys',
+    text: 'Each like picks one of 16 sub-keys at random, so about 375 writes per second land on each sub-key. The suffix changes the hash, so the sub-keys spread across the partitions: four per partition, about 1,500 per second from post 42. With the normal 1,000 per second, each partition runs at about 2,500. Reads add up all 16 sub-keys.'
   }
 ];
 ---
 <PatternScene steps={steps} label="Animated hot partition walkthrough">
   <svg viewBox="0 0 800 290" role="img" aria-labelledby="hp-title">
-    <title id="hp-title">Four partitions receiving requests, with one overloaded partition and a hot key split into sub-keys</title>
+    <title id="hp-title">Four partitions. One hot key overloads partition 2, then it is split into 16 sub-keys that spread the load evenly across all four partitions</title>
 
-    <text class="mono" x="400" y="26" data-label="key">keys hash evenly</text>
-    <text class="sub" x="400" y="46" data-label="note">Requests spread across four partitions</text>
+    <text class="mono" x="400" y="26" data-label="key">10,000 writes/s · keys hash evenly</text>
+    <text class="sub" x="400" y="46" data-label="note">Four partitions, about 2,500 writes/s each</text>
 
     <g class="hp-part hp-part-0">
       <rect x="80" y="110" width="140" height="90" rx="12" />
       <text class="lbl" x="150" y="136">partition 0</text>
-      <rect class="hp-bar hp-bar-0" x="90" y="176" width="40" height="14" rx="4" />
+      <rect class="hp-bar hp-bar-0" x="90" y="176" width="42" height="14" rx="4" />
+      <text class="mono hp-load" x="150" y="222" data-label="load-0">≈ 2,500/s</text>
+      <g class="hp-chip"><rect x="90" y="118" width="58" height="16" rx="4" /><text x="119" y="130">#0</text></g>
+      <g class="hp-chip"><rect x="152" y="118" width="58" height="16" rx="4" /><text x="181" y="130">#1</text></g>
+      <g class="hp-chip"><rect x="90" y="140" width="58" height="16" rx="4" /><text x="119" y="152">#2</text></g>
+      <g class="hp-chip"><rect x="152" y="140" width="58" height="16" rx="4" /><text x="181" y="152">#3</text></g>
     </g>
     <g class="hp-part hp-part-1">
       <rect x="260" y="110" width="140" height="90" rx="12" />
       <text class="lbl" x="330" y="136">partition 1</text>
-      <rect class="hp-bar hp-bar-1" x="270" y="176" width="40" height="14" rx="4" />
+      <rect class="hp-bar hp-bar-1" x="270" y="176" width="42" height="14" rx="4" />
+      <text class="mono hp-load" x="330" y="222" data-label="load-1">≈ 2,500/s</text>
+      <g class="hp-chip"><rect x="270" y="118" width="58" height="16" rx="4" /><text x="299" y="130">#4</text></g>
+      <g class="hp-chip"><rect x="332" y="118" width="58" height="16" rx="4" /><text x="361" y="130">#5</text></g>
+      <g class="hp-chip"><rect x="270" y="140" width="58" height="16" rx="4" /><text x="299" y="152">#6</text></g>
+      <g class="hp-chip"><rect x="332" y="140" width="58" height="16" rx="4" /><text x="361" y="152">#7</text></g>
     </g>
     <g class="hp-part hp-part-2">
       <rect x="440" y="110" width="140" height="90" rx="12" />
       <text class="lbl" x="510" y="136">partition 2</text>
-      <rect class="hp-bar hp-bar-2" x="450" y="176" width="40" height="14" rx="4" />
+      <rect class="hp-bar hp-bar-2" x="450" y="176" width="42" height="14" rx="4" />
+      <text class="mono hp-load" x="510" y="222" data-label="load-2">≈ 2,500/s</text>
+      <g class="hp-chip"><rect x="450" y="118" width="58" height="16" rx="4" /><text x="479" y="130">#8</text></g>
+      <g class="hp-chip"><rect x="512" y="118" width="58" height="16" rx="4" /><text x="541" y="130">#9</text></g>
+      <g class="hp-chip"><rect x="450" y="140" width="58" height="16" rx="4" /><text x="479" y="152">#10</text></g>
+      <g class="hp-chip"><rect x="512" y="140" width="58" height="16" rx="4" /><text x="541" y="152">#11</text></g>
     </g>
     <g class="hp-part hp-part-3">
       <rect x="620" y="110" width="140" height="90" rx="12" />
       <text class="lbl" x="690" y="136">partition 3</text>
-      <rect class="hp-bar hp-bar-3" x="630" y="176" width="40" height="14" rx="4" />
+      <rect class="hp-bar hp-bar-3" x="630" y="176" width="42" height="14" rx="4" />
+      <text class="mono hp-load" x="690" y="222" data-label="load-3">≈ 2,500/s</text>
+      <g class="hp-chip"><rect x="630" y="118" width="58" height="16" rx="4" /><text x="659" y="130">#12</text></g>
+      <g class="hp-chip"><rect x="692" y="118" width="58" height="16" rx="4" /><text x="721" y="130">#13</text></g>
+      <g class="hp-chip"><rect x="630" y="140" width="58" height="16" rx="4" /><text x="659" y="152">#14</text></g>
+      <g class="hp-chip"><rect x="692" y="140" width="58" height="16" rx="4" /><text x="721" y="152">#15</text></g>
     </g>
 
     <circle class="pk hp-pk hp-pk-0" cx="400" cy="70" r="7" />
@@ -56,7 +100,7 @@ const steps: SceneStep[] = [
     <circle class="pk hp-pk hp-pk-2" cx="400" cy="70" r="7" />
     <circle class="pk hp-pk hp-pk-3" cx="400" cy="70" r="7" />
 
-    <text class="mono" x="400" y="270">load per partition: the bar shows writes for each node</text>
+    <text class="mono" x="400" y="270">bar length: writes per second for each partition (1px = 60 writes/s)</text>
   </svg>
 </PatternScene>
 
@@ -64,10 +108,17 @@ const steps: SceneStep[] = [
   .hp-part rect:first-of-type { fill: var(--bg); stroke: var(--border); }
   .hp-bar { fill: var(--accent); transition: width .6s ease, fill .4s ease; }
   .hp-pk { fill: var(--accent); }
+  .hp-load { font-size: 12px; text-anchor: middle; }
 
-  /* Hot stage: partition 2 is saturated, the others are nearly idle. */
-  :global(.pattern-scene[data-stage="hot"]) .hp-bar { width: 16px; }
-  :global(.pattern-scene[data-stage="hot"]) .hp-bar-2 { width: 120px; fill: #f43f5e; }
+  /* Sub-key chips appear only after the split. */
+  .hp-chip rect { fill: var(--bg); stroke: var(--accent); opacity: 0; transition: opacity .5s ease; }
+  .hp-chip text { font-size: 10px; text-anchor: middle; fill: var(--accent); opacity: 0; transition: opacity .5s ease; }
+  :global(.pattern-scene[data-stage="salted"]) .hp-chip rect,
+  :global(.pattern-scene[data-stage="salted"]) .hp-chip text { opacity: 1; }
+
+  /* Hot stage: partition 2 is saturated (about 7,000/s), the others take about 1,000/s each. */
+  :global(.pattern-scene[data-stage="hot"]) .hp-bar { width: 17px; }
+  :global(.pattern-scene[data-stage="hot"]) .hp-bar-2 { width: 117px; fill: #f43f5e; }
   :global(.pattern-scene[data-stage="hot"]) .hp-part-2 rect:first-of-type { stroke: #f43f5e; }
 
   /* Packets: each one travels from the top toward a destination partition. */
@@ -76,12 +127,12 @@ const steps: SceneStep[] = [
   .hp-pk-2 { --tx: 110px; --ty: 85px; }
   .hp-pk-3 { --tx: 290px; --ty: 85px; }
   :global(.pattern-scene[data-stage="hot"]) .hp-pk { --tx: 110px; --ty: 85px; fill: #f43f5e; }
+  :global(.pattern-scene[data-stage="hot"]) .hp-pk-0 { opacity: 0; }
 
   :global(.pattern-scene.is-playing) .hp-pk { animation: hp-go 2.2s ease-in infinite; }
   :global(.pattern-scene.is-playing) .hp-pk-1 { animation-delay: .5s; }
   :global(.pattern-scene.is-playing) .hp-pk-2 { animation-delay: 1s; }
   :global(.pattern-scene.is-playing) .hp-pk-3 { animation-delay: 1.5s; }
-  :global(.pattern-scene[data-stage="hot"]) .hp-pk-0 { opacity: 0; }
 
   @keyframes hp-go {
     0% { transform: translate(0, 0); opacity: 0; }

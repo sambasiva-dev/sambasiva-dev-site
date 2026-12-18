@@ -10,6 +10,11 @@ import { groupECode } from './pattern-code/group-e';
 import { groupFCode } from './pattern-code/group-f';
 import { springBootCode } from './pattern-code/spring-boot';
 import { cacheStrategyCode } from './pattern-code/cache-strategies';
+import { healthChecksCode } from './pattern-code/health-checks';
+import { distributedTracingCode } from './pattern-code/distributed-tracing';
+import { bulkheadCode } from './pattern-code/bulkhead';
+import { retryWithBackoffCode } from './pattern-code/retry-with-backoff';
+import { loadSheddingCode } from './pattern-code/load-shedding';
 
 export type PatternCategory = 'Microservices' | 'Resilience' | 'Data Consistency' | 'Scale & Traffic' | 'Messaging' | 'Observability' | 'Release & Operations';
 
@@ -26,8 +31,10 @@ export const patternCategories: PatternCategory[] = [
 export interface PatternCode {
   label: string;
   language: string;
-  code: string | string[];
-  notes?: string[]; // shown below the code in this tab; supports `code` and **bold**
+  code?: string | string[];
+  // Multi-file project: each file gets its own entry in the file list. Used instead of `code`.
+  files?: { name: string; code: string; lang?: string }[];
+  notes?: string[]; // shown below the code in this tab; supports `code`, `**bold**` and inline code
 }
 
 export interface RelatedPost {
@@ -185,54 +192,10 @@ resilience4j:
         '**Cap it:** limit attempts and total time, then fail or fall back. Pair with a circuit breaker so a dead service is not retried at all.'
       ]
     },
-    code: [
-      {
-        label: 'Java / Spring Boot',
-        language: 'java',
-        code: `@Service
-public class InventoryClient {
-
-    private final RestClient restClient;
-
-    public InventoryClient(RestClient restClient) {
-        this.restClient = restClient;
-    }
-
-    @Retry(name = "inventory", fallbackMethod = "reserveFallback")
-    public Reservation reserve(ReserveRequest request) {
-        return restClient.post()
-                .uri("/reservations")
-                .body(request)
-                .retrieve()
-                .body(Reservation.class);
-    }
-
-    // Runs after the last attempt fails.
-    Reservation reserveFallback(ReserveRequest request, Throwable cause) {
-        return Reservation.deferred(request.orderId());
-    }
-}`
-      },
-      {
-        label: 'application.yml',
-        language: 'yaml',
-        code: `resilience4j:
-  retry:
-    instances:
-      inventory:
-        maxAttempts: 4
-        waitDuration: 500ms
-        enableExponentialBackoff: true
-        exponentialBackoffMultiplier: 2
-        enableRandomizedWait: true
-        randomizedWaitFactor: 0.5
-        retryExceptions:
-          - org.springframework.web.client.HttpServerErrorException
-          - org.springframework.web.client.ResourceAccessException
-        ignoreExceptions:
-          - org.springframework.web.client.HttpClientErrorException`
-      }
+    implementationIntro: [
+      'Each tab is the same checkout service, which reserves stock by calling an inventory service. **/checkout** retries timeouts, connection failures, 5xx and 429 responses: up to four attempts in total, waiting about 500 ms, 1 s and then 2 s, with randomised jitter. Other 4xx errors are returned as rejected at once. When retries run out, the reservation is deferred for a later job instead of failing the order.'
     ],
+    code: retryWithBackoffCode,
     tradeoffs: [
       'Retries add load during a real outage. Keep attempts low and pair them with a circuit breaker.',
       'Retried calls must be idempotent. A retried payment without an idempotency key can charge twice.',
@@ -270,45 +233,14 @@ public class InventoryClient {
       points: [
         '**Partition:** give checkout and reporting separate thread or connection pools, sized for their traffic.',
         '**Reject fast:** when a pool is full, fail or queue only that caller. Do not block it waiting for a slot.',
-        '**Degrade on purpose:** reports can return "queued, check later" while checkout keeps working.',
+        '**Degrade on purpose:** a full report pool answers "busy, retry later" with a 503, while checkout keeps working.',
         '**Size from load:** start from peak concurrency and expected latency, then set the limit with some headroom.'
       ]
     },
-    code: [
-      {
-        label: 'Java / Spring Boot',
-        language: 'java',
-        code: `@Service
-public class ReportService {
-
-    private final ReportQueryRepository repository;
-
-    public ReportService(ReportQueryRepository repository) {
-        this.repository = repository;
-    }
-
-    // At most five report queries run at once. Extra calls fail immediately.
-    @Bulkhead(name = "reports", fallbackMethod = "reportsBusy")
-    public ReportResponse generate(ReportRequest request) {
-        return repository.runSalesReport(request);
-    }
-
-    ReportResponse reportsBusy(ReportRequest request, Throwable cause) {
-        return ReportResponse.queued(request.reportId());
-    }
-}`
-      },
-      {
-        label: 'application.yml',
-        language: 'yaml',
-        code: `resilience4j:
-  bulkhead:
-    instances:
-      reports:
-        maxConcurrentCalls: 5
-        maxWaitDuration: 0`
-      }
+    implementationIntro: [
+      'Each tab is the same small shop service with two routes. **/reports/sales** runs slow report queries in a compartment of five, with no queue. **/checkout** charges a payment in its own compartment of twenty. When the report compartment is full, the next report gets **503 Service Unavailable** with `Retry-After`, and checkout keeps working.'
     ],
+    code: bulkheadCode,
     tradeoffs: [
       'Reserved pools sit idle when their workload is quiet, while another pool may be overloaded.',
       'Sizing is guesswork until you measure. Wrong numbers either waste capacity or reject good traffic.',
@@ -447,43 +379,6 @@ public class OutboxRelay {
         '**Accept eventual consistency:** between steps the system is in an intermediate state, so design the UI and support tools around that.'
       ]
     },
-    code: [
-      {
-        label: 'Java / Spring Boot',
-        language: 'java',
-        code: `public class OrderSaga {
-
-    private final InventoryClient inventory;
-    private final PaymentClient payment;
-    private final ShippingClient shipping;
-
-    public OrderSaga(InventoryClient inventory, PaymentClient payment, ShippingClient shipping) {
-        this.inventory = inventory;
-        this.payment = payment;
-        this.shipping = shipping;
-    }
-
-    public void execute(Order order) {
-        Deque<Runnable> compensations = new ArrayDeque<>();
-        try {
-            inventory.reserve(order);
-            compensations.push(() -> inventory.release(order));
-
-            payment.charge(order);
-            compensations.push(() -> payment.refund(order));
-
-            shipping.schedule(order);
-        } catch (RuntimeException failure) {
-            // Undo completed steps in reverse order.
-            while (!compensations.isEmpty()) {
-                compensations.pop().run();
-            }
-            throw new OrderFailedException(order.getId(), failure);
-        }
-    }
-}`
-      }
-    ],
     tradeoffs: [
       'Users see intermediate states such as "payment taken, shipping pending". Design the UI and support tools around them.',
       'Compensations are business actions and cannot always be perfect. A parcel that has shipped cannot be un-shipped.',
@@ -1451,48 +1346,6 @@ public class InvoiceService {
         '**Eventual consistency:** a view may lag the write side briefly, so the UI should expect that.'
       ]
     },
-    code: [
-      {
-        label: 'Java / Spring Boot',
-        language: 'java',
-        code: `// Write side: commands enforce the rules and publish what happened.
-@Service
-public class OrderCommandService {
-
-    private final OrderRepository orders;
-    private final OutboxRepository outbox;
-
-    public OrderCommandService(OrderRepository orders, OutboxRepository outbox) {
-        this.orders = orders;
-        this.outbox = outbox;
-    }
-
-    @Transactional
-    public void markPaid(String orderId) {
-        Order order = orders.findById(orderId).orElseThrow();
-        order.markPaid();                       // domain rule lives in the model
-        outbox.save(OutboxEvent.of(OrderPaid.from(order)));
-    }
-}
-
-// Read side: a projector keeps the view current; queries never touch the write model.
-@Component
-public class OrderViewProjector {
-
-    private final OrderViewRepository views;
-
-    public OrderViewProjector(OrderViewRepository views) {
-        this.views = views;
-    }
-
-    @KafkaListener(topics = "orders.events", groupId = "order-view")
-    @Transactional
-    public void on(OrderPaid event) {
-        views.updateStatus(event.orderId(), "PAID");
-    }
-}`
-      }
-    ],
     tradeoffs: [
       'Two models to keep in step. Projectors must be idempotent and be able to rebuild a view from scratch.',
       'Reads can be stale for a short time, so the UI must handle “payment received, status updating”.',
@@ -1603,40 +1456,7 @@ public class ConfirmationEmailListener {
         '**Recover automatically:** once load falls, the shedding stops and clients come back gradually.'
       ]
     },
-    code: [
-      {
-        label: 'Java / servlet filter',
-        language: 'java',
-        code: `@Component
-public class LoadSheddingFilter extends OncePerRequestFilter {
-
-    private final Semaphore inFlight = new Semaphore(200);
-
-    @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain chain) throws ServletException, IOException {
-        boolean critical = request.getRequestURI().startsWith("/checkout");
-
-        // Keep 50 permits free for critical traffic: shed everything else first.
-        if (!critical && inFlight.availablePermits() < 50) {
-            response.setStatus(HttpStatus.SERVICE_UNAVAILABLE.value());
-            response.setHeader("Retry-After", "5");
-            return;
-        }
-        if (!inFlight.tryAcquire()) {
-            response.setStatus(HttpStatus.SERVICE_UNAVAILABLE.value());
-            return;
-        }
-        try {
-            chain.doFilter(request, response);
-        } finally {
-            inFlight.release();
-        }
-    }
-}`
-      }
-    ],
+    code: loadSheddingCode,
     tradeoffs: [
       'Some users get refused, and the priority rules are a product decision as much as a technical one.',
       'Thresholds need tuning from real measurements. Too strict and the service idles; too loose and it still drowns.',
@@ -1698,43 +1518,26 @@ public class LoadSheddingFilter extends OncePerRequestFilter {
     problem: {
       title: 'One database cannot hold or serve all the data',
       scenario:
-        'The orders table has grown to 4 billion rows. Writes slow down, the largest index no longer fits in memory, and vertical scaling has hit the limit of the largest machine available.',
+        'The orders table has grown to 4 billion rows and keeps adding about 20 million a day. Every order writes to one primary database, and its write queue is getting longer each month. The primary index on customer and date no longer fits in memory, so lookups that used to take milliseconds now read from disk. Nightly backups take 14 hours, and a schema change locks the table for most of an afternoon. The team has already moved to the largest machine the cloud provider sells, and that is still not enough.',
       points: [
-        'A single primary handles every write, so write throughput has a ceiling.',
-        'Indexes and tables outgrow memory, so queries get slower over time.',
-        'Hardware upgrades buy time but no long-term headroom.'
+        '**Writes have one entry point:** every insert and update goes through a single primary, so write throughput is capped by that machine. Read replicas cannot help, because they only copy the primary.',
+        '**The working set outgrows memory:** when the hot indexes no longer fit in RAM, queries turn into random disk reads and p99 latency climbs even when traffic is flat.',
+        '**Maintenance scales with total size:** backups, restores, index rebuilds and schema migrations all take time in proportion to the whole dataset, so maintenance windows keep growing.',
+        '**One failure affects everyone:** a single database that is overloaded or down takes every customer with it. There is no way to isolate a slow tenant from the rest.',
+        '**Vertical scaling has a ceiling:** the price of larger machines rises faster than their capacity, and there is a largest size you can buy. Each upgrade also needs a longer migration and a risky cutover.'
       ]
     },
     solution: {
       intro:
-        'Pick a shard key, such as the customer ID, and map each key to one of several databases. A router computes the shard for each request, so each database serves a slice of the data and load.',
+        'Split the data horizontally. Choose a shard key, such as the customer ID, and place each key on one of several independent databases, called shards. Every shard has the same schema but holds only its own slice of the rows. A routing layer, either in the application, a proxy, or a small lookup service, computes the owning shard for each request. Most requests then touch one shard, and each shard\'s writes, indexes and backups shrink in proportion to its slice.',
       points: [
-        '**Choose the key well:** it should spread load evenly and appear in most queries, so requests reach one shard.',
-        '**Route by hash or range:** a hash spreads keys evenly, while ranges keep neighbouring keys together.',
-        '**Watch for hot keys:** one very active customer can overload a shard. Split such keys with a suffix or a composite key.',
-        '**Plan resharding:** use consistent hashing or a directory of shard mappings, so adding shards does not move everything.'
+        '**Choose the key from the access pattern:** pick the attribute that most queries filter on and that spreads writes evenly. For an orders system that is usually the customer ID. Queries that include the key hit one shard. Queries without it must check every shard.',
+        '**Keep related rows together:** store a customer, their orders and their order lines on the same shard. Most transactions then stay inside one database, and cross-shard coordination is needed only for the rare operations that span customers.',
+        '**Route by hash or range:** hashing the key spreads rows evenly across shards, but it breaks range scans such as "orders from last week". Range sharding keeps neighbouring keys together and is simple to split later, but it can concentrate load on the newest range.',
+        '**Watch for hot keys:** one very active customer, or a field with few distinct values such as country or status, can send most writes to one shard. Split such keys with a suffix or a composite key, such as customer ID plus a bucket number, and combine the results on read.',
+        '**Plan resharding from day one:** keep a directory that maps key ranges or buckets to shards, or use consistent hashing, so that adding a shard moves only a fraction of the data. Copy data in the background, then switch reads and writes over one range at a time.'
       ]
     },
-    code: [
-      {
-        label: 'Java',
-        language: 'java',
-        code: `public class ShardRouter {
-
-    private final List<DataSource> shards; // one DataSource per shard
-
-    public ShardRouter(List<DataSource> shards) {
-        this.shards = List.copyOf(shards);
-    }
-
-    public DataSource shardFor(String customerId) {
-        // Math.floorMod keeps the index non-negative even when hashCode is negative.
-        int index = Math.floorMod(customerId.hashCode(), shards.size());
-        return shards.get(index);
-    }
-}`
-      }
-    ],
     tradeoffs: [
       'Queries that span shards, such as a global report, must fan out to every shard and merge the results.',
       'Transactions across shards need sagas or two-phase commit, and both are costly.',
@@ -2171,40 +1974,6 @@ public class CatalogService {
         'Use a stable, well-distributed hash function such as murmur3 for the ring positions.'
       ]
     },
-    code: [
-      {
-        label: 'Java with Guava',
-        language: 'java',
-        code: `public class ConsistentHashRing<T> {
-
-    private final NavigableMap<Integer, T> ring = new TreeMap<>();
-    private final int virtualNodes;
-
-    public ConsistentHashRing(int virtualNodes) {
-        this.virtualNodes = virtualNodes;
-    }
-
-    public void addNode(T node) {
-        for (int i = 0; i < virtualNodes; i++) {
-            ring.put(hash(node + "#" + i), node);
-        }
-    }
-
-    public T nodeFor(String key) {
-        if (ring.isEmpty()) {
-            throw new IllegalStateException("no nodes on the ring");
-        }
-        // First node clockwise from the key; wrap around to the start of the ring.
-        SortedMap<Integer, T> tail = ring.tailMap(hash(key));
-        return tail.isEmpty() ? ring.firstEntry().getValue() : tail.get(tail.firstKey());
-    }
-
-    private static int hash(String value) {
-        return Hashing.murmur3_32_fixed().hashString(value, StandardCharsets.UTF_8).asInt();
-    }
-}`
-      }
-    ],
     tradeoffs: [
       'The ring is extra state to keep in sync across clients, usually via a configuration service or gossip.',
       'Without virtual nodes, the distribution can be uneven.',
@@ -2378,42 +2147,10 @@ public class ReportConsumer {
         'Keep checks fast and bounded, so a slow check is treated as a failure instead of hanging.'
       ]
     },
-    code: [
-      {
-        label: 'Spring Boot Actuator',
-        language: 'yaml',
-        code: `management:
-  endpoint:
-    health:
-      probes:
-        enabled: true
-      group:
-        liveness:
-          include: livenessState
-        readiness:
-          include: readinessState,warmCache`
-      },
-      {
-        label: 'Java',
-        language: 'java',
-        code: `@Component("warmCache")
-public class CacheWarmHealthIndicator implements HealthIndicator {
-
-    private final ProductCache cache;
-
-    public CacheWarmHealthIndicator(ProductCache cache) {
-        this.cache = cache;
-    }
-
-    @Override
-    public Health health() {
-        return cache.isWarm()
-                ? Health.up().build()
-                : Health.down().withDetail("warming", true).build();
-    }
-}`
-      }
+    implementationIntro: [
+      'Each tab is a complete service with the same two endpoints: **/health/live** answers whether the process is alive, and **/health/ready** answers whether it can take traffic. Both stacks load their cache after the server starts listening, and both shut down gracefully by failing readiness first.'
     ],
+    code: healthChecksCode,
     tradeoffs: [
       'Readiness checks that depend on other services can remove every pod at once when that service is down.',
       'Probes add load, so their frequency and cost need to be set on purpose.',
@@ -2454,41 +2191,10 @@ public class CacheWarmHealthIndicator implements HealthIndicator {
         'Sample traces to control cost. Keep errors and slow requests whenever possible.'
       ]
     },
-    code: [
-      {
-        label: 'application.yml',
-        language: 'yaml',
-        code: `management:
-  tracing:
-    sampling:
-      probability: 0.1
-  otlp:
-    tracing:
-      endpoint: http://otel-collector:4318/v1/traces`
-      },
-      {
-        label: 'Java / Spring Boot',
-        language: 'java',
-        code: `@Service
-public class PaymentClient {
-
-    private final RestClient restClient;
-
-    // The builder is provided by Spring, so trace headers are added to every outgoing call.
-    public PaymentClient(RestClient.Builder builder) {
-        this.restClient = builder.baseUrl("http://payments:8080").build();
-    }
-
-    public PaymentResponse charge(PaymentRequest request) {
-        return restClient.post()
-                .uri("/payments")
-                .body(request)
-                .retrieve()
-                .body(PaymentResponse.class);
-    }
-}`
-      }
+    implementationIntro: [
+      'Each tab is a checkout service that calls a payments service. It joins the caller\'s trace from the traceparent header, records its own span around local work, sends traceparent on the outgoing call, and writes the trace ID into each log line. New traces are sampled at 10%, and a sampled caller always stays sampled.'
     ],
+    code: distributedTracingCode,
     tradeoffs: [
       'Instrumentation must reach every service and every queue, or the trace breaks at the gap.',
       'Full sampling is expensive, while low sampling can miss the rare slow request.',
@@ -2595,32 +2301,6 @@ public class CheckoutRouter {
         'Keep the lease duration longer than normal pauses, but short enough that failover is quick.'
       ]
     },
-    code: [
-      {
-        label: 'Java / ShedLock',
-        language: 'java',
-        code: `@Configuration
-@EnableScheduling
-@EnableSchedulerLock(defaultLockAtMostFor = "PT4M")
-public class SchedulingConfig {
-
-    @Bean
-    LockProvider lockProvider(DataSource dataSource) {
-        return new JdbcTemplateLockProvider(dataSource);
-    }
-}
-
-@Component
-public class InvoiceJob {
-
-    @Scheduled(cron = "0 0 2 * * *")
-    @SchedulerLock(name = "nightlyInvoices", lockAtMostFor = "PT30M", lockAtLeastFor = "PT5M")
-    public void generateInvoices() {
-        invoiceService.runNightly();
-    }
-}`
-      }
-    ],
     tradeoffs: [
       'The lock store becomes a dependency. If it is unavailable, no instance can take leadership.',
       'Lease timing must be tuned. Too short and leadership flaps. Too long and failover is slow.',
@@ -2643,22 +2323,24 @@ public class InvoiceJob {
     problem: {
       title: 'One key overloads one partition, and adding nodes does not help',
       scenario:
-        'A platform shards its like counter by post ID. A post goes viral, and nearly every like hits the same key. The partition that owns that key saturates and its latency climbs, while the other partitions sit almost idle. Adding a fifth partition changes nothing, because the hot key still maps to one partition.',
+        'A platform stores each post\'s like counter on the partition its key hashes to. The cluster takes 10,000 writes per second across four partitions, and that load is even: about 2,500 per partition. Then post 42 goes viral and receives 6,000 likes per second. All 6,000 writes hash to the same key, so they land on one partition. That partition now takes about 7,000 writes per second, and the other three take about 1,000 each. Adding a fifth partition does not help. The hot key still hashes to one partition, which still takes about 6,000 writes per second plus its share of the rest, about 6,800 in total. The other four partitions take about 800 each.',
       points: [
-        'Hashing spreads distinct keys evenly, but it cannot split a single key.',
-        'Traffic is uneven because a few keys (a celebrity account, a flash sale, a popular product) receive most of the requests.',
-        'The hot partition becomes the slowest node, and every request for its keys waits in its queue.',
-        'Scaling out adds capacity on other partitions, which the hot key never uses.'
+        'Hashing spreads distinct keys evenly, but it cannot split a single key. Every write for post 42 goes to the same place.',
+        'A few keys receive most of the traffic: a celebrity account, a flash-sale product, or a viral post.',
+        'The hot partition becomes the slowest node. Its queue grows, and requests for other keys stored on it wait in the same line.',
+        'Scaling out adds partitions that the hot key never uses, so the bottleneck stays exactly where it was.'
       ]
     },
     solution: {
       intro:
-        'Split the hot key into several sub-keys so its load spreads across partitions. Writes pick a sub-key at random, and reads combine all of them.',
+        'Split the hot key into several sub-keys. Each write picks one sub-key at random, and each read collects all of them and combines the results. The suffix changes the hash, so the partitioner treats each sub-key as an unrelated key and usually places them on different partitions. For post 42, the 16 sub-keys are likes:post42#0 to likes:post42#15.',
       points: [
-        '**Key salting:** append a bucket suffix such as #0 to #15. Writes choose a bucket at random, so one key becomes 16 smaller keys that can live on different partitions.',
-        '**Fan-out reads:** a read for the key queries every sub-key and merges the results. This is cheap for counters and sums, and more expensive for ordered data.',
-        '**Salt only the hot keys:** most keys do not need it. Track request rates per key and salt only the ones that cross a threshold.',
-        '**Cache the read side:** for read-heavy hot keys, a short-lived cache absorbs most reads before they reach the partition.'
+        '**Salt the key:** write to one of the 16 sub-keys, chosen at random. Each sub-key holds part of the count, and the parts are summed on read.',
+        '**Worked example:** 6,000 writes per second over 16 sub-keys is about 375 per sub-key. If the sub-keys spread evenly, each of the four partitions holds four of them and receives about 1,500 per second from post 42. Add the normal 1,000 per second and each partition runs at about 2,500, the same as the rest of the cluster.',
+        '**Fan-out reads:** a read for post 42 sends 16 requests, one per sub-key, and adds the results. For a counter this is cheap. For ordered or paginated data, the merge is harder and costs more.',
+        '**Find the hot key first:** look at writes per key, or at one partition whose latency and queue depth stand far above the others. Many stores can report the top keys by request count. If yours cannot, sample writes in the application.',
+        '**Salt only hot keys:** track write rates per key and salt a key only after it crosses a threshold, such as 1,000 writes per second. Every other key keeps a single, simple key.',
+        '**Cache the read side:** for read-heavy hot keys, a cache with a short TTL, such as a few seconds, absorbs most reads before they reach the partition.'
       ]
     },
     code: [

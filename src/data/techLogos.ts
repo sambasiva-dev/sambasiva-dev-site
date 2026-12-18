@@ -20,6 +20,7 @@ import {
   siJenkins,
   siJest,
   siJunit5,
+  siK6,
   siKubernetes,
   siLangchain,
   siMocha,
@@ -27,6 +28,7 @@ import {
   siNodedotjs,
   siOpenjdk,
   siPostgresql,
+  siPython,
   siPrometheus,
   siReact,
   siRedis,
@@ -54,6 +56,7 @@ export const techLogos: Record<string, { title: string; hex: string; path: strin
   'Kubernetes': siKubernetes,
   'Docker': siDocker,
   'PostgreSQL': siPostgresql,
+  'Python': siPython,
   'MongoDB': siMongodb,
   'Redis': siRedis,
   'Elasticsearch': siElasticsearch,
@@ -67,6 +70,7 @@ export const techLogos: Record<string, { title: string; hex: string; path: strin
   'Selenium': siSelenium,
   'Cypress': siCypress,
   'Jest': siJest,
+  'K6': siK6,
   'Mocha': siMocha,
   'Git': siGit,
   'Terraform': siTerraform,
@@ -83,3 +87,8 @@ export const domainIcons: Record<string, 'Landmark' | 'ShieldCheck' | 'ShoppingC
   'Retail': 'Store',
   'Supply Chain': 'Truck',
 };
+
+// Custom logo files for skills Simple Icons does not cover (AWS, Azure, Oracle, ...).
+// Put the SVG in public/logos/ and map the skill name to its path, e.g. 'AWS': '/logos/aws.svg'.
+// Custom logos take precedence over Simple Icons; skills in neither fall back to a monogram.
+export const customLogos: Record<string, string> = {};

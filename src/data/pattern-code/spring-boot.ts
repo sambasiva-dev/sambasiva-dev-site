@@ -23,33 +23,6 @@ public class OrderEventsListener {
 }`
     }
   ],
-  'load-shedding': [
-    {
-      label: 'Spring Boot (Java)',
-      language: 'java',
-      code: `@Component
-public class LoadSheddingFilter extends OncePerRequestFilter {
-
-    // Allow at most 200 requests in flight. Anything above that is rejected right away.
-    private final Semaphore inFlight = new Semaphore(200);
-
-    @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                                    FilterChain chain) throws ServletException, IOException {
-        if (!inFlight.tryAcquire()) {
-            response.setStatus(HttpStatus.SERVICE_UNAVAILABLE.value());
-            response.setHeader("Retry-After", "1");
-            return;
-        }
-        try {
-            chain.doFilter(request, response);
-        } finally {
-            inFlight.release();
-        }
-    }
-}`
-    }
-  ],
   'strangler-fig': [
     {
       label: 'Spring Boot (Java)',

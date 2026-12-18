@@ -204,10 +204,18 @@ p { margin-top: 0; }
 .code-files li { margin: 0; }
 .code-file-btn { display: block; width: 100%; padding: 7px 14px; border: 0; border-left: 2px solid transparent; background: none; color: #8ea3bb; font: 12px/1.5 "DM Mono", monospace; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .code-file-btn:hover { color: #e2ecf6; }
+.code-files .code-row > button { padding-left: calc(14px + var(--depth, 0) * 14px); }
+.code-files .code-row.in-dir > .code-file-btn { padding-left: calc(14px + var(--depth, 0) * 14px + 1.1em); }
+.code-dir-btn { display: block; width: 100%; padding: 7px 14px; border: 0; border-left: 2px solid transparent; background: none; color: #c3d2e2; font: 12px/1.5 "DM Mono", monospace; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.code-dir-btn:hover { color: #ffffff; }
+.code-dir-btn:focus-visible, .code-file-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.code-chevron { display: inline-block; width: 1.1em; color: #6f8399; transition: transform .15s ease; }
+.code-dir-btn[aria-expanded="false"] .code-chevron { transform: rotate(-90deg); }
 .code-file-btn.selected { color: #ffffff; background: #1a2a42; border-left-color: var(--accent); }
 .code-explorer.is-collapsed .code-files-title,
 .code-explorer.is-collapsed .code-files { display: none; }
-.code-files-body { min-width: 0; }
+/* Stretches with the file list; the empty space under short code takes the explorer colour instead of the page background. */
+.code-files-body { min-width: 0; background: #0f1a2b; }
 .code-file[hidden] { display: none; }
 @media (max-width: 640px) {
   .code-explorer { grid-template-columns: 1fr; }

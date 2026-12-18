@@ -1,0 +1,69 @@
+name: read-replicas
+
+# Local infrastructure shared by all three examples.
+#   primary  PostgreSQL 17, accepts reads and writes          (localhost:15432)
+#   replica  PostgreSQL 17, a streaming standby, read-only    (localhost:15433)
+#
+# On first start the replica takes a base backup from the primary and then streams
+# WAL from it. The schema in db/01-schema.sql is created on the primary and copied
+# to the replica by replication, so the replica needs no setup of its own.
+#
+# Start everything and wait for the health checks:  docker compose up -d --wait
+
+services:
+  primary:
+    image: postgres:17
+    ports:
+      - "15432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: orders
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      # Runs once, when the primary's data directory is first created.
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - primary-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d orders"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  replica:
+    image: postgres:17
+    depends_on:
+      primary:
+        condition: service_healthy
+    ports:
+      - "15433:5432"
+    environment:
+      # The replica connects to the primary as "replicator" (created in db/00-replication.sh).
+      # libpq reads PGPASSWORD for both pg_basebackup and the streaming connection.
+      PGPASSWORD: replicator
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - replica-data:/var/lib/postgresql/data
+    # If the data directory is empty, copy the primary with pg_basebackup. -R writes
+    # standby.signal and primary_conninfo, so the server starts as a standby.
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        if [ ! -s "$$PGDATA/PG_VERSION" ]; then
+          echo "replica: taking a base backup from the primary"
+          mkdir -p "$$PGDATA"
+          chown postgres:postgres "$$PGDATA"
+          chmod 0700 "$$PGDATA"
+          gosu postgres pg_basebackup -h primary -p 5432 -U replicator -D "$$PGDATA" -Fp -Xs -R
+        fi
+        exec docker-entrypoint.sh postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d orders"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  primary-data:
+  replica-data:

@@ -1,0 +1,11 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: order-saga
+
+# Where the Temporal server listens. Override with the TEMPORAL_TARGET environment variable.
+# Local development: run `temporal server start-dev`, which listens on 127.0.0.1:7233.
+temporal:
+  target: ${TEMPORAL_TARGET:127.0.0.1:7233}
